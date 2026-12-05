@@ -1,0 +1,22 @@
+{
+  "id": "replace-with-problem-id",
+  "title": "待填写题目名称",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "待填写经过核验的题意",
+  "constraints": [],
+  "topics": [],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [{"name": "nums", "type": "int[]"}],
+    "returnType": "int"
+  },
+  "comparator": {"type": "EXACT_JSON", "ignoreOneFinalNewline": false},
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}

@@ -1,0 +1,11 @@
+{
+  "caseId": "replace-with-case-id",
+  "set": "DEVELOPMENT",
+  "description": "待填写可重复的场景",
+  "sourceType": "CUSTOM",
+  "expectedBehavior": "待填写可观察结果",
+  "setup": [],
+  "steps": [],
+  "evidenceFiles": [],
+  "status": "NOT_EXECUTED"
+}
