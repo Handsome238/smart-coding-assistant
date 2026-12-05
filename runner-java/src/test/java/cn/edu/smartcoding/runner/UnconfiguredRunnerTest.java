@@ -22,5 +22,11 @@ class UnconfiguredRunnerTest {
         mvc.perform(post("/internal/runner/jobs"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("RUNNER_UNAVAILABLE"));
+        mvc.perform(post("/internal/runner;v=1/jobs"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("RUNNER_UNAVAILABLE"));
+        mvc.perform(get("/not-an-endpoint"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("RUNNER_UNAVAILABLE"));
     }
 }

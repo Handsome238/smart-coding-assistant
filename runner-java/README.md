@@ -20,6 +20,8 @@ macOS / Linux 使用 `./mvnw -pl runner-java spring-boot:run`。构建后的独�
 
 启动不依赖 Docker 或模型密钥。未配置 `RUNNER_SERVICE_TOKEN` 时，健康检查正常，内部接口返回 `503 RUNNER_UNAVAILABLE`。配置后，无效凭证返回 `401 RUNNER_UNAUTHORIZED`；有效凭证仍返回 `422 CAPABILITY_UNAVAILABLE`，因为隔离执行尚未实现。此错误使用配套接口文档第 8 章的内部错误码；后端可映射为外部 `FEATURE_DISABLED`。
 
+只有精确的应用健康路径 `/actuator/health` 公开，其余路径统一先检查服务凭证，包括编码路径、矩阵参数路径和未知路由。配置 `server.servlet.context-path` 时，健康路径位于该应用前缀之下；路径别名不能绕过鉴权。
+
 ## 已搭建的边界
 
 | 路径 | 目前行为 | 后续接入 |
@@ -47,4 +49,4 @@ macOS / Linux 使用 `./mvnw -pl runner-java spring-boot:run`。构建后的独�
 .\mvnw.cmd -pl runner-java test
 ```
 
-当前边界测试覆盖健康可用、凭证缺失/错误、未配置凭证时关闭服务能力、正确凭证仍不受理任务、请求编号、未实现查询不伪造状态，以及已知长度的超大正文提前拒绝。
+当前边界测试覆盖健康可用、凭证缺失/错误、未配置凭证时关闭服务能力、正确凭证仍不受理任务、请求编号、未实现查询不伪造状态，以及已知长度的超大正文提前拒绝。真实 HTTP 测试还覆盖非根应用前缀、编码/矩阵参数别名和健康路径别名，确认请求经过实际容器路由后仍受鉴权保护。

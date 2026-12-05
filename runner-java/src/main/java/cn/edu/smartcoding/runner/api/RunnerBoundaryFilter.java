@@ -42,27 +42,30 @@ public class RunnerBoundaryFilter extends OncePerRequestFilter {
         response.setHeader("X-Request-Id", requestId);
         response.setHeader("Cache-Control", "no-store");
 
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        if (path.equals("/internal/runner") || path.startsWith("/internal/runner/")) {
-            if (properties.serviceToken() == null || properties.serviceToken().isBlank()) {
-                reject(response, 503, "RUNNER_UNAVAILABLE", "执行器尚未配置服务凭证", requestId);
-                return;
-            }
-            String authorization = request.getHeader("Authorization");
-            if (authorization == null || !authorization.startsWith("Bearer ")
-                    || !MessageDigest.isEqual(
-                        properties.serviceToken().getBytes(StandardCharsets.UTF_8),
-                        authorization.substring(7).getBytes(StandardCharsets.UTF_8))) {
-                reject(response, 401, "RUNNER_UNAUTHORIZED", "执行器服务身份无效", requestId);
-                return;
-            }
-            if (request.getContentLengthLong() > RunnerProperties.MAX_REQUEST_BYTES) {
-                reject(response, 413, "PAYLOAD_TOO_LARGE", "内部请求正文超过 4 MiB", requestId);
-                return;
-            }
-            // No execution endpoint reads a body at this stage. A bounded streaming decoder
-            // must replace this header-only early check when task acceptance is implemented.
+        // MVC decodes escaped path segments and removes matrix parameters. Protect every
+        // non-health request so those route aliases cannot evade a raw-prefix check.
+        if (request.getRequestURI().equals(request.getContextPath() + "/actuator/health")) {
+            chain.doFilter(request, response);
+            return;
         }
+        if (properties.serviceToken() == null || properties.serviceToken().isBlank()) {
+            reject(response, 503, "RUNNER_UNAVAILABLE", "执行器尚未配置服务凭证", requestId);
+            return;
+        }
+        String authorization = request.getHeader("Authorization");
+        if (authorization == null || !authorization.startsWith("Bearer ")
+                || !MessageDigest.isEqual(
+                    properties.serviceToken().getBytes(StandardCharsets.UTF_8),
+                    authorization.substring(7).getBytes(StandardCharsets.UTF_8))) {
+            reject(response, 401, "RUNNER_UNAUTHORIZED", "执行器服务身份无效", requestId);
+            return;
+        }
+        if (request.getContentLengthLong() > RunnerProperties.MAX_REQUEST_BYTES) {
+            reject(response, 413, "PAYLOAD_TOO_LARGE", "内部请求正文超过 4 MiB", requestId);
+            return;
+        }
+        // No execution endpoint reads a body at this stage. A bounded streaming decoder
+        // must replace this header-only early check when task acceptance is implemented.
         chain.doFilter(request, response);
     }
 
