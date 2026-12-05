@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: smart-coding-runner
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+server:
+  address: ${RUNNER_BIND_ADDRESS:127.0.0.1}
+  port: ${RUNNER_PORT:8081}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+runner:
+  service-token: ${RUNNER_SERVICE_TOKEN:}
