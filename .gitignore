@@ -1,0 +1,34 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.local
+.local/
+**/data/
+*.mv.db
+*.trace.db
+
+# Build artifacts and dependencies
+**/target/
+**/node_modules/
+**/dist/
+**/coverage/
+**/test-results/
+**/playwright-report/
+*.log
+*.class
+*.jar
+*.zip
+
+# IDE and OS metadata
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+~$*
+
+# Measured outputs are explicitly selected before committing
+evaluation/results/*
+!evaluation/results/README.md
