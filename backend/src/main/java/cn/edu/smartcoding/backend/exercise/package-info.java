@@ -1,2 +1,2 @@
-/** Personal exercises: future ownership, immutable definitions, tests, and restoration transactions. */
+/** Personal draft persistence; confirmed definitions and test versions are a separate next step. */
 package cn.edu.smartcoding.backend.exercise;

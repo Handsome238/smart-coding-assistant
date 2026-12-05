@@ -26,6 +26,7 @@ public class CapabilityController {
                 "recommendations", "masteryAssessment", "customCounterexample", "sse", "autonomousMultiTool")) {
             features.put(feature, false);
         }
+        features.put("customExerciseDrafts", true);
         var result = new Capabilities(
                 List.of(new Language("java", true, false, false, false),
                         new Language("c", false, false, false, false)),
