@@ -30,19 +30,31 @@
 
 ## Git 操作
 
-在自己的短分支上完成一个独立修改：
+所有成员直接在 `main` 开发、提交和推送，具体规则以 [README 的 Git 协作规则](../README.md#git-协作规则) 为准。不另建功能分支，不使用 PR 或 merge；拉取统一使用 `git pull --rebase origin main`。
 
 ```powershell
-git switch -c feat/exercise-draft
+# 工作区干净时，先同步 main 再开始开发
+git status
+git switch main
+git pull --rebase origin main
+
 # 修改代码并运行与本次修改有关的检查
 git diff --check
 git diff
 git add backend/src/main/java/cn/edu/smartcoding/backend/exercise
 # 其他相关迁移和测试同样明确选择后再提交
 git commit -m "feat(exercise): 保存个人题原文草稿"
+
+# 推送前同步其他成员的新提交，必要时重新运行相关检查
+git pull --rebase origin main
+git push origin main
 ```
 
 提交信息写清实际改动，例如 `feat(session)`、`fix(runner)`、`test(exercise)`、`docs`。业务、测试和必要文档一起提交；依赖升级、格式整理和新功能尽量分开。不要将整个开发目录直接打包后放入 Git。
+
+rebase 冲突按文件处理，暂存解决后的文件后执行 `git rebase --continue`；取消用 `git rebase --abort`。推送被拒绝时重新拉取、检查后再推送，不使用 merge 或强制推送，不改写已推送的提交。
+
+每次推送自动触发 GitHub Actions 的 `Build and test`。在 [Actions 页面](https://github.com/Handsome238/smart-coding-assistant/actions) 确认本次提交的 Java 与前端检查通过；检查失败时修复并新增提交，其他成员拉取前留意最新检查状态。
 
 接口联调时提交可解析的请求/响应示例和失败案例。完成一条主流程后，在另一台电脑按 README 复现，再把实际截图与数据交给报告撰写。
 

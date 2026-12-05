@@ -88,6 +88,36 @@ Linux/macOS 使用 JDK 21，在不同终端执行 `./mvnw -pl backend spring-boo
 
 Boot 3.5 与 Spring AI 1.1 按[官方兼容关系](https://github.com/spring-projects/spring-ai#readme)配套锁定，作为课程工程的当前基线。升级时一起验证接口序列化、模型适配和依赖，不单独追随最新主版本。PostgreSQL 镜像版本依据[官方镜像列表](https://hub.docker.com/_/postgres)固定。
 
-## Git
+## Git 协作规则
 
-仓库使用 `main`，每个独立模块或修正分别提交。远程 `origin` 已配置为本项目的 GitHub 仓库，检查通过后按独立功能分步提交和推送。用 `git log --oneline` 查看记录。后续提交建议一次只解决一个可检查的问题，先运行相关测试，再提交对应文件。不要提交 `.env`、数据库、`target`、`node_modules` 或模型密钥。
+**所有成员直接在 `main` 开发、提交和推送，推送后自动运行 GitHub Actions。** 不另建功能分支，不通过 PR 合入；同步远端统一使用 `git pull --rebase origin main`，不用 `git merge`、`git pull --no-rebase` 或会生成 merge 提交的普通 pull。
+
+开始开发前，确认工作区干净，再切换并同步 `main`：
+
+```powershell
+git status
+git switch main
+git pull --rebase origin main
+```
+
+每完成一个独立改动，先检查和运行相关测试，只提交本次涉及的文件。下面的路径和提交说明按实际改动填写：
+
+```powershell
+git diff --check
+git diff
+git add <本次修改的文件路径>
+git commit -m "feat(exercise): 描述本次改动"
+
+# 推送前再次同步，保留其他成员已推送的提交
+git pull --rebase origin main
+# 如果同步带入了相关代码改动，重新运行对应测试
+git push origin main
+```
+
+- 拉取前先提交本次已经完成的修改，保持工作区干净；多人修改同一文件时先沟通。
+- rebase 发生冲突时，检查并处理冲突文件，然后执行 `git add <已解决的文件>`、`git rebase --continue`；需要放弃本次 rebase 时用 `git rebase --abort`，不要改用 merge 或随意跳过提交。
+- 推送被拒绝，通常表示别人刚推送了新提交；再次 `git pull --rebase origin main`，检查并测试后重试。禁止向 `main` 强制推送，也不要改写已经推送的提交；修正问题另建一个提交。
+- 推送后到 [GitHub Actions](https://github.com/Handsome238/smart-coding-assistant/actions) 查看本次提交的 **Build and test**，Java 与前端检查都通过后再交接；失败时查看日志、修复并新增提交。
+- 不提交 `.env`、数据库、`target`、`node_modules`、运行日志或模型密钥。用 `git status` 检查文件范围，用 `git log --oneline` 查看提交记录。
+
+自动检查由 [CI 工作流](.github/workflows/ci.yml) 提供，包含 Java 构建与测试，以及前端依赖安装、测试和生产构建。更完整的开发约定见 [开发协作说明](docs/development.md)。
