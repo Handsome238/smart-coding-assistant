@@ -1,6 +1,6 @@
 # Java 业务后端
 
-当前实现了可持久保存的匿名学习会话、会话退出、能力查询、健康检查，以及个人练习草稿的创建、查询、修改和题意确认。确认会保存不可变题意及测试版本，支持重新确认和历史组合读取。独立测试维护、历史恢复、代码提交、执行任务、辅导及回放尚未接入。
+当前实现了可持久保存的匿名学习会话、会话退出、能力查询、健康检查，以及个人练习草稿的创建、查询、修改和题意确认。确认会保存不可变题意及测试版本，支持重新确认、独立测试维护、历史组合读取、历史分页和恢复为新版本。代码提交、执行任务、辅导及回放尚未接入。
 
 ## 启动与检查
 
@@ -30,12 +30,18 @@ macOS / Linux 将 `.\mvnw.cmd` 换成 `./mvnw`。默认监听 `127.0.0.1:8080`�
 | GET `/api/exercises/{exerciseId}/draft` | 读取原始题面与结构化候选草稿 | Bearer 令牌 |
 | PUT `/api/exercises/{exerciseId}/draft` | 按基线修订号修改草稿 | Bearer 令牌、`baseDraftRevision` 及完整修改正文 |
 | POST `/api/exercises/{exerciseId}/confirm` | 确认已保存题意并创建题意/测试快照 | Bearer 令牌、`Idempotency-Key`、三项基线、`confirmed=true` 和 `initialTests` |
+| PUT `/api/exercises/{exerciseId}/tests` | 整套替换测试，只增加测试版本 | Bearer 令牌、当前题意和测试基线、完整 `cases` |
+| GET `/api/exercises/{exerciseId}/tests` | 读取当前或历史测试集合 | Bearer 令牌；可选成对传 `exerciseVersion/testVersion` |
+| GET `/api/exercises/{exerciseId}/history` | 分页读取版本事件 | Bearer 令牌；可选 `cursor/limit` |
+| POST `/api/exercises/{exerciseId}/restore` | 将历史组合复制为新的题意与测试版本 | Bearer 令牌、`Idempotency-Key`、来源版本和当前基线、`confirmed=true` |
 
 业务接口返回 `code/message/data/requestId`；错误还包含 `error.retryable` 和 `error.details`。请求编号同步返回在 `X-Request-Id`。非法 JSON、未知字段、额外查询参数和不合法类型会被拒绝，正文上限为 256 KiB。只有健康检查使用 Actuator 自身的 `{ "status": "UP" }` 格式。
 
-Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示题意确认可用。完整个人练习流程的 `customExercises`、执行、提取和辅导等开关仍为 `false`。前端本轮没有接入服务端草稿和确认，页面里的本机编辑内容不会自动上传。
+只公开精确健康路径的 GET/HEAD 和规范路径的会话创建；其他请求先认证，再检查正文。编码或矩阵参数等路径别名直接拒绝，不能跳过过滤器；查询参数仍可正常 URL 编码。临时数据库连接或事务资源故障统一返回可重试的 `503 SERVICE_UNAVAILABLE`，SQL 或完整性错误保持 500。并发会话续期只延长到期时间，返回数据库实际保存值。
 
-个人练习的请求字段、完整 JSON 和调用顺序见 [草稿接口联调说明](../docs/exercise-drafts.md) 和 [题意确认联调说明](../docs/exercise-confirmation.md)。只需启动后端，即可从仓库根目录运行 `scripts/exercise-draft-smoke.ps1`、`scripts/exercise-confirmation-smoke.ps1`。
+Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示题意确认可用，`features.exerciseVersionManagement=true` 表示独立测试维护、历史列表与恢复可用。完整个人练习流程的 `customExercises`、执行、提取和辅导等开关仍为 `false`。前端尚未接入服务端个人练习流程，页面里的本机编辑内容不会自动上传。
+
+个人练习的请求字段、完整 JSON 和调用顺序见 [草稿接口联调说明](../docs/exercise-drafts.md)、[题意确认联调说明](../docs/exercise-confirmation.md) 和 [测试与历史联调说明](../docs/exercise-versions.md)。只需启动后端，即可从仓库根目录运行 `scripts/exercise-draft-smoke.ps1`、`scripts/exercise-confirmation-smoke.ps1`、`scripts/exercise-versions-smoke.ps1`。
 
 创建草稿与创建请求的幂等记录在同一事务保存；同一档案、相同键和相同正文重试返回原 201 响应，正文改变返回 `IDEMPOTENCY_CONFLICT`。其他档案的相同键互不影响。创建仍沿用当前单实例幂等协调模式。
 
@@ -46,6 +52,8 @@ Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿�
 确认使用已保存的候选定义，要求 `constraintsConfirmed=true`，并检查草稿修订号与当前题意/测试版本。首次确认的两个版本基线显式传 null；成功创建版本 1/1，即使 `initialTests=[]` 也会创建空测试版。重新确认生成新的题意和测试版本，测试必须重新明确提交，不隐式沿用旧集合。确认不递增 `draftRevision`，只有修改草稿会递增。确认与草稿修改使用同一资源锁，过期基线不能覆盖当前内容。
 
 题意快照、测试集合、当前指针和确认幂等响应在一个事务保存。幂等键按当前档案、具体确认路径和键隔离，保留 24 小时；同键同正文返回原 201，同键异体返回 409。历史版本只读，修改草稿和再次确认不会改变旧快照。用户填写的期望标记为 `USER/USER_CONFIRMED`；没有期望的观察项不参与比较。保存测试没有执行代码，也不产生通过结论。
+
+独立测试修改只增加 `testVersion`，不改变题意或草稿；新集合和 `TESTS_UPDATED` 历史事件一起保存。历史分页按创建时间、历史编号倒序，游标绑定档案、练习和页大小。恢复复制所选历史定义与测试，重新验证后生成更大的两个版本，并记录 `RESTORED` 和 `restoredFrom`；当前未确认草稿保持不变。恢复使用独立的 24 小时幂等记录，同键重试不会再生成版本。确认、测试修改与恢复都从 `NOT_STARTED` 开始，不继承通过状态。
 
 会话令牌随机生成，数据库的会话表只保存其 SHA-256 摘要，有效请求滚动延长 30 天。为保证创建会话的同键重试得到原返回，幂等表保留含令牌的创建响应 24 小时，下一次创建时清理过期项；本地数据库是私有运行数据，不应提交 Git 或共享。撤销后重放创建请求不会恢复凭证。
 
@@ -65,7 +73,7 @@ Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿�
 | `RUNNER_SERVICE_TOKEN` | 预留内部服务凭证，不能传给浏览器 |
 | `CURSOR_SIGNING_KEY` | 可选，至少 32 个 UTF-8 字节的高随机字符串；不配置时使用进程内随机密钥，重启后旧分页游标失效 |
 
-PostgreSQL 的迁移脚本与 H2 共用。V1 创建会话和会话创建请求表；V2 新增 `exercise`、`exercise_draft`、`exercise_creation_requests`，分别保存资源归属与摘要、可变题意草稿、创建幂等记录；V3 新增 `exercise_version`、`personal_test_version`、`test_case`、`exercise_confirmation_requests`，保存不可变题意、测试集合、用例和确认幂等记录。后续按模块增加递增迁移，不修改已在团队数据库运行的迁移。完整数据设计见 `../docs/api.md` 和 `../docs/project-plan.md`。
+PostgreSQL 的迁移脚本与 H2 共用。V1 创建会话和会话创建请求表；V2 新增 `exercise`、`exercise_draft`、`exercise_creation_requests`，分别保存资源归属与摘要、可变题意草稿、创建幂等记录；V3 新增 `exercise_version`、`personal_test_version`、`test_case`、`exercise_confirmation_requests`，保存不可变题意、测试集合、用例和确认幂等记录；V4 新增 `exercise_history`、`exercise_restore_requests`，保存历史事件与恢复幂等响应，并为已有 V3 确认快照补记原创建时间的历史。后续按模块增加递增迁移，不修改已在团队数据库运行的迁移。完整数据设计见 `../docs/api.md` 和 `../docs/project-plan.md`。
 
 ## 包与交接
 
@@ -76,7 +84,7 @@ PostgreSQL 的迁移脚本与 H2 共用。V1 创建会话和会话创建请求�
 | `session` | 当前匿名会话及创建幂等事务 |
 | `capability` | 对外实际能力，接入功能后再开放对应开关 |
 | `problem` | 精选内容业务边界，待接入 |
-| `exercise` | 草稿与确认接口、事务及持久化、筛选游标、定义/测试类型校验、不可变快照与历史读取 |
+| `exercise` | 草稿与确认接口、事务及持久化、筛选游标、定义/测试类型校验、不可变快照、独立测试维护、历史分页与恢复 |
 | `submission` / `task` | 固定代码、哈希、任务查询与取消 |
 | `evidence` / `trace` | 真实证据、归属及回放分页 |
 | `runner` | 独立执行器客户端；不能在业务 JVM 执行学生代码 |
@@ -84,4 +92,4 @@ PostgreSQL 的迁移脚本与 H2 共用。V1 创建会话和会话创建请求�
 
 模型与执行器包不注册公开业务 API；没有模型密钥也能启动。后续通过 Spring AI 实现模型适配器时，应保留题目/提交/测试/证据关联，并由业务服务限定工具次数，不能让模型直接调用宿主机命令。
 
-JUnit 覆盖会话基础、个人练习草稿、结构化定义、题意确认和测试用例校验。确认相关场景包括首次及重复确认、空测试版本、幂等冲突、基线并发、权限隔离、历史不可变性和来源/类型限制；实际执行结果记录在 `docs/verification.md`。H2 的兼容模式不能代替后续 PostgreSQL 集成验证。
+JUnit 覆盖会话基础、个人练习草稿、结构化定义、题意确认、测试用例校验及版本管理。确认相关场景包括首次及重复确认、空测试版本、幂等冲突、基线并发、权限隔离、历史不可变性和来源/类型限制；测试维护与恢复还检查版本独立递增、草稿保留、历史分页和恢复幂等；实际执行结果记录在 `docs/verification.md`。H2 的兼容模式不能代替后续 PostgreSQL 集成验证。

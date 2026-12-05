@@ -14,11 +14,11 @@ $headers = @{
 }
 $body = @{displayName = 'Smoke learner'} | ConvertTo-Json -Compress
 $created = Invoke-RestMethod "$BackendUrl/api/sessions" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
-$replayed = Invoke-RestMethod "$BackendUrl/api/sessions" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
-Assert-True ($created.data.sessionId -eq $replayed.data.sessionId) 'Idempotent replay created another session.'
-Assert-True ($created.data.accessToken -eq $replayed.data.accessToken) 'Idempotent replay changed the token.'
 $auth = @{Authorization = 'Bearer ' + $created.data.accessToken}
 try {
+    $replayed = Invoke-RestMethod "$BackendUrl/api/sessions" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
+    Assert-True ($created.data.sessionId -eq $replayed.data.sessionId) 'Idempotent replay created another session.'
+    Assert-True ($created.data.accessToken -eq $replayed.data.accessToken) 'Idempotent replay changed the token.'
     $current = Invoke-RestMethod "$BackendUrl/api/sessions/current" -Headers $auth
     Assert-True ($current.data.learnerId -eq $created.data.learnerId) 'Session identity mismatch.'
     $cap = Invoke-RestMethod "$BackendUrl/api/capabilities" -Headers $auth

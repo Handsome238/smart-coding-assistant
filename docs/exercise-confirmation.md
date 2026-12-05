@@ -185,7 +185,7 @@ HTTP 201 完整响应示例。示例编号和时间仅说明格式；实际请�
 }
 ```
 
-确认会将资源状态改为 `CONFIRMED`，同步当前题意和测试指针。第一次即使 `initialTests=[]` 也创建版本 1/1，`testSet.cases=[]`，不是没有测试版本。确认动作不递增 `draftRevision`，以上示例仍为 2。当前未运行代码，`practiceStatus` 仍为 `NOT_STARTED`。
+确认会将资源状态改为 `CONFIRMED`，同步当前题意和测试指针，并登记首次 `CONFIRMED` 或再次确认 `DEFINITION_UPDATED` 历史事件。第一次即使 `initialTests=[]` 也创建版本 1/1，`testSet.cases=[]`，不是没有测试版本。确认动作不递增 `draftRevision`，以上示例仍为 2。当前未运行代码，`practiceStatus` 仍为 `NOT_STARTED`。
 
 ### 测试字段、类型与来源
 
@@ -251,7 +251,7 @@ HTTP 200 的 `data` 为 ExerciseView，完整外壳与 [草稿详情示例](exer
 | `capabilities` | 当前所有执行能力关闭 | 当前所有执行能力关闭 |
 | `lastPracticedAt/practiceStatus` | null / NOT_STARTED | null / NOT_STARTED |
 
-返回仍包含 `exerciseId/ownerLearnerId/updatedAt`，均是当前资源信息。不能把 `current*` 当成历史响应所属版本，应读取 `testSet` 中的两个版本。未确认资源不得带版本参数；只给一个参数、重复参数或非法整数返回 400，不存在或相互不匹配的版本组合返回 409。历史读取不改变当前指针；历史列表、恢复和独立测试维护留给后续接口。
+返回仍包含 `exerciseId/ownerLearnerId/updatedAt`，均是当前资源信息。不能把 `current*` 当成历史响应所属版本，应读取 `testSet` 中的两个版本。未确认资源不得带版本参数；只给一个参数、重复参数或非法整数返回 400，不存在或相互不匹配的版本组合返回 409。历史读取不改变当前指针。独立维护测试、分页查看历史和恢复的完整请求见 [测试与历史接口联调](exercise-versions.md)。只更改测试用例应使用 `/tests`，不需要重新确认题意。
 
 ## 4. 幂等、冲突与权限
 

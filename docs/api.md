@@ -22,6 +22,8 @@ Java 为主要学习语言，业务后端采用 Java；C与课程检索列为后
 
 匿名设备档案按30天活跃期维护，会话的实际expiresAt随有效请求滚动续期；超过有效期后不能自动认领旧数据。提交、任务、轨迹、证据、草稿、对话和错题卡均校验归属；资源不存在或属于其他人统一返回 RESOURCE_NOT_FOUND。开发者可用两份匿名档案测试隔离。将来增加正式登录时替换会话签发层，已有业务资源归属规则继续适用。
 
+当前业务后端仅公开精确健康路径的 GET/HEAD 和 `POST /api/sessions`。路径须使用契约中的规范形式，编码路径段、矩阵参数、重复斜杠和点段别名返回 400；查询参数仍按正常 URL 编码。除公开入口外的请求统一先校验身份和正文限制。并发续期不会缩短已保存到期时间；临时存储故障返回 `503 SERVICE_UNAVAILABLE`，`error.retryable=true`。
+
 ### 请求头与幂等
 
 
@@ -375,6 +377,8 @@ DELETE 无请求体，无需幂等键；重复携带已撤销令牌返回 401，
 
 兼容新增可选开关 `features.customExerciseDrafts:boolean` 和 `features.exerciseConfirmation:boolean`，客户端遇到缺失字段按 false 处理。前者表示 3.6—3.8 的草稿创建、查询与手动修改可用，后者表示 3.11 的题意确认及 3.7 的已确认版本查询可用。当前代码两项均为 true，而 `customExercises`、提取和全部执行能力仍为 false；下方示例描述完整目标能力组合。当前可直接联调的请求见 [题意确认接口说明](exercise-confirmation.md)。
 
+另新增兼容可选开关 `features.exerciseVersionManagement:boolean`，缺失按 false 处理。当前返回 true，表示 3.12—3.14 的独立测试维护、历史列表与恢复可用；完整请求、返回、错误和联调脚本见 [测试与历史接口说明](exercise-versions.md)。这些保存操作不运行代码，也不改变完整流程的 `customExercises=false`。
+
 
 成功响应的 data 示例。
 
@@ -403,6 +407,7 @@ DELETE 无请求体，无需幂等键；重复携带已撤销令牌返回 401，
     "customExercises": true,
     "customExerciseDrafts": true,
     "exerciseConfirmation": true,
+    "exerciseVersionManagement": true,
     "freeCode": true,
     "exerciseExtraction": true,
     "algorithmViews": false,
@@ -1288,6 +1293,8 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 
 ### 3.12 维护个人测试用例
 
+本节后端接口已实现；下面关于浏览器候选测试持久存储是前端接入约定，当前页面尚未接入。测试的保存与运行分开，当前保存不产生通过状态。
+
 未确认测试编辑先保存在同一浏览器的本地持久存储，键包含learnerId、exerciseId、baseExerciseVersion、baseTestVersion；内容包括完整候选cases、编辑时间及来源suggestionId。刷新时先读取服务端当前版本：基线一致才提示恢复本地编辑，不一致展示合并选择，不自动覆盖。切换匿名档案不得加载另一档案的草稿；正式保存成功后清除对应本地草稿并采用新testVersion。此机制不做跨设备同步，清空浏览器存储会丢失未提交测试；服务端已确认版本仍按会话归属保存。
 
 
@@ -1304,6 +1311,10 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 | cases body | TestCaseWrite[] 必填 | 完整新集合，0—30条；保留caseId修改，省略caseId新增，数组中移除代表删除 |
 
 返回：HTTP201；返回新TestSet。每次成功保存均增加testVersion，旧版本不可变。comparisonEligible由用户确认、是否有期望及输入合法性计算。
+
+当前实现中，`exerciseVersion/baseTestVersion` 均为必填的正 JSON 安全整数，`cases` 必须显式提供数组；无需幂等键，不接受 query 参数。按当前已确认定义校验全部用例，新增用例省略 `caseId`，已有编号须属于基线测试集合且不能重复。空数组明确删除本版全部用例，旧版本不变。校验、保存测试快照、更新当前指针及写入 `TESTS_UPDATED` 历史事件在同一事务完成；不增加题意版本，不修改草稿或 `draftRevision`。保存后 `practiceStatus=NOT_STARTED`，保留 `lastPracticedAt` 的原有实际练习时间。
+
+草稿尚未确认时返回 409 `EXERCISE_NOT_CONFIRMED`；题意或测试基线过期统一返回 409 `VERSION_CONFLICT`。用例校验沿用 3.11，包括来源继承和字段禁止伪造；`error.details[].field` 使用 `cases[index]` 路径。当前非空 `suggestionId` 返回 403 `FEATURE_DISABLED`。网络重发 PUT 得到冲突时，应读取当前测试核对结果，不能自动替换基线再次覆盖。
 
 请求 JSON 示例。
 
@@ -1403,13 +1414,15 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 }
 ```
 
-错误码：VERSION_CONFLICT、TEST_VERSION_MISMATCH、INPUT_INVALID、VALIDATION_ERROR；同时适用第 2 章通用身份、幂等、限流错误。
+错误码：VERSION_CONFLICT、EXERCISE_NOT_CONFIRMED、TEST_VERSION_MISMATCH、INPUT_INVALID、VALIDATION_ERROR、FEATURE_DISABLED、PAYLOAD_TOO_LARGE；同时适用第 2 章通用身份、幂等、限流错误。
 
 ### 3.13 读取测试集与版本历史
 
 `GET /api/exercises/{exerciseId}/tests 或 GET /api/exercises/{exerciseId}/history`
 
 无请求体。eventType=CONFIRMED/DEFINITION_UPDATED/TESTS_UPDATED/RESTORED；历史只读且不拼接不对应的题意与测试版。代码与运行历史通过4.3按exerciseId查询。
+
+本节两个后端接口已实现。首次确认写 `CONFIRMED`，再次确认写 `DEFINITION_UPDATED`，单独保存测试写 `TESTS_UPDATED`，恢复写 `RESTORED` 并记录原组合。仅编辑题意草稿不生成已确认版本历史；幂等重放也不重复写事件。V4 数据库迁移会给已有 V3 确认快照补入历史，保留原创建时间。
 
 | 参数与位置 | 类型与必填 | 约束 |
 |---|---|---|
@@ -1418,6 +1431,8 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 | cursor/limit query | string/int history可选 | 通用分页 |
 
 返回：tests HTTP200返回TestSet，完整示例见3.12；history HTTP200返回Page<ExerciseHistoryItem>。每项historyId、eventType、exerciseVersion、testVersion、restoredFrom（null或{exerciseVersion,testVersion}）、createdAt。
+
+未确认资源读取 tests 返回 409 `EXERCISE_NOT_CONFIRMED`，读取 history 返回空页。tests 的两个版本参数须成对提供且为正安全整数，组合不存在或不匹配返回 409 `TEST_VERSION_MISMATCH`。history 按 `createdAt DESC, historyId DESC` 分页，limit 默认 20、范围 1—100；签名游标绑定当前身份、练习编号、页大小和历史查询用途，不能与练习列表游标互换。新增事件后从第一页刷新；不把分页当成冻结快照。所有读取均校验归属，其他人的资源返回 404。
 
 成功响应的 data 示例。
 
@@ -1446,13 +1461,17 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 }
 ```
 
-错误码：RESOURCE_NOT_FOUND、TEST_VERSION_MISMATCH；同时适用第 2 章通用身份、幂等、限流错误。
+错误码：RESOURCE_NOT_FOUND、EXERCISE_NOT_CONFIRMED、TEST_VERSION_MISMATCH、VALIDATION_ERROR；同时适用第 2 章通用身份、幂等、限流错误。
 
 ### 3.14 恢复某个历史组合为当前版本
 
 `POST /api/exercises/{exerciseId}/restore`
 
 恢复只建立新的已确认版本，不覆盖尚未确认的题意草稿或代码草稿。若要继续编辑恢复内容，先读取新版本，再带当前draftRevision写入题意草稿；不省略并发检查。恢复时重新校验允许的入口与输入；复制为exerciseVersion=2/testVersion=3并记录来源，不让编号回退。已通过状态与旧证据不复制。自定义反例首轮始终关闭；恢复不会自动获得此能力。
+
+当前后端已实现本接口。必须携带 Bearer 身份和 `Idempotency-Key`，不接受 query 参数。四项版本字段均为必填正 JSON 安全整数，`confirmed` 必须为 true。复制题意与测试、更新指针、写 `RESTORED` 事件及保存幂等响应在同一事务完成；两个新版本分别取该练习各自最大编号加一，`draftRevision` 和草稿内容保持不变。复制前重新校验历史数据，保留用例编号、期望来源、核验等级与比较规则，不提升可信度；原版本和原证据不变，当前练习状态重置为 `NOT_STARTED`。
+
+恢复的幂等作用域独立于确认路径，24 小时内相同身份、具体路径、键与规范化正文返回原 201，即使后来再次修改了版本；同键异体返回 409 `IDEMPOTENCY_CONFLICT`。本接口同步完成，并发恢复等待同一草稿记录锁后检查基线或重放，不使用异步任务的 `REQUEST_IN_PROGRESS`。当前基线不一致返回 409 `VERSION_CONFLICT`，源版本组合不存在或错配返回 409 `TEST_VERSION_MISMATCH`；DRAFT 返回 409 `EXERCISE_NOT_CONFIRMED`，越权统一 404。
 
 | 参数与位置 | 类型与必填 | 约束 |
 |---|---|---|
@@ -1490,7 +1509,7 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 }
 ```
 
-错误码：VERSION_CONFLICT、TEST_VERSION_MISMATCH、CAPABILITY_UNSUPPORTED、INPUT_INVALID；同时适用第 2 章通用身份、幂等、限流错误。
+错误码：VERSION_CONFLICT、EXERCISE_NOT_CONFIRMED、TEST_VERSION_MISMATCH、RESOURCE_NOT_FOUND、VALIDATION_ERROR、CAPABILITY_UNSUPPORTED、INPUT_INVALID、PAYLOAD_TOO_LARGE；同时适用第 2 章通用身份、幂等、限流错误。
 
 ### 3.15 首轮接口与后置能力
 
