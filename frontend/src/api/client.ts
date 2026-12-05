@@ -12,6 +12,17 @@ export class ApiError extends Error {
   }
 }
 
+function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
+  const body = value as Record<string, unknown>
+  return (
+    typeof body.code === 'string' &&
+    body.code.length > 0 &&
+    typeof body.message === 'string' &&
+    typeof body.requestId === 'string'
+  )
+}
+
 export async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
@@ -27,10 +38,17 @@ export async function request<T>(path: string, init: RequestInit = {}, token?: s
       0,
     )
   }
-  let body: ApiEnvelope<T>
+  let body: unknown
   try {
-    body = (await response.json()) as ApiEnvelope<T>
+    body = await response.json()
   } catch {
+    throw new ApiError(
+      '服务返回了无法识别的内容，请稍后重试。',
+      'INVALID_RESPONSE',
+      response.status,
+    )
+  }
+  if (!isApiEnvelope<T>(body)) {
     throw new ApiError(
       '服务返回了无法识别的内容，请稍后重试。',
       'INVALID_RESPONSE',
