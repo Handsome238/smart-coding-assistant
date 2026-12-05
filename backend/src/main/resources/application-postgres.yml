@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/smart_coding}
+    username: ${DB_USERNAME:smart_coding}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
