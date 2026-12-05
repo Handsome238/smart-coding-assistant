@@ -26,12 +26,15 @@ public class ExerciseService {
     private final AppProperties properties;
     private final ExerciseDefinitionValidator definitions;
     private final ExerciseCursor cursors;
+    private final ExerciseConfirmationRepository confirmations;
 
     public ExerciseService(ExerciseRepository repository, TransactionTemplate transactions,
                            ObjectMapper mapper, Clock clock, AppProperties properties,
-                           ExerciseDefinitionValidator definitions, ExerciseCursor cursors) {
+                           ExerciseDefinitionValidator definitions, ExerciseCursor cursors,
+                           ExerciseConfirmationRepository confirmations) {
         this.repository = repository; this.transactions = transactions; this.mapper = mapper;
         this.clock = clock; this.properties = properties; this.definitions = definitions; this.cursors = cursors;
+        this.confirmations = confirmations;
     }
 
     /** Single-instance acceptance: the monitor spans the commit, as in session creation. */
@@ -75,14 +78,20 @@ public class ExerciseService {
 
     public ExerciseDtos.View get(String owner, String id, ExerciseQuery.Versions versions) {
         var row = owned(owner, id);
-        if (versions.exerciseVersion() != null) {
-            if (row.status().equals("DRAFT")) {
+        if (row.status().equals("DRAFT")) {
+            if (versions.exerciseVersion() != null) {
                 throw ApiException.invalid("exerciseVersion", "未确认草稿没有题意与测试版本，请省略版本参数");
             }
-            throw new ApiException(409, "TEST_VERSION_MISMATCH", "指定版本组合尚不存在");
+            return new ExerciseDtos.View(row.exerciseId(), row.owner(), row.title(), row.status(), row.revision(),
+                    null, null, null, null, ExerciseDtos.Capabilities.executionUnavailable(),
+                    row.lastPracticedAt(), row.practiceStatus(), row.updatedAt());
         }
-        return new ExerciseDtos.View(row.exerciseId(), row.owner(), row.title(), row.status(), row.revision(),
-                row.exerciseVersion(), row.testVersion(), null, null, ExerciseDtos.Capabilities.draftOnly(),
+        long exerciseVersion = versions.exerciseVersion() == null ? row.exerciseVersion() : versions.exerciseVersion();
+        long testVersion = versions.testVersion() == null ? row.testVersion() : versions.testVersion();
+        var snapshot = confirmations.snapshot(owner, id, exerciseVersion, testVersion)
+                .orElseThrow(() -> new ApiException(409, "TEST_VERSION_MISMATCH", "指定题意与测试版本组合不存在"));
+        return new ExerciseDtos.View(row.exerciseId(), row.owner(), snapshot.definition().title(), row.status(), row.revision(),
+                row.exerciseVersion(), row.testVersion(), snapshot.definition(), snapshot.testSet(), ExerciseDtos.Capabilities.executionUnavailable(),
                 row.lastPracticedAt(), row.practiceStatus(), row.updatedAt());
     }
 

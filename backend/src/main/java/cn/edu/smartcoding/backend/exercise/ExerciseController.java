@@ -11,7 +11,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/exercises")
 public class ExerciseController {
     private final ExerciseService service;
-    public ExerciseController(ExerciseService service) { this.service = service; }
+    private final ExerciseConfirmationService confirmations;
+    public ExerciseController(ExerciseService service, ExerciseConfirmationService confirmations) {
+        this.service = service;
+        this.confirmations = confirmations;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -43,6 +47,14 @@ public class ExerciseController {
             HttpServletRequest request) {
         ExerciseQuery.none(query);
         return ApiResponse.success(service.update(owner(request), exerciseId, body), RequestContext.id(request));
+    }
+    @PostMapping("/{exerciseId}/confirm")
+    @ResponseStatus(HttpStatus.CREATED)
+    ApiResponse<ExerciseDtos.Confirmed> confirm(@PathVariable String exerciseId,
+            @RequestHeader("Idempotency-Key") String key, @RequestBody ExerciseDtos.ConfirmRequest body,
+            @RequestParam MultiValueMap<String, String> query, HttpServletRequest request) {
+        ExerciseQuery.none(query);
+        return ApiResponse.success(confirmations.confirm(owner(request), exerciseId, key, body), RequestContext.id(request));
     }
     private static String owner(HttpServletRequest request) { return RequestContext.session(request).learnerId(); }
 }

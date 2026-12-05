@@ -1,2 +1,2 @@
-/** Personal draft persistence; confirmed definitions and test versions are a separate next step. */
+/** Personal drafts, atomic confirmation, and immutable definition/test snapshots with owner checks. */
 package cn.edu.smartcoding.backend.exercise;

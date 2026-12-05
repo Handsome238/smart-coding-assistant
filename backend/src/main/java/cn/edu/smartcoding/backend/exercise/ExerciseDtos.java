@@ -21,6 +21,17 @@ public final class ExerciseDtos {
             @JsonProperty(required = true) ExerciseDefinition definition,
             @JsonProperty(required = true) String extractionId) {}
 
+    public record ConfirmRequest(
+            @JsonProperty(required = true) Long baseDraftRevision,
+            @JsonProperty(required = true) Long baseExerciseVersion,
+            @JsonProperty(required = true) Long baseTestVersion,
+            @JsonProperty(required = true) Boolean confirmed,
+            @JsonProperty(required = true) List<ExerciseTestCases.Write> initialTests) {}
+
+    public record Confirmed(String exerciseId, long exerciseVersion, long testVersion,
+                            ExerciseDefinition definition, ExerciseTestCases.TestSet testSet,
+                            Capabilities capabilities) {}
+
     public record Created(String exerciseId, String status, long draftRevision,
                           Long currentExerciseVersion, Long currentTestVersion, Instant createdAt) {}
 
@@ -33,12 +44,12 @@ public final class ExerciseDtos {
 
     public record View(String exerciseId, String ownerLearnerId, String title, String status,
                        long draftRevision, Long currentExerciseVersion, Long currentTestVersion,
-                       ExerciseDefinition definition, Object testSet, Capabilities capabilities,
+                       ExerciseDefinition definition, ExerciseTestCases.TestSet testSet, Capabilities capabilities,
                        Instant lastPracticedAt, String practiceStatus, Instant updatedAt) {}
 
     public record Capabilities(boolean compile, boolean run, boolean userTests,
                                boolean trace, boolean prediction, Counterexample counterexample) {
-        public static Capabilities draftOnly() {
+        public static Capabilities executionUnavailable() {
             return new Capabilities(false, false, false, false, false,
                     new Counterexample(false, "ORACLE_UNAVAILABLE"));
         }
