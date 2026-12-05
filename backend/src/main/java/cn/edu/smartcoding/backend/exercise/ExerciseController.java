@@ -12,9 +12,11 @@ import org.springframework.web.bind.annotation.*;
 public class ExerciseController {
     private final ExerciseService service;
     private final ExerciseConfirmationService confirmations;
-    public ExerciseController(ExerciseService service, ExerciseConfirmationService confirmations) {
+    private final ExerciseVersionService versions;
+    public ExerciseController(ExerciseService service, ExerciseConfirmationService confirmations, ExerciseVersionService versions) {
         this.service = service;
         this.confirmations = confirmations;
+        this.versions = versions;
     }
 
     @PostMapping
@@ -55,6 +57,32 @@ public class ExerciseController {
             @RequestParam MultiValueMap<String, String> query, HttpServletRequest request) {
         ExerciseQuery.none(query);
         return ApiResponse.success(confirmations.confirm(owner(request), exerciseId, key, body), RequestContext.id(request));
+    }
+    @GetMapping("/{exerciseId}/tests")
+    ApiResponse<ExerciseTestCases.TestSet> tests(@PathVariable String exerciseId,
+            @RequestParam MultiValueMap<String, String> query, HttpServletRequest request) {
+        return ApiResponse.success(versions.getTests(owner(request), exerciseId, ExerciseQuery.versions(query)), RequestContext.id(request));
+    }
+    @PutMapping("/{exerciseId}/tests")
+    @ResponseStatus(HttpStatus.CREATED)
+    ApiResponse<ExerciseTestCases.TestSet> updateTests(@PathVariable String exerciseId,
+            @RequestBody ExerciseDtos.UpdateTestsRequest body, @RequestParam MultiValueMap<String, String> query,
+            HttpServletRequest request) {
+        ExerciseQuery.none(query);
+        return ApiResponse.success(versions.updateTests(owner(request), exerciseId, body), RequestContext.id(request));
+    }
+    @GetMapping("/{exerciseId}/history")
+    ApiResponse<ExerciseDtos.Page<ExerciseHistoryRepository.Item>> history(@PathVariable String exerciseId,
+            @RequestParam MultiValueMap<String, String> query, HttpServletRequest request) {
+        return ApiResponse.success(versions.history(owner(request), exerciseId, ExerciseQuery.history(query)), RequestContext.id(request));
+    }
+    @PostMapping("/{exerciseId}/restore")
+    @ResponseStatus(HttpStatus.CREATED)
+    ApiResponse<ExerciseDtos.Restored> restore(@PathVariable String exerciseId,
+            @RequestHeader("Idempotency-Key") String key, @RequestBody ExerciseDtos.RestoreRequest body,
+            @RequestParam MultiValueMap<String, String> query, HttpServletRequest request) {
+        ExerciseQuery.none(query);
+        return ApiResponse.success(versions.restore(owner(request), exerciseId, key, body), RequestContext.id(request));
     }
     private static String owner(HttpServletRequest request) { return RequestContext.session(request).learnerId(); }
 }

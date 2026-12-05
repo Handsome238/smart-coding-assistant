@@ -23,10 +23,11 @@ public class ExerciseConfirmationService {
     private final ObjectMapper mapper;
     private final Clock clock;
     private final AppProperties properties;
+    private final ExerciseHistoryRepository history;
 
     public ExerciseConfirmationService(ExerciseRepository exercises, ExerciseConfirmationRepository confirmations,
             ExerciseDefinitionValidator definitions, ExerciseTestCaseValidator tests, TransactionTemplate transactions,
-            ObjectMapper mapper, Clock clock, AppProperties properties) {
+            ObjectMapper mapper, Clock clock, AppProperties properties, ExerciseHistoryRepository history) {
         this.exercises = exercises;
         this.confirmations = confirmations;
         this.definitions = definitions;
@@ -35,6 +36,7 @@ public class ExerciseConfirmationService {
         this.mapper = mapper;
         this.clock = clock;
         this.properties = properties;
+        this.history = history;
     }
 
     public ExerciseDtos.Confirmed confirm(String owner, String id, String key, ExerciseDtos.ConfirmRequest request) {
@@ -90,7 +92,9 @@ public class ExerciseConfirmationService {
             }
             var testSet = new ExerciseTestCases.TestSet(latest.tests() + 1, latest.exercise() + 1, cases, now);
             confirmations.insert(id, draft.revision(), definition, testSet);
-            if (confirmations.advance(owner, id, request, definition, testSet) != 1) throw conflict();
+            if (confirmations.advance(owner, id, request.baseExerciseVersion(), request.baseTestVersion(), definition, testSet) != 1) throw conflict();
+            history.append(id, draft.exerciseVersion() == null ? "CONFIRMED" : "DEFINITION_UPDATED",
+                    testSet.exerciseVersion(), testSet.testVersion(), null, now);
             var response = new ExerciseDtos.Confirmed(id, testSet.exerciseVersion(), testSet.testVersion(),
                     definition, testSet, ExerciseDtos.Capabilities.executionUnavailable());
             confirmations.saveReplay(owner, id, key, requestHash, response, now.plus(properties.security().idempotencyTtl()));

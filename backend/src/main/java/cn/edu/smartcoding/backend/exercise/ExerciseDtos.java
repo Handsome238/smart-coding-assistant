@@ -32,6 +32,21 @@ public final class ExerciseDtos {
                             ExerciseDefinition definition, ExerciseTestCases.TestSet testSet,
                             Capabilities capabilities) {}
 
+    public record UpdateTestsRequest(
+            @JsonProperty(required = true) Long exerciseVersion,
+            @JsonProperty(required = true) Long baseTestVersion,
+            @JsonProperty(required = true) List<ExerciseTestCases.Write> cases) {}
+
+    public record RestoreRequest(
+            @JsonProperty(required = true) Long fromExerciseVersion,
+            @JsonProperty(required = true) Long fromTestVersion,
+            @JsonProperty(required = true) Long baseExerciseVersion,
+            @JsonProperty(required = true) Long baseTestVersion,
+            @JsonProperty(required = true) Boolean confirmed) {}
+
+    public record Restored(String exerciseId, long exerciseVersion, long testVersion,
+                           ExerciseHistoryRepository.Versions restoredFrom, boolean needsNewSubmission) {}
+
     public record Created(String exerciseId, String status, long draftRevision,
                           Long currentExerciseVersion, Long currentTestVersion, Instant createdAt) {}
 

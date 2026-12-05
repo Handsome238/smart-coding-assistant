@@ -53,6 +53,7 @@ export interface Capabilities {
     customExercises: boolean
     customExerciseDrafts?: boolean
     exerciseConfirmation?: boolean
+    exerciseVersionManagement?: boolean
     freeCode: boolean
     exerciseExtraction: boolean
     algorithmViews: boolean

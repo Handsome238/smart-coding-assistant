@@ -21,7 +21,7 @@ public class ExerciseConfirmationRepository {
         this.mapper = mapper;
     }
 
-    public record Snapshot(ExerciseDefinition definition, ExerciseTestCases.TestSet testSet) {}
+    public record Snapshot(ExerciseDefinition definition, ExerciseTestCases.TestSet testSet, long sourceDraftRevision) {}
     public record Versions(long exercise, long tests) {}
     public record Replay(String requestHash, String responseJson) {}
 
@@ -38,7 +38,7 @@ public class ExerciseConfirmationRepository {
 
     public Optional<Snapshot> snapshot(String owner, String id, long exerciseVersion, long testVersion) {
         var definitions = jdbc.query("""
-                SELECT v.definition_json, t.created_at
+                SELECT v.definition_json, v.source_draft_revision, t.created_at
                 FROM exercise_version v
                 JOIN personal_test_version t
                   ON t.exercise_id = v.exercise_id AND t.exercise_version = v.exercise_version
@@ -47,7 +47,7 @@ public class ExerciseConfirmationRepository {
                   AND v.exercise_version = ? AND t.test_version = ?
                 """, (rs, n) -> new DefinitionAndTime(
                 decode(rs.getString("definition_json"), ExerciseDefinition.class),
-                rs.getTimestamp("created_at").toInstant()), owner, id, exerciseVersion, testVersion);
+                rs.getTimestamp("created_at").toInstant(), rs.getLong("source_draft_revision")), owner, id, exerciseVersion, testVersion);
         if (definitions.isEmpty()) return Optional.empty();
         List<ExerciseTestCases.Stored> cases = jdbc.query("""
                 SELECT case_json FROM test_case WHERE exercise_id = ? AND test_version = ?
@@ -55,7 +55,7 @@ public class ExerciseConfirmationRepository {
                 """, (rs, n) -> decode(rs.getString("case_json"), ExerciseTestCases.Stored.class), id, testVersion);
         var found = definitions.getFirst();
         return Optional.of(new Snapshot(found.definition(),
-                new ExerciseTestCases.TestSet(testVersion, exerciseVersion, cases, found.createdAt())));
+                new ExerciseTestCases.TestSet(testVersion, exerciseVersion, cases, found.createdAt()), found.sourceDraftRevision()));
     }
 
     public Versions latest(String id) {
@@ -74,6 +74,11 @@ public class ExerciseConfirmationRepository {
                     (exercise_id, exercise_version, source_draft_revision, definition_json, created_at)
                 VALUES (?, ?, ?, ?, ?)
                 """, id, tests.exerciseVersion(), draftRevision, json(definition), now);
+        insertTests(id, tests);
+    }
+
+    public void insertTests(String id, ExerciseTestCases.TestSet tests) {
+        Timestamp now = Timestamp.from(tests.createdAt());
         jdbc.update("""
                 INSERT INTO personal_test_version (exercise_id, test_version, exercise_version, created_at)
                 VALUES (?, ?, ?, ?)
@@ -87,7 +92,7 @@ public class ExerciseConfirmationRepository {
         }
     }
 
-    public int advance(String owner, String id, ExerciseDtos.ConfirmRequest baseline,
+    public int advance(String owner, String id, Long baseExerciseVersion, Long baseTestVersion,
                         ExerciseDefinition definition, ExerciseTestCases.TestSet tests) {
         var sql = new StringBuilder("""
                 UPDATE exercise SET status = 'CONFIRMED', title = ?, entry_mode = ?,
@@ -99,37 +104,51 @@ public class ExerciseConfirmationRepository {
         args.add(definition.title()); args.add(definition.entrySpec().mode());
         args.add(tests.exerciseVersion()); args.add(tests.testVersion());
         args.add(Timestamp.from(tests.createdAt())); args.add(id); args.add(owner);
-        if (baseline.baseExerciseVersion() == null) {
+        if (baseExerciseVersion == null) {
             sql.append(" AND current_exercise_version IS NULL AND current_test_version IS NULL");
         } else {
             sql.append(" AND current_exercise_version = ? AND current_test_version = ?");
-            args.add(baseline.baseExerciseVersion()); args.add(baseline.baseTestVersion());
+            args.add(baseExerciseVersion); args.add(baseTestVersion);
         }
         return jdbc.update(sql.toString(), args.toArray());
     }
 
     public Optional<Replay> replay(String owner, String id, String key, Instant now) {
-        jdbc.update("""
-                DELETE FROM exercise_confirmation_requests
-                WHERE owner_learner_id = ? AND exercise_id = ? AND expires_at <= ?
-                """, owner, id, Timestamp.from(now));
-        return jdbc.query("""
-                SELECT request_hash, response_json FROM exercise_confirmation_requests
-                WHERE owner_learner_id = ? AND exercise_id = ? AND idempotency_key = ?
-                """, (rs, n) -> new Replay(rs.getString("request_hash"), rs.getString("response_json")),
+        return replayIn("exercise_confirmation_requests", owner, id, key, now);
+    }
+
+    public Optional<Replay> restoreReplay(String owner, String id, String key, Instant now) {
+        return replayIn("exercise_restore_requests", owner, id, key, now);
+    }
+
+    // Table names are fixed by the two private call sites, never supplied by a request.
+    private Optional<Replay> replayIn(String table, String owner, String id, String key, Instant now) {
+        jdbc.update("DELETE FROM " + table + " WHERE owner_learner_id = ? AND exercise_id = ? AND expires_at <= ?",
+                owner, id, Timestamp.from(now));
+        return jdbc.query("SELECT request_hash, response_json FROM " + table
+                        + " WHERE owner_learner_id = ? AND exercise_id = ? AND idempotency_key = ?",
+                (rs, n) -> new Replay(rs.getString("request_hash"), rs.getString("response_json")),
                 owner, id, key).stream().findFirst();
     }
 
     public void saveReplay(String owner, String id, String key, String hash,
                             ExerciseDtos.Confirmed response, Instant expiresAt) {
-        jdbc.update("""
-                INSERT INTO exercise_confirmation_requests
-                    (owner_learner_id, exercise_id, idempotency_key, request_hash, response_json, http_status, expires_at)
-                VALUES (?, ?, ?, ?, ?, 201, ?)
-                """, owner, id, key, hash, json(response), Timestamp.from(expiresAt));
+        saveReplayIn("exercise_confirmation_requests", owner, id, key, hash, response, expiresAt);
     }
 
-    private record DefinitionAndTime(ExerciseDefinition definition, Instant createdAt) {}
+    public void saveRestoreReplay(String owner, String id, String key, String hash,
+                                  ExerciseDtos.Restored response, Instant expiresAt) {
+        saveReplayIn("exercise_restore_requests", owner, id, key, hash, response, expiresAt);
+    }
+
+    private void saveReplayIn(String table, String owner, String id, String key, String hash,
+                             Object response, Instant expiresAt) {
+        jdbc.update("INSERT INTO " + table
+                + " (owner_learner_id, exercise_id, idempotency_key, request_hash, response_json, http_status, expires_at)"
+                + " VALUES (?, ?, ?, ?, ?, 201, ?)", owner, id, key, hash, json(response), Timestamp.from(expiresAt));
+    }
+
+    private record DefinitionAndTime(ExerciseDefinition definition, Instant createdAt, long sourceDraftRevision) {}
     private String json(Object value) {
         try { return mapper.writeValueAsString(value); }
         catch (JsonProcessingException error) { throw new IllegalStateException("Cannot encode confirmed version", error); }

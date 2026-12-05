@@ -45,7 +45,7 @@ class ExerciseConfirmationApiTest {
 
     @BeforeEach
     void clearData() {
-        for (String table : List.of("exercise_confirmation_requests", "test_case", "personal_test_version",
+        for (String table : List.of("exercise_restore_requests", "exercise_history", "exercise_confirmation_requests", "test_case", "personal_test_version",
                 "exercise_version", "exercise_creation_requests", "exercise_draft", "exercise",
                 "session_creation_requests", "learner_session")) {
             jdbc.update("DELETE FROM " + table);

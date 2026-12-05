@@ -9,6 +9,13 @@ public final class ExerciseQuery {
     private ExerciseQuery() {}
     public record ListQuery(String cursor, int limit, String status, String q) {}
     public record Versions(Long exerciseVersion, Long testVersion) {}
+    public record HistoryQuery(String cursor, int limit) {}
+
+    public static HistoryQuery history(MultiValueMap<String, String> query) {
+        allowed(query, Set.of("cursor", "limit"));
+        var parsed = list(query);
+        return new HistoryQuery(parsed.cursor(), parsed.limit());
+    }
 
     public static ListQuery list(MultiValueMap<String, String> query) {
         allowed(query, Set.of("cursor", "limit", "status", "q"));

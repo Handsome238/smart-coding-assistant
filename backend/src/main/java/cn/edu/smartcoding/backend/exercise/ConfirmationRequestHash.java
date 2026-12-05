@@ -10,7 +10,7 @@ import java.util.TreeMap;
 final class ConfirmationRequestHash {
     private ConfirmationRequestHash() {}
 
-    static String of(ObjectMapper mapper, ExerciseDtos.ConfirmRequest request) {
+    static String of(ObjectMapper mapper, Object request) {
         try {
             byte[] bytes = mapper.writeValueAsBytes(sorted(mapper, mapper.valueToTree(request)));
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));

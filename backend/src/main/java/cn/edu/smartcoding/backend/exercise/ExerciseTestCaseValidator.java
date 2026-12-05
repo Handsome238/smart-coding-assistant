@@ -32,10 +32,15 @@ public class ExerciseTestCaseValidator {
 
     public List<ExerciseTestCases.Stored> validate(ExerciseDefinition definition,
             List<ExerciseTestCases.Write> writes, List<ExerciseTestCases.Stored> previousCases) {
+        return validate(definition, writes, previousCases, "initialTests");
+    }
+
+    public List<ExerciseTestCases.Stored> validate(ExerciseDefinition definition,
+            List<ExerciseTestCases.Write> writes, List<ExerciseTestCases.Stored> previousCases, String fieldName) {
         if (definition == null) throw ApiException.invalid("definition", "确认测试前必须提供完整题意定义");
         new ExerciseDefinitionValidator().validate(definition);
-        if (writes == null) throw ApiException.invalid("initialTests", "必须提供测试数组，可以为空数组");
-        if (writes.size() > properties.limits().userCases()) throw oversized("initialTests", "测试条数超过上限");
+        if (writes == null) throw ApiException.invalid(fieldName, "必须提供测试数组，可以为空数组");
+        if (writes.size() > properties.limits().userCases()) throw oversized(fieldName, "测试条数超过上限");
 
         Map<String, ExerciseTestCases.Stored> previous = new HashMap<>();
         if (previousCases != null) {
@@ -48,7 +53,7 @@ public class ExerciseTestCaseValidator {
         boolean main = definition.entrySpec().mode().equals("JAVA_MAIN");
         for (int index = 0; index < writes.size(); index++) {
             var write = writes.get(index);
-            String field = "initialTests[" + index + "]";
+            String field = fieldName + "[" + index + "]";
             if (write == null) throw ApiException.invalid(field, "用例不能为 null");
             ExerciseTestCases.Stored old = null;
             String id = write.caseId();
