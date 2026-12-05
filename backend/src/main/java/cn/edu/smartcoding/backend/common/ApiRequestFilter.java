@@ -20,8 +20,12 @@ import java.util.UUID;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.RecoverableDataAccessException;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
@@ -51,14 +55,16 @@ public class ApiRequestFilter extends OncePerRequestFilter {
         response.setHeader("X-Request-Id", requestId);
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        if (!request.getRequestURI().startsWith("/api/")) {
-            chain.doFilter(request, response);
-            return;
-        }
         response.setHeader("Cache-Control", "no-store");
         try {
+            String path = applicationPath(request);
+            if (path.equals("/actuator/health")
+                    && Set.of("GET", "HEAD").contains(request.getMethod())) {
+                chain.doFilter(request, response);
+                return;
+            }
             boolean create = request.getMethod().equals("POST")
-                    && request.getRequestURI().equals("/api/sessions");
+                    && path.equals("/api/sessions");
             if (create) {
                 rateLimiter.check("create:" + request.getRemoteAddr() + ":" + request.getHeader("X-Client-Id"));
             } else {
@@ -67,7 +73,7 @@ public class ApiRequestFilter extends OncePerRequestFilter {
                 rateLimiter.check(session.learnerId());
             }
             if (Set.of("/api/sessions", "/api/sessions/current", "/api/capabilities")
-                    .contains(request.getRequestURI()) && request.getQueryString() != null) {
+                    .contains(path) && request.getQueryString() != null) {
                 throw ApiException.invalid("query", "此接口不接受查询参数");
             }
             int limit = properties.limits().requestBytes();
@@ -90,12 +96,33 @@ public class ApiRequestFilter extends OncePerRequestFilter {
                 response.setHeader("Retry-After", "60");
             }
             mapper.writeValue(response.getOutputStream(), ApiResponse.failure(error, requestId));
-        } catch (DataAccessException error) {
+        } catch (DataAccessResourceFailureException | TransientDataAccessException
+                 | RecoverableDataAccessException | CannotCreateTransactionException error) {
             response.setStatus(503);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            var unavailable = new ApiException(503, "SERVICE_UNAVAILABLE", "会话存储暂不可用", true, java.util.List.of());
+            var unavailable = new ApiException(503, "SERVICE_UNAVAILABLE", "存储服务暂不可用", true, java.util.List.of());
             mapper.writeValue(response.getOutputStream(), ApiResponse.failure(unavailable, requestId));
+        } catch (DataAccessException error) {
+            response.setStatus(500);
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            var failure = new ApiException(500, "INTERNAL_ERROR", "服务处理失败，请凭请求编号定位");
+            mapper.writeValue(response.getOutputStream(), ApiResponse.failure(failure, requestId));
         }
+    }
+
+    private static String applicationPath(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        String context = request.getContextPath();
+        if (!uri.startsWith(context)) throw ApiException.invalid("path", "请求路径不合法");
+        String path = uri.substring(context.length());
+        // These aliases can be decoded or normalized differently by the container and MVC.
+        // Public API paths and resource IDs only require literal ASCII path segments.
+        if (!path.startsWith("/") || path.contains("%") || path.contains(";") || path.contains("\\")
+                || path.contains("//") || path.contains("/./") || path.contains("/../")
+                || path.endsWith("/.") || path.endsWith("/..")) {
+            throw ApiException.invalid("path", "请使用接口约定的规范路径");
+        }
+        return path;
     }
 
     private static ApiException tooLarge() {

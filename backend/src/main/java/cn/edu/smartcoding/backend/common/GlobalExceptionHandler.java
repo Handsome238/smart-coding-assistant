@@ -4,6 +4,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.RecoverableDataAccessException;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -62,5 +66,11 @@ public class GlobalExceptionHandler {
     ResponseEntity<ApiResponse<Void>> unexpected(Exception error, HttpServletRequest request) {
         LOG.error("Request {} failed: {}", RequestContext.id(request), error.getClass().getSimpleName());
         return api(new ApiException(500, "INTERNAL_ERROR", "服务处理失败，请凭请求编号定位", false, List.of()), request);
+    }
+
+    @ExceptionHandler({DataAccessResourceFailureException.class, TransientDataAccessException.class,
+            RecoverableDataAccessException.class, CannotCreateTransactionException.class})
+    ResponseEntity<ApiResponse<Void>> storageUnavailable(HttpServletRequest request) {
+        return api(new ApiException(503, "SERVICE_UNAVAILABLE", "存储服务暂不可用", true, List.of()), request);
     }
 }

@@ -85,6 +85,10 @@ public class SessionService {
             throw new ApiException(401, "AUTH_REQUIRED", "请先建立有效的学习会话");
         }
         String hash = sha256(authorization.substring(7));
+        return transactions.execute(status -> authenticateToken(hash));
+    }
+
+    private SessionView authenticateToken(String hash) {
         var sessions = jdbc.query("""
                 SELECT session_id, learner_id, display_name, expires_at, revoked
                 FROM learner_session WHERE token_hash = ?
@@ -102,13 +106,17 @@ public class SessionService {
         }
         Instant expiry = now.plus(properties.security().sessionTtl());
         int updated = jdbc.update("""
-                UPDATE learner_session SET expires_at = ?
+                UPDATE learner_session SET expires_at = CASE WHEN expires_at > ? THEN expires_at ELSE ? END
                 WHERE session_id = ? AND revoked = false AND expires_at > ?
-                """, Timestamp.from(expiry), session.sessionId(), Timestamp.from(now));
+                """, Timestamp.from(expiry), Timestamp.from(expiry), session.sessionId(), Timestamp.from(now));
         if (updated != 1) {
             throw new ApiException(401, "AUTH_REQUIRED", "学习会话已失效");
         }
-        return new SessionView(session.sessionId(), session.learnerId(), session.displayName(), expiry);
+        // The update holds this row's lock through the read and commit. An older concurrent
+        // request cannot shorten expiry, and the response contains the value actually stored.
+        Instant actualExpiry = jdbc.queryForObject("SELECT expires_at FROM learner_session WHERE session_id = ?",
+                (rs, row) -> rs.getTimestamp("expires_at").toInstant(), session.sessionId());
+        return new SessionView(session.sessionId(), session.learnerId(), session.displayName(), actualExpiry);
     }
 
     public void revoke(SessionView session) {
