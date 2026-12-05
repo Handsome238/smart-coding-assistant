@@ -20,11 +20,14 @@ smart-coding-assistant/
 │     │  ├─ capability/          当前实际可用能力查询
 │     │  ├─ tutor/               模型端口与关闭实现，尚未调用模型
 │     │  ├─ problem/             精选内容业务边界，待实现
-│     │  ├─ exercise/            个人练习草稿接口、事务、持久化和候选定义校验
+│     │  ├─ exercise/            草稿、确认快照、测试校验和历史读取
 │     │  │  ├─ ExerciseController.java / ExerciseService.java
 │     │  │  ├─ ExerciseRepository.java / ExerciseDtos.java
 │     │  │  ├─ ExerciseQuery.java / ExerciseCursor.java
-│     │  │  └─ ExerciseDefinition.java / ExerciseDefinitionValidator.java
+│     │  │  ├─ ExerciseDefinition.java / ExerciseDefinitionValidator.java
+│     │  │  ├─ ExerciseConfirmationService.java / ExerciseConfirmationRepository.java
+│     │  │  ├─ ConfirmationRequestHash.java  确认正文规范化与幂等摘要
+│     │  │  └─ ExerciseTestCases.java / ExerciseTestCaseValidator.java
 │     │  ├─ submission/          草稿、不可变提交和代码哈希，待实现
 │     │  ├─ task/                有界任务、轮询、取消与发现，待实现
 │     │  ├─ evidence/            运行证据和上下文关联，待实现
@@ -34,7 +37,7 @@ smart-coding-assistant/
 │     │  ├─ application.yml      共用配置
 │     │  ├─ application-dev.yml  本机 H2 文件库
 │     │  ├─ application-postgres.yml
-│     │  └─ db/migration/        Flyway 递增迁移文件
+│     │  └─ db/migration/        Flyway：V1 会话、V2 草稿、V3 确认与测试快照
 │     └─ test/                  Java 接口与业务测试
 ├─ runner-java/                 B：可信执行工作进程
 │  ├─ pom.xml
@@ -73,6 +76,7 @@ smart-coding-assistant/
 │  ├─ directory-structure.md   本文件
 │  ├─ implementation-status.md 当前实际功能与接口
 │  ├─ exercise-drafts.md        草稿接口、完整 JSON 与联调步骤
+│  ├─ exercise-confirmation.md  确认、测试来源、重新确认和历史读取
 │  ├─ development.md           协作和后续实施步骤
 │  ├─ verification.md          本次实际构建与联调记录
 │  ├─ project-plan.md          项目方案的可维护文本
@@ -86,7 +90,8 @@ smart-coding-assistant/
 │  ├─ dev.ps1                  分别启动三个服务
 │  ├─ check.ps1                构建与测试
 │  ├─ smoke.ps1                会话与能力 HTTP 联调
-│  └─ exercise-draft-smoke.ps1  仅依赖后端的草稿 HTTP 联调
+│  ├─ exercise-draft-smoke.ps1  仅依赖后端的草稿 HTTP 联调
+│  └─ exercise-confirmation-smoke.ps1  确认与历史版本 HTTP 联调
 └─ .local/                      本机路径和运行数据，Git 忽略
 ```
 
@@ -107,9 +112,9 @@ flowchart LR
 
 | 成员 | 当前接手位置 | 接下来的具体交付 |
 |---|---|---|
-| A | 根构建、`backend`、`docs` | 维护已接入的个人草稿接口；继续落实题意确认、测试版本、提交、证据与单次工具编排；同步 DTO 和接口说明；主笔并统稿最终报告 |
+| A | 根构建、`backend`、`docs` | 维护初始框架、个人草稿和题意确认；继续落实独立测试维护、历史恢复、提交、证据与单次工具编排；同步 DTO 和接口说明；主笔并统稿最终报告 |
 | B | `runner-java` | 先打通受限 Main 与 Solution；实现测试快照校验、比较、限额取消，再做 JDI 与约定题反例 |
-| C | `frontend` | 先在同一工作台接服务端草稿创建、列表、读取和修改，处理修订冲突；再接确认、测试、任务和刷新恢复 |
+| C | `frontend` | 在同一工作台接服务端草稿创建、列表、修改和确认，区分候选与已确认版本，处理修订冲突；再接测试维护、任务和刷新恢复 |
 | D | `problem-bank`、`prompts` | 完成首批六题、答案依据与初始提示词，再补题库及三轮 Prompt 改进和评分 |
 | E | 模块测试、`evaluation` | 逐项加入权限、版本、并发和结果语义案例；建立冻结回归与可追溯统计 |
 | F | `problem-bank`、`deploy`、`docs` | 实现内容导入和参考解批跑；完成另一台电脑复现；整理报告素材、排版与演示材料 |

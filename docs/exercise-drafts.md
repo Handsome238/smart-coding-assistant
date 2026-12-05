@@ -2,7 +2,7 @@
 
 本轮实现配套接口文档的 3.6—3.8：创建个人练习、查询列表与详情、读取和修改题意草稿。只需启动业务后端，不依赖模型、执行器或前端。当前页面仍使用本机草稿，尚未调用这些接口。
 
-保存后的资源处于 `DRAFT`，`draftRevision` 从 1 开始。手动结构化定义可以保存为候选；题意确认、测试用例、运行与历史恢复留给后续步骤。`features.customExerciseDrafts=true` 表示本轮接口可用，`customExercises=false` 表示完整自定义练习流程尚未开放。
+刚创建的资源处于 `DRAFT`，`draftRevision` 从 1 开始。手动结构化定义可以保存为候选；后续显式调用 [题意确认接口](exercise-confirmation.md) 才生成不可变题意与测试版本。`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示确认可用；`customExercises=false` 表示完整自定义练习流程尚未开放。独立测试维护、运行与历史恢复仍待实现。
 
 ## 一键联调
 
@@ -79,7 +79,7 @@ GET /api/exercises?status=DRAFT&q=%E5%AD%90%E6%95%B0%E7%BB%84&limit=20 HTTP/1.1
 Authorization: Bearer <accessToken>
 ```
 
-`q` 是标题的大小写敏感字面量包含查询，长度为 1—100 字；URL 中中文和特殊字符应编码。`%` 和 `_` 不表示 SQL 通配符。`status` 只能为 `DRAFT` 或 `CONFIRMED`，当前没有已确认资源时后者返回空页。`limit` 默认 20、范围 1—100。
+`q` 是标题的大小写敏感字面量包含查询，长度为 1—100 字；URL 中中文和特殊字符应编码。`%` 和 `_` 不表示 SQL 通配符。`status` 只能为 `DRAFT` 或 `CONFIRMED`，确认后的资源可按后者筛选。`limit` 默认 20、范围 1—100。
 
 ```json
 {
@@ -107,7 +107,7 @@ Authorization: Bearer <accessToken>
 
 `hasMore=true` 时，将返回的 `nextCursor` 原样作为下一页的 `cursor`，同时保持原 `q/status/limit`。游标绑定当前档案、筛选条件、页大小和排序位置；不能跨档案使用或自行修改。列表按最近实际练习时间降序（null 后置）、更新时间降序、编号降序排列；当前草稿没有实际练习时间，因此按更新时间和编号排列。列表不是冻结快照，编辑后建议从第一页重新查询。
 
-资源详情使用 `GET /api/exercises/ex-example-001`，无正文。未确认资源不提供 `exerciseVersion/testVersion` 查询参数；当前详情不会把候选定义当成已确认题意。
+资源详情使用 `GET /api/exercises/ex-example-001`，无正文。未确认资源不提供 `exerciseVersion/testVersion` 查询参数；下面是未确认状态，详情不会把候选定义当成已确认题意。确认后默认读取当前快照，也可成对指定两个版本读取历史，完整示例见 [题意确认联调](exercise-confirmation.md)。
 
 ```json
 {
@@ -176,7 +176,7 @@ Content-Type: application/json
 }
 ```
 
-PUT 替换整份可变草稿，不是局部 PATCH。成功返回 HTTP 200，结构与 GET 草稿一致：
+PUT 替换整份可变草稿，不是局部 PATCH。已确认资源仍可修改草稿，但旧的题意和测试快照保持不变；新的候选需再次明确确认。成功返回 HTTP 200，结构与 GET 草稿一致：
 
 ```json
 {
@@ -243,7 +243,7 @@ PUT 替换整份可变草稿，不是局部 PATCH。成功返回 HTTP 200，结�
 }
 ```
 
-非空候选定义必须包含所有字段，并通过 EntrySpec 与受支持 Schema 子集的检查。`constraintsConfirmed=false` 可以保留待确认状态，`constraintSchema` 当前只能为 null。不接受额外字段、任意 JSON Schema 引用、任意正则、嵌套对象或二维数组。候选保存不生成 `exerciseVersion/testVersion`，资源详情中的已确认 `definition` 仍为 null；再次读取 `/draft` 才能看到候选内容。
+非空候选定义必须包含所有字段，并通过 EntrySpec 与受支持 Schema 子集的检查。`constraintsConfirmed=false` 可以保留待确认状态，`constraintSchema` 当前只能为 null。不接受额外字段、任意 JSON Schema 引用、任意正则、嵌套对象或二维数组。候选保存不生成 `exerciseVersion/testVersion`；未确认资源的详情中 `definition` 仍为 null，已确认资源则保留最近的确认快照。读取 `/draft` 才能看到当前候选。准备确认时，先把用户检查过的定义以 `constraintsConfirmed=true` 保存，再调用确认接口；该调用以已保存定义为准，不额外接收一份定义。
 
 模型提取尚未接入，非空 `extractionId` 返回 403 `FEATURE_DISABLED`。用户不能通过自行填写提取编号或审核状态来提高内容的可信等级。
 
