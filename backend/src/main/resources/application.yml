@@ -31,6 +31,8 @@ management:
     health:
       show-details: never
 app:
+  pagination:
+    cursor-signing-key: ${CURSOR_SIGNING_KEY:}
   security:
     session-ttl: P30D
     idempotency-ttl: P1D
