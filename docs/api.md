@@ -373,6 +373,8 @@ DELETE 无请求体，无需幂等键；重复携带已撤销令牌返回 401，
 
 返回：HTTP 200；languages 为能力对象数组，features 为布尔开关，limits 为资源上限。各数值为服务端实际配置。
 
+兼容新增可选开关 `features.customExerciseDrafts:boolean`，客户端遇到缺失字段按 false 处理。它只表示 3.6—3.8 的草稿创建、查询与手动修改已开放，不表示完整自定义练习流程已完成。当前代码返回此开关为 true，而 `customExercises`、提取和全部执行能力仍为 false；下方示例描述完整目标能力组合。
+
 
 成功响应的 data 示例。
 
@@ -399,6 +401,7 @@ DELETE 无请求体，无需幂等键；重复携带已撤销令牌返回 401，
     "counterexample": true,
     "prediction": false,
     "customExercises": true,
+    "customExerciseDrafts": true,
     "freeCode": true,
     "exerciseExtraction": true,
     "algorithmViews": false,
@@ -811,6 +814,8 @@ GET无请求体。PUT仅编辑可变草稿，不能改已确认题意；entrySpe
 | extractionId body | string或null PUT必填 | 应用模型建议时必须为同草稿版本提取；手动填null |
 
 返回：HTTP200；exerciseId/draftRevision/title/rawStatement/definition/extractionId/updatedAt；每次成功PUT递增draftRevision，GET返回同结构。
+
+当前草稿阶段支持 `definition=null` 或完整的手动候选定义，`extractionId` 必须显式为 null；非空值返回 FEATURE_DISABLED，避免接纳尚不存在的提取结果。候选定义只通过草稿接口返回，不改变资源详情中的已确认 definition、题意版本或测试版本。完整 HTTP 示例与可执行联调见 [个人练习草稿接口联调](exercise-drafts.md)。
 
 请求 JSON 示例。
 

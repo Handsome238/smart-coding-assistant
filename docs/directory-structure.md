@@ -20,7 +20,11 @@ smart-coding-assistant/
 │     │  ├─ capability/          当前实际可用能力查询
 │     │  ├─ tutor/               模型端口与关闭实现，尚未调用模型
 │     │  ├─ problem/             精选内容业务边界，待实现
-│     │  ├─ exercise/            个人练习与版本业务边界，待实现
+│     │  ├─ exercise/            个人练习草稿接口、事务、持久化和候选定义校验
+│     │  │  ├─ ExerciseController.java / ExerciseService.java
+│     │  │  ├─ ExerciseRepository.java / ExerciseDtos.java
+│     │  │  ├─ ExerciseQuery.java / ExerciseCursor.java
+│     │  │  └─ ExerciseDefinition.java / ExerciseDefinitionValidator.java
 │     │  ├─ submission/          草稿、不可变提交和代码哈希，待实现
 │     │  ├─ task/                有界任务、轮询、取消与发现，待实现
 │     │  ├─ evidence/            运行证据和上下文关联，待实现
@@ -68,6 +72,7 @@ smart-coding-assistant/
 ├─ docs/                        A 主笔统稿，其他成员提供内容，F 整理排版
 │  ├─ directory-structure.md   本文件
 │  ├─ implementation-status.md 当前实际功能与接口
+│  ├─ exercise-drafts.md        草稿接口、完整 JSON 与联调步骤
 │  ├─ development.md           协作和后续实施步骤
 │  ├─ verification.md          本次实际构建与联调记录
 │  ├─ project-plan.md          项目方案的可维护文本
@@ -80,7 +85,8 @@ smart-coding-assistant/
 │  ├─ java-env.ps1             当前进程的 JDK 与代理设置
 │  ├─ dev.ps1                  分别启动三个服务
 │  ├─ check.ps1                构建与测试
-│  └─ smoke.ps1                已启动服务的 HTTP 联调
+│  ├─ smoke.ps1                会话与能力 HTTP 联调
+│  └─ exercise-draft-smoke.ps1  仅依赖后端的草稿 HTTP 联调
 └─ .local/                      本机路径和运行数据，Git 忽略
 ```
 
@@ -101,9 +107,9 @@ flowchart LR
 
 | 成员 | 当前接手位置 | 接下来的具体交付 |
 |---|---|---|
-| A | 根构建、`backend`、`docs` | 维护共用框架；落实个人练习版本、提交、证据与单次工具编排；同步 DTO 和接口说明；主笔并统稿最终报告 |
+| A | 根构建、`backend`、`docs` | 维护已接入的个人草稿接口；继续落实题意确认、测试版本、提交、证据与单次工具编排；同步 DTO 和接口说明；主笔并统稿最终报告 |
 | B | `runner-java` | 先打通受限 Main 与 Solution；实现测试快照校验、比较、限额取消，再做 JDI 与约定题反例 |
-| C | `frontend` | 在同一工作台接个人练习表单、版本、测试和任务查询；处理刷新恢复和能力开关 |
+| C | `frontend` | 先在同一工作台接服务端草稿创建、列表、读取和修改，处理修订冲突；再接确认、测试、任务和刷新恢复 |
 | D | `problem-bank`、`prompts` | 完成首批六题、答案依据与初始提示词，再补题库及三轮 Prompt 改进和评分 |
 | E | 模块测试、`evaluation` | 逐项加入权限、版本、并发和结果语义案例；建立冻结回归与可追溯统计 |
 | F | `problem-bank`、`deploy`、`docs` | 实现内容导入和参考解批跑；完成另一台电脑复现；整理报告素材、排版与演示材料 |
