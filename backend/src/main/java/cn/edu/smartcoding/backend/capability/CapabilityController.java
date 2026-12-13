@@ -29,6 +29,9 @@ public class CapabilityController {
         features.put("customExerciseDrafts", true);
         features.put("exerciseConfirmation", true);
         features.put("exerciseVersionManagement", true);
+        features.put("codeDrafts", true);
+        features.put("submissions", true);
+        features.put("submissionInputs", true);
         var result = new Capabilities(
                 List.of(new Language("java", true, false, false, false),
                         new Language("c", false, false, false, false)),

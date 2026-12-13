@@ -76,6 +76,14 @@ public class ExerciseService {
         return new ExerciseDtos.Page<>(visible.stream().map(ExerciseRepository.Row::summary).toList(), next, hasMore);
     }
 
+    public ExerciseConfirmationRepository.Snapshot getConfirmed(String owner, String id, long ev, long tv) {
+        if ("DRAFT".equals(owned(owner,id).status())) {
+            throw new ApiException(409, "EXERCISE_NOT_CONFIRMED", "请先确认题意");
+        }
+        return confirmations.snapshot(owner,id,ev,tv)
+                .orElseThrow(() -> new ApiException(409, "TEST_VERSION_MISMATCH", "题意与测试版本不匹配"));
+    }
+
     public ExerciseDtos.View get(String owner, String id, ExerciseQuery.Versions versions) {
         var row = owned(owner, id);
         if (row.status().equals("DRAFT")) {
