@@ -41,6 +41,8 @@ public class CapabilityController {
         features.put("submissionInputs", true);
         features.put("counterexample", search.available());
         features.put("exerciseExtraction", model.available());
+        features.put("conversations", true);
+        features.put("modelTutor", model.available());
         features.put("customExercises", runner.available());
         features.put("freeCode", runner.available());
         var result = new Capabilities(
