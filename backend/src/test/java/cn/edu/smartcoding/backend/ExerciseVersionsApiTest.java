@@ -231,6 +231,8 @@ class ExerciseVersionsApiTest {
                 Timestamp.from(Instant.parse("2026-01-01T00:00:00Z")), id);
         List<String> expected = jdbc.queryForList(
                 "SELECT history_id FROM exercise_history WHERE exercise_id = ? ORDER BY created_at DESC, history_id DESC", String.class, id);
+        assertThat(read(owner, id, "/history").path("items").findValuesAsText("testVersion"))
+                .containsExactly("5", "4", "3", "2", "1");
         JsonNode page = historyPage(owner, id, 2, null);
         List<String> actual = historyIds(page.path("items"));
         assertThat(page.path("hasMore").asBoolean()).isTrue();

@@ -21,12 +21,15 @@ public class ExerciseHistoryRepository {
 
     public void append(String exerciseId, String eventType, long exerciseVersion, long testVersion,
                        Versions restoredFrom, Instant now) {
+        // Versions increase under the draft lock. Preserve that order when the clock
+        // returns identical timestamps, without changing the public cursor contract.
+        String historyId = String.format(java.util.Locale.ROOT, "eh-v%016d-%s", testVersion, UUID.randomUUID());
         jdbc.update("""
                 INSERT INTO exercise_history
                     (history_id, exercise_id, event_type, exercise_version, test_version,
                      restored_from_exercise_version, restored_from_test_version, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, "eh-" + UUID.randomUUID(), exerciseId, eventType, exerciseVersion, testVersion,
+                """, historyId, exerciseId, eventType, exerciseVersion, testVersion,
                 restoredFrom == null ? null : restoredFrom.exerciseVersion(),
                 restoredFrom == null ? null : restoredFrom.testVersion(), Timestamp.from(now));
     }

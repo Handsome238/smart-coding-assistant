@@ -35,7 +35,14 @@ public class WorkspaceStore {
         this.cursors = cursors;
     }
 
-    public Instant now() { return clock.instant().truncatedTo(ChronoUnit.MICROS); }
+    private Instant lastTime = Instant.EPOCH;
+
+    /** Keep sequential saves and messages ordered on clocks with coarse resolution. */
+    public synchronized Instant now() {
+        Instant current = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        lastTime = current.isAfter(lastTime) ? current : lastTime.plus(1,ChronoUnit.MICROS);
+        return lastTime;
+    }
     public ObjectNode parse(String s) {
         try { return json.readValue(s, ObjectNode.class); }
         catch (java.io.IOException e) { throw new IllegalStateException("Invalid stored record", e); }
