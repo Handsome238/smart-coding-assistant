@@ -80,6 +80,11 @@ public final class RunResults {
                 else if (!"COMPLETED".equals(outcome)) throw unavailable();
                 else if (compare) {
                     if (!row.path("matched").isBoolean()) throw unavailable();
+                    if (visible) {
+                        var actual = row.path("actual");
+                        if (!"COMPLETED".equals(actual.path("executionStatus").asText()) || !actual.hasNonNull("value")
+                                || compareValue(expected,actual.get("value"))!=row.get("matched").asBoolean()) throw unavailable();
+                    }
                     compared++;
                     c.set("matched",row.get("matched"));
                     if (row.get("matched").asBoolean()) matched++;
@@ -104,6 +109,17 @@ public final class RunResults {
                 .put("comparisonTotal",eligible).put("compared",compared).put("matched",matched)
                 .put("observationTotal",total-eligible);
         return data.put("verdict",verdict);
+    }
+    private static boolean compareValue(JsonNode planned, JsonNode actual) {
+        var expected = planned.get("expected");
+        if ("EXACT_JSON".equals(planned.at("/comparator/type").asText())) return expected.equals(actual);
+        if (!expected.isTextual() || !actual.isTextual()) throw unavailable();
+        boolean trim = planned.at("/comparator/ignoreOneFinalNewline").asBoolean();
+        return normalize(expected.textValue(),trim).equals(normalize(actual.textValue(),trim));
+    }
+    private static String normalize(String text, boolean trim) {
+        String value = text.replace("\r\n","\n").replace('\r','\n');
+        return trim && value.endsWith("\n") ? value.substring(0,value.length()-1) : value;
     }
     private static void copyOutput(ObjectNode data, JsonNode from, boolean redact) {
         data.put("stdout",redact ? "" : str(from,"stdout")).put("stderr",redact ? "" : str(from,"stderr"))

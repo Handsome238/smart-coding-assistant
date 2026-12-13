@@ -113,6 +113,9 @@ public class TaskEngine {
         var t = store.get(user,"task",key);
         if (!t.path("finishedAt").isNull()) return false;
         if (result!=null) {
+            Run run = running.get(key);
+            if (run==null || !store.now().isBefore(run.deadline()))
+                return finish(user,key,null,"TIMED_OUT","TASK_TIMEOUT","任务已超时","PENDING");
             result.publish().run();
             t.putObject("resultRef").put("kind",result.kind()).put("id",result.id());
         }

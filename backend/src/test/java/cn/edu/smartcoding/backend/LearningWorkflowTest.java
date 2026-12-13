@@ -114,7 +114,7 @@ class LearningWorkflowTest extends WorkspaceRequests {
             } else if (path.endsWith("/trace-events")) {
                 data=JSON.createObjectNode().put("hasMore",false).put("nextAfterEventId",1);
                 data.putArray("items").add(select(job,"submissionId inputRef").put("eventId",1).put("kind","LOCATION")
-                        .put("traceId",job.at("/traceOptions/traceId").asText()).put("line",1).put("truncated",false));
+                        .put("traceId",job.at("/traceOptions/traceId").asText()).put("line",1).put("phase","BEFORE_LOCATION").put("truncated",false));
             } else if ("TRACE".equals(str(job,"mode"))) {
                 result.put("traceId",job.at("/traceOptions/traceId").asText());
             } else if ("TEST".equals(str(job,"mode"))) {
@@ -174,11 +174,19 @@ class LearningWorkflowTest extends WorkspaceRequests {
         assertThat(read(path).path("practiceStatus").asText()).isEqualTo("NOT_STARTED");
         assertThat(read("learning/profile").at("/recentCompletions/0/validationBasis").asText()).isEqualTo("USER_CASES");
         var cid=str(create("tutor/conversations",context(code)),"conversationId");
-        var question=json.createObjectNode().put("conversationId",cid).put("submissionId",sid).put("text","提示").put("hintLevel",1);
+        // The new submission has no evidence. Only its own tool result may enter the prompt.
+        String second=str(create("submissions",code.put("source","second")),"submissionId");
+        var question=json.createObjectNode().put("conversationId",cid).put("submissionId",second).put("text","提示").put("hintLevel",1);
+        var unrelated=question.deepCopy();
+        unrelated.putArray("evidenceRefs").add(str(ev,"evidenceId"));
+        request(write("tutor/messages",unrelated,key()),422);
         int before=requests.get();
         var replyTask=awaitTask(request(write("tutor/messages",question,key()),202));
         var reply=read("tutor/replies/"+replyTask.at("/resultRef/id").asText());
         assertThat(str(reply,"deliveryMode")).isEqualTo("MODEL");
+        assertThat(requests.get()-before).isOne();
+        var again=awaitTask(request(write("tutor/messages",question,key()),202));
+        assertThat(again.path("resultRef").isObject()).isTrue();
         assertThat(requests.get()-before).isOne();
         var repeated=request(write("tutor/messages",question.put("text","重复补测"),key()),202);
         var denied=awaitTerminal(repeated);

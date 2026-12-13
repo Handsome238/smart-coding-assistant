@@ -22,6 +22,8 @@ public class WorkspaceStore {
     private final Clock clock;
     private final AppProperties config;
     private final ExerciseCursor cursors;
+    private record RequestKey(String user,String route,String key) {}
+    private final Set<RequestKey> active = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public WorkspaceStore(JdbcTemplate db, ObjectMapper json, TransactionTemplate transactions,
                           Clock clock, AppProperties config, ExerciseCursor cursors) {
@@ -68,7 +70,15 @@ public class WorkspaceStore {
         String route = req.getServletPath().isEmpty() ? req.getRequestURI() : req.getServletPath();
         if (route.length() > 200) throw bad("path");
         String user = owner(req);
-        String digest = ConfirmationRequestHash.of(json, body);
+        var request = new RequestKey(user,route,key);
+        if (!active.add(request)) throw new ApiException(409,"REQUEST_IN_PROGRESS","请求正在处理",true,List.of());
+        try {
+            return accept(user,route,key,ConfirmationRequestHash.of(json, body),create);
+        } finally {
+            active.remove(request);
+        }
+    }
+    private ObjectNode accept(String user,String route,String key,String digest,Supplier<ObjectNode> create) {
         return locked(user, () -> {
             var time = now().atOffset(ZoneOffset.UTC);
             db.update("DELETE FROM workspace_request WHERE owner_id=? AND expires_at<=?", user,time);
@@ -83,6 +93,11 @@ public class WorkspaceStore {
                     result.toString(),time.plus(config.security().idempotencyTtl()));
             return result;
         });
+    }
+
+    public List<ObjectNode> recent(String user,String kind,String group,int count) {
+        return db.query("SELECT payload FROM workspace_record WHERE owner_id=? AND kind=? AND group_id=? " +
+                "ORDER BY sort_at DESC,record_id DESC LIMIT ?",(rs,i) -> parse(rs.getString(1)),user,kind,group,count);
     }
 
     public int limit(HttpServletRequest req, int fallback) {

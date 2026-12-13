@@ -47,7 +47,23 @@ public class TutorService {
     TaskEngine.Work prepare(String user,String task,ObjectNode sub,ObjectNode body,ArrayNode evidence) {
         String sid=str(sub,"submissionId"), cid=str(body,"conversationId");
         var binding=contexts.resolve(user,sub);
+        // A fresh question can reuse existing public results, never another submission's evidence.
+        if (evidence.isEmpty()) {
+            for (var item : store.recent(user,"evidence",sid,3)) {
+                if (Contexts.same(sub,item) && sub.get("codeHash").equals(item.get("codeHash"))
+                        && "SUCCESS".equals(item.path("toolStatus").asText())) evidence.add(item);
+            }
+        }
         var prompt=select(body,"text hintLevel");
+        var history=prompt.putArray("previousTurns");
+        for (var message : store.recent(user,"message",cid,6).reversed()) {
+            if (!sid.equals(message.path("submissionId").asText())) continue;
+            if (message.hasNonNull("replyId")) {
+                var reply=store.get(user,"reply",str(message,"replyId"));
+                if (reply.at("/content/hintLevel").asInt()<=body.path("hintLevel").asInt())
+                    history.addObject().put("role","ASSISTANT").set("content",reply.get("content"));
+            } else history.add(select(message,"role text"));
+        }
         prompt.set("submission",sub);
         prompt.set("definition",json.valueToTree(binding.definition()));
         prompt.set("evidence",evidence);
@@ -106,6 +122,7 @@ public class TutorService {
             }
 
             private void supplement(String scope,Instant deadline) throws Exception {
+                long started=System.nanoTime();
                 job=store.locked(user,() -> jobs.build(user,sub,task,scope,null,deadline));
                 var audit=select(job,"jobId taskId submissionId testScope runnerVersion");
                 try {
@@ -119,7 +136,8 @@ public class TutorService {
                 } catch (Exception failure) {
                     audit.put("status","FAILED").put("cleaned",cleanup());
                     var tool=select(sub,CONTEXT+" submissionId codeHash").put("toolStatus","FAILED").put("verdict","INCOMPLETE")
-                            .putNull("evidenceId").putNull("runnerVersion").putNull("data").put("durationMs",0).put("truncated",false);
+                            .putNull("evidenceId").putNull("runnerVersion").putNull("data")
+                            .put("durationMs",(System.nanoTime()-started)/1000000).put("truncated",false);
                     tool.putObject("error").put("code","RUNNER_UNAVAILABLE").put("message","补测未完成").put("retryable",true);
                     prompt.set("toolFailure",tool);
                 } finally {

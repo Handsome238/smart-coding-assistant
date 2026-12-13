@@ -61,6 +61,10 @@ public class RunnerClient {
                 Thread.sleep(250);
                 continue;
             }
+            if ("SUCCEEDED".equals(result.path("status").asText()) && "PENDING".equals(result.path("cleanupState").asText())) {
+                Thread.sleep(250);
+                continue;
+            }
             if (!"SUCCEEDED".equals(str(result,"status")) || !"SUCCESS".equals(str(result,"toolStatus"))
                     || !"CLEANED".equals(str(result,"cleanupState")) || !result.path("result").isObject()) throw unavailable();
             return result;
@@ -88,7 +92,13 @@ public class RunnerClient {
                 verify(job,event,"submissionId inputRef");
                 if (!traceId.equals(str(event,"traceId")) || number(event,"eventId",1)!=all.size()+1 || all.size()>=limit)
                     throw unavailable();
-                all.add(event);
+                if (!Set.of("LOCATION","METHOD_ENTER","METHOD_EXIT","EXCEPTION","TRUNCATION").contains(str(event,"kind")))
+                    throw unavailable();
+                if ("LOCATION".equals(str(event,"kind")) &&
+                        (!"BEFORE_LOCATION".equals(event.path("phase").asText()) || number(event,"line",1)>Integer.MAX_VALUE))
+                    throw unavailable();
+                all.add(select(event,"eventId traceId submissionId inputRef kind source line phase depth frameId method " +
+                        "locals arrays variableMeta stack changed returnValue exception truncated truncationReason"));
             }
             if (number(page,"nextAfterEventId",0)!=all.size()) throw unavailable();
             if (!page.get("hasMore").asBoolean()) return all;
