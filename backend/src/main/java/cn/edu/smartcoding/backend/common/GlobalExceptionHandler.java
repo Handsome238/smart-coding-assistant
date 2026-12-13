@@ -24,8 +24,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiResponse<Void>> api(ApiException error, HttpServletRequest request) {
-        return ResponseEntity.status(error.status())
-                .body(ApiResponse.failure(error, RequestContext.id(request)));
+        var response = ResponseEntity.status(error.status());
+        if (error.status() == 429 || error.code().equals("REQUEST_IN_PROGRESS")) response.header("Retry-After", "1");
+        return response.body(ApiResponse.failure(error, RequestContext.id(request)));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
