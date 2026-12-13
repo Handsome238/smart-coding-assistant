@@ -7,10 +7,10 @@ import java.util.HexFormat;
 import java.util.TreeMap;
 
 /** JSON objects are unordered; array order and scalar values remain part of the request. */
-final class ConfirmationRequestHash {
+public final class ConfirmationRequestHash {
     private ConfirmationRequestHash() {}
 
-    static String of(ObjectMapper mapper, Object request) {
+    public static String of(ObjectMapper mapper, Object request) {
         try {
             byte[] bytes = mapper.writeValueAsBytes(sorted(mapper, mapper.valueToTree(request)));
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));

@@ -29,7 +29,7 @@ class ExerciseHistoryMigrationTest {
         var drafts = jdbc.queryForList("SELECT * FROM exercise_draft ORDER BY exercise_id");
         var resources = jdbc.queryForList("SELECT * FROM exercise ORDER BY exercise_id");
 
-        Flyway upgraded = Flyway.configure().dataSource(fixture.source()).locations("classpath:db/migration").load();
+        Flyway upgraded = Flyway.configure().dataSource(fixture.source()).locations("classpath:db/migration").target("4").load();
         assertThat(upgraded.migrate().migrationsExecuted).isEqualTo(1);
         assertThat(upgraded.info().current().getVersion().getVersion()).isEqualTo("4");
         assertThat(jdbc.queryForList("SELECT * FROM exercise_version ORDER BY exercise_id, exercise_version")).isEqualTo(definitions);

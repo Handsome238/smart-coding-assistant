@@ -114,6 +114,20 @@ public class ExerciseTestCaseValidator {
         return List.copyOf(stored);
     }
 
+    public void checkInput(ExerciseDefinition.EntrySpec entry, ExerciseDefinition definition, JsonNode input) {
+        if (input == null || !input.isObject()) throw inputInvalid("value", "输入必须是对象");
+        if (serializedBytes(input) > properties.limits().inputBytes()) throw oversized("value", "输入超过限制");
+        if (definition != null) {
+            validateInput(definition, input, "value", "JAVA_MAIN".equals(entry.mode()));
+            return;
+        }
+        var types = new ExerciseDefinitionValidator().entryTypes(entry);
+        if (types.size() != input.size()) throw inputInvalid("value", "参数数量不符");
+        var empty = mapper.createObjectNode();
+        empty.putObject("items");
+        types.forEach((name,type) -> value(input.get(name), type, empty, "value." + name));
+    }
+
     private void validateInput(ExerciseDefinition definition, JsonNode input, String field, boolean main) {
         JsonNode schemas = definition.inputSchema().get("properties");
         Set<String> expectedNames = new HashSet<>();

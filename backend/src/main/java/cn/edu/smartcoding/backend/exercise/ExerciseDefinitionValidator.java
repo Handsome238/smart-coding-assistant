@@ -40,12 +40,17 @@ public class ExerciseDefinitionValidator {
             throw invalid("constraintSchema", "个人练习的 constraintSchema 必须为 null");
         }
 
+        var types = entryTypes(definition.entrySpec());
+        inputSchema(definition.inputSchema(), types);
         var entry = definition.entrySpec();
+        valueSchema(definition.outputSchema(), "JAVA_MAIN".equals(entry.mode()) ? "String" : entry.returnType(), "outputSchema");
+    }
+
+    public Map<String,String> entryTypes(ExerciseDefinition.EntrySpec entry) {
         if (entry == null || entry.parameters() == null) {
             throw invalid("entrySpec", "必须提供完整入口与参数数组");
         }
         Map<String, String> inputTypes = new LinkedHashMap<>();
-        String outputType;
         if ("JAVA_MAIN".equals(entry.mode())) {
             if (!"Main".equals(entry.className()) || !"main".equals(entry.methodName())
                     || !"void".equals(entry.returnType()) || entry.parameters().size() != 1
@@ -55,7 +60,6 @@ public class ExerciseDefinitionValidator {
                 throw invalid("entrySpec", "完整程序入口必须为 Main.main(String[] args):void");
             }
             inputTypes.put("stdin", "String");
-            outputType = "String";
         } else if ("JAVA_METHOD".equals(entry.mode())) {
             if (!"Solution".equals(entry.className())) {
                 throw invalid("entrySpec.className", "约定方法必须位于 Solution 类");
@@ -74,12 +78,10 @@ public class ExerciseDefinitionValidator {
                 }
             }
             methodType(entry.returnType(), "entrySpec.returnType");
-            outputType = entry.returnType();
         } else {
             throw invalid("entrySpec.mode", "个人练习只支持 JAVA_MAIN 或 JAVA_METHOD");
         }
-        inputSchema(definition.inputSchema(), inputTypes);
-        valueSchema(definition.outputSchema(), outputType, "outputSchema");
+        return inputTypes;
     }
 
     private void inputSchema(JsonNode schema, Map<String, String> inputTypes) {
