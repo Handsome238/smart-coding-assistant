@@ -1,0 +1,64 @@
+# 工作台后端联调
+
+从仓库根目录启动 `./scripts/dev.ps1 backend`，另开终端运行 `./scripts/workspace-smoke.ps1`。脚本建立临时档案，检查保存、读取、输入、历史和离线辅导，结束时撤销凭证。检测到已配置模型时跳过辅导请求。完整字段、错误及 JSON 见 [API 第 3 至 9 章](api.md#4-草稿-提交与输入)。
+
+## C 可以直接接入的请求
+
+下表省略公共前缀 `/api`。所有请求带会话 Bearer，POST 还要带 8 至 64 位的 `Idempotency-Key`。一次用户动作只用一个键，重试保持原请求。列表用 `cursor`、`limit` 翻页。接口外层统一读取 `code/data/requestId`。
+
+| 操作 | 请求 | 页面应做的事 |
+|---|---|---|
+| 发现草稿 | GET /drafts/lookup?sourceType=FREE_CODE&language=java | 尚未保存时返回稳定键、exists=false、revision=0，直接显示空编辑器 |
+| 保存、恢复 | PUT 或 GET /drafts/{draftKey} | PUT 包含完整上下文、language、entrySpec、source、baseRevision。409 时先读新版本，再由用户决定合并 |
+| 固定代码 | POST /submissions | 保存时去掉 baseRevision，可填同题的 parentSubmissionId。返回 201、submissionId、codeHash 与标准化源码 |
+| 历史 | GET /submissions 或 /submissions/{id} | 列表不含源码。支持 sourceType 及对应 exerciseId 或 problemId。恢复编辑先读详情，再显式写草稿 |
+| 一次输入 | POST /submissions/{id}/inputs 和 GET /inputs/{inputRef} | 正文为 {"value":{"stdin":"42"}} 或约定参数对象。每次提交都要重新关联输入 |
+| 对话 | POST 或 GET /tutor/conversations | POST 只传六项上下文，GET 用同一上下文查询并省去 null 字段。版本改变后查新对话 |
+| 提问 | POST /tutor/messages | 传 conversationId、submissionId、text、hintLevel，可选 evidenceRefs。202 后轮询。离线 FACT_FALLBACK 只描述已有事实 |
+| 找回对话 | GET /tutor/conversations/{id}/messages 和 GET /tutor/replies/{replyId} | 消息按时间倒序，助手消息含 replyId |
+| 任务 | GET /tasks/{id}、GET /tasks?submissionId=…、POST /tasks/{id}/cancel | 取消正文为 {}。成功轮询按 resultRef.kind 取结果，失败显示 error。cancelApplied=false 表示已终结 |
+| 学习记录 | GET /learning/profile 和 GET /learning/mistakes | 按实际活动与错误填充。没有记录就显示空列表 |
+| 题库 | GET /problems、GET /problems/{id}?language=java | 数据来自已经发布的版本，未导入时列表为空。参考解仅 POST /submissions/{id}/reference-view 且 confirmed=true 可见 |
+
+以自由代码为例，POST /api/submissions 的完整正文如下。
+
+```json
+{
+  "sourceType":"FREE_CODE","problemId":null,"problemVersion":null,
+  "exerciseId":null,"exerciseVersion":null,"testVersion":null,
+  "language":"java",
+  "entrySpec":{"mode":"JAVA_MAIN","className":"Main","methodName":"main",
+    "parameters":[{"name":"args","type":"String[]"}],"returnType":"void"},
+  "source":"public class Main { public static void main(String[] args) { System.out.println(42); } }"
+}
+```
+
+个人练习先完成确认。草稿查询示例为 `GET /api/drafts/lookup?sourceType=CUSTOM&exerciseId=ex-101&exerciseVersion=1&testVersion=2&language=java`。提交时补齐两个 null 的精选字段，使用这个版本的 entrySpec。草稿键按档案、语言及完整版本计算，改测试后须重新查询。原提交、输入和证据保持原版本。
+
+## 配置后联调
+
+环境变量见 [配置示例](../.env.example)。启动脚本不自动载入 .env。所有开关在后端进程启动前设置。保持默认值即可完成上述离线操作。
+
+- 模型需要 MODEL_ENABLED=true、MODEL_BASE_URL、MODEL_NAME、MODEL_API_KEY。基础地址不含 /v1/chat/completions。后端通过 Spring AI 调用兼容服务。模型开关表示已配置，网络失败时提取任务失败，辅导可降级。使用者的题面、源码和公开证据会随请求发给配置的模型。
+- 题意提取 POST /exercises/{id}/extractions 传 draftRevision。轮询后 GET /extractions/{id}。仅将 READY 的提取编号用于原修订的题意草稿 PUT，并保留 rawStatement。确认时明确约束、测试与期望，建议编号必须对应原内容。STALE 不能直接应用。
+- B 完成隔离执行后，设置 RUNNER_ENABLED=true、RUNNER_BASE_URL、两端相同的 RUNNER_SERVICE_TOKEN，以及匹配的 RUNNER_VERSION。追踪另设 RUNNER_TRACE_ENABLED=true。当前仓库内置 runner-java 只提供服务鉴权，保持默认关闭。
+- POST /submissions/{id}/runs 传 scope。COMPILE 仅编译，CUSTOM 另传 inputRef，USER_TESTS 仅限个人题，SAMPLE 和 ALL 仅限精选。POST /submissions/{id}/traces 传 inputRef。GET /evidence/{id} 返回已经核对的结果。轨迹按 GET /traces/{id}、GET /traces/{id}/events?afterEventId=0&limit=50 读取。
+- 反例的 POST /submissions/{id}/counterexamples 仅为配置了审核依据且存在匹配 CounterexampleStrategy 的精选题受理。B 的策略通过后端 Java 接口接入，学生代码须交给隔离服务。当前没有注册策略，个人题返回 ORACLE_UNAVAILABLE，自由入口返回 CAPABILITY_UNSUPPORTED。
+- 未配置运行器的合法运行请求返回 502 RUNNER_UNAVAILABLE。输入或版本错配为 409 CONTEXT_MISMATCH。未配置模型时提取返回 502 MODEL_UNAVAILABLE。模型故障不阻止代码和测试保存。
+
+## D、F 导入约定
+
+V5 的 published_problem 表只接受离线审核后发布的内容。每个 problem_id 和 problem_version 组合只写一次，测试变化也要新增发布版本，保留历史。导入由 F 负责。四个 JSON 列采用 UTF-8 文本。
+
+| 列 | 内容 |
+|---|---|
+| definition_json | 与 ExerciseDefinition 一致，含完整入口、Schema、题意和约束 |
+| metadata_json | difficulty、topics、template。可选 strictlyIncreasing 为要求严格递增的 int[] 参数名数组。需要反例时还要登记 strategySet、oracle、inputDomain |
+| suite_json | 数组，每项含 caseId、visibility（PUBLIC 或 HIDDEN）、input、expected、comparator。PUBLIC 用于样例，ALL 取完整集合 |
+| reference_json | 经审核的 source 和 explanation，仅供显式查看 |
+
+目前实现的额外领域检查为 int 数组严格递增。其他语义条件需要增加受控规则并验证后再发布。可参考 [本地协议测试](../backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java) 的入库及隐藏值检查。测试夹具仅在内存数据库中使用。
+
+## 服务边界
+
+V5 的 workspace_record 按档案、类型及资源单独保存 JSON 快照，workspace_request 保留 24 小时的 POST 响应。当前按一个后端实例部署，4 个工作线程，最多 32 个已受理任务，每人同时 2 个。进程重启时将未结算任务标为失败，避免重复执行。收尾状态 FAILED 需核对执行器日志。模型与工具只登记任务编号、版本、调用摘要或结果编号，访问令牌和 API 密钥不写入业务记录。

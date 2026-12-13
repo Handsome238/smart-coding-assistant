@@ -18,7 +18,7 @@
 
 脚本建立两份临时会话，依次检查创建和保存草稿、首次确认、幂等重放与冲突、越权访问、修改草稿后旧版本不变、重新确认和历史读取，结束时撤销会话。脚本不输出令牌。当前没有删除练习接口，测试资料保留在开发数据库中。实际测试与联调结果见 [验证记录](verification.md)。
 
-`features.customExerciseDrafts=true` 和 `features.exerciseConfirmation=true` 分别表示草稿、确认接口可用；`features.customExercises=false` 表示完整练习流程尚未开放。编译、执行、用户测试运行、辅导和回放仍关闭。
+`features.customExerciseDrafts=true` 和 `features.exerciseConfirmation=true` 分别表示草稿、确认接口可用；`features.customExercises=false` 表示完整练习流程尚未开放。默认关闭真实执行与模型生成，离线辅导返回事实说明。
 
 ## 1. 准备已保存的题意草稿
 
@@ -63,7 +63,7 @@ Content-Type: application/json
 }
 ```
 
-保存成功返回 HTTP 200，`data` 为完整草稿，`draftRevision=2`。候选定义仍可继续编辑；只有下一步确认才生成题意和测试版本。模型提取尚未接入，`extractionId` 必须为 null。
+保存成功返回 HTTP 200，`data` 为完整草稿，`draftRevision=2`。候选定义仍可继续编辑；只有下一步确认才生成题意和测试版本。手动整理时 `extractionId` 传 null，采用提取结果时传同一修订生成的编号。
 
 ## 2. 确认题意并保存测试
 
@@ -197,7 +197,7 @@ HTTP 201 完整响应示例。示例编号和时间仅说明格式；实际请�
 | `expected` | 入口返回值类型或 null | 必填；有期望时必须非空且符合 outputSchema，无期望时必须 null |
 | `comparator` | object | 必填，包含 `type` 和 `ignoreOneFinalNewline` |
 | `userConfirmed` | boolean | 必填；有期望时必须 true，观察项可为 false |
-| `suggestionId` | string | 可选；当前非 null 返回 `FEATURE_DISABLED` |
+| `suggestionId` | string | 可选，必须匹配已应用的提取建议 |
 
 Java 方法参数支持 `int/long/boolean/String` 和 `int[]/long[]/String[]` 一维数组；`long` 和 `long[]` 的元素用十进制字符串传输并检查 Long 范围，`int` 必须是 32 位整数。参数不能缺失、额外添加或违反 Schema 范围。字符串长度按 Unicode 码点检查。`JAVA_METHOD` 使用 `EXACT_JSON`，`ignoreOneFinalNewline=false`。
 
@@ -248,7 +248,7 @@ HTTP 200 的 `data` 为 ExerciseView，完整外壳与 [草稿详情示例](exer
 | `title/definition` | 第 2 版标题和定义 | 第 1 版标题和定义 |
 | `testSet.exerciseVersion/testVersion` | 2/2 | 1/1 |
 | `testSet.cases` | 新版空集合 | 首次确认的两条用例 |
-| `capabilities` | 当前所有执行能力关闭 | 当前所有执行能力关闭 |
+| `capabilities` | 默认配置关闭执行能力 | 默认配置关闭执行能力 |
 | `lastPracticedAt/practiceStatus` | null / NOT_STARTED | null / NOT_STARTED |
 
 返回仍包含 `exerciseId/ownerLearnerId/updatedAt`，均是当前资源信息。不能把 `current*` 当成历史响应所属版本，应读取 `testSet` 中的两个版本。未确认资源不得带版本参数；只给一个参数、重复参数或非法整数返回 400，不存在或相互不匹配的版本组合返回 409。历史读取不改变当前指针。独立维护测试、分页查看历史和恢复的完整请求见 [测试与历史接口联调](exercise-versions.md)。只更改测试用例应使用 `/tests`，不需要重新确认题意。
@@ -272,7 +272,7 @@ HTTP 200 的 `data` 为 ExerciseView，完整外壳与 [草稿详情示例](exer
 | 字段、类型、比较器或确认条件不合法 | 400 / VALIDATION_ERROR | 修正定义/测试；明确确认约束和期望 |
 | 测试输入、期望不符合入口或 Schema | 400 / INPUT_INVALID | 按定义修正值和范围 |
 | 输入、文本期望或总正文超限 | 413 / PAYLOAD_TOO_LARGE | 减少用例数据或正文大小 |
-| 传入模型建议编号 | 403 / FEATURE_DISABLED | 当前只使用手动整理并确认的数据 |
+| 模型关闭且编号不存在 | 403 / FEATURE_DISABLED | 使用本人已应用的建议，或手动整理并确认 |
 
 失败响应完整外壳示例，实际 `message` 及 `details` 由服务端给出，客户端按 HTTP 状态与 `code` 判断：
 

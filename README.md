@@ -2,9 +2,9 @@
 
 Java 编程与算法学习的课程项目，提供精选题库、自定义练习、自由代码工作台三个入口。
 
-本仓库已建立初始工程，并开始接入个人练习业务。当前已支持**服务端个人练习版本管理**：草稿创建、查询、修改与题意确认，独立维护测试用例、分页查看版本历史，以及复制历史内容恢复为新版本；后续继续接入代码提交、隔离执行、分级辅导、真实回放与有限反例搜索。
+后端已支持匿名会话、个人练习版本管理、代码草稿、固定提交、输入、对话、任务与学习记录。前端已搭建三入口和本机编辑，尚待接入这些业务接口。
 
-已建立 Vue 3 + TypeScript + Monaco 前端、Spring Boot 业务后端、独立 Java 执行器服务、数据库迁移和统一构建。后端可建立匿名会话、读取能力、管理本人练习草稿、测试集合与版本历史；前端可切换三个入口并保存本机编辑草稿，尚未接入服务端个人练习接口。执行、判题、模型辅导、真实回放和反例搜索尚未接入，页面不会产生模拟结果。
+先看[工作台后端联调](docs/workspace-api.md)。默认不连接外部模型或执行器。Spring AI 的题意提取和分级提示、执行器客户端及回放读取已接入后端，已用本地测试服务验证协议。正式题库待导入，真实编译判题、JDI 和反例仍依赖独立执行器与审核策略。
 
 ## 从这里开始
 
@@ -17,6 +17,7 @@ Java 编程与算法学习的课程项目，提供精选题库、自定义练习
 - [本次构建与联调记录](docs/verification.md)
 - [完整项目方案](docs/project-plan.md) · [完整接口契约](docs/api.md)
 - [项目方案 DOCX](docs/reference/智能编程学习助手_项目方案.docx) · [接口文档 DOCX](docs/reference/智能编程学习助手_接口文档.docx)
+- [报告章节初稿](docs/report-draft.md)
 
 ## 本机启动
 
@@ -67,6 +68,9 @@ Linux/macOS 使用 JDK 21，在不同终端执行 `./mvnw -pl backend spring-boo
 
 # 只需后端已启动，检查独立测试维护、历史分页与恢复
 .\scripts\exercise-versions-smoke.ps1
+
+# 只需后端，检查代码、提交、输入和离线辅导
+.\scripts\workspace-smoke.ps1
 ```
 
 健康地址为 `http://127.0.0.1:8080/actuator/health` 和 `http://127.0.0.1:8081/actuator/health`。服务健康只表示进程就绪，不表示已经具备学生代码执行能力。
@@ -82,7 +86,7 @@ Linux/macOS 使用 JDK 21，在不同终端执行 `./mvnw -pl backend spring-boo
 | Java | 根 `pom.xml` 与 CI | JDK 21 |
 | Maven | `.mvn/wrapper/maven-wrapper.properties` | 3.9.12，包含下载校验值 |
 | Spring Boot | 根 `pom.xml` | 3.5.16 |
-| Spring AI | 根 BOM | 1.1.8，仅预留依赖管理，未启用模型客户端 |
+| Spring AI | 根 BOM | 1.1.8，按环境配置启用兼容模型客户端 |
 | Vue、Vite、Monaco 等 | `frontend/package.json`、`package-lock.json` | 使用精确版本和锁文件 |
 | 本机/部署数据库 | `backend` profiles、`deploy/compose.yml` | H2 开发库 / PostgreSQL 16 |
 

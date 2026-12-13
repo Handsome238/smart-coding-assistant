@@ -1,6 +1,6 @@
 # Java 业务后端
 
-当前实现了可持久保存的匿名学习会话、会话退出、能力查询、健康检查，以及个人练习草稿的创建、查询、修改和题意确认。确认会保存不可变题意及测试版本，支持重新确认、独立测试维护、历史组合读取、历史分页和恢复为新版本。代码提交、执行任务、辅导及回放尚未接入。
+当前实现了可持久保存的匿名学习会话、会话退出、能力查询、健康检查，以及个人练习草稿的创建、查询、修改和题意确认。确认会保存不可变题意及测试版本，支持重新确认、独立测试维护、历史组合读取、历史分页和恢复为新版本。代码草稿、提交、输入、任务、证据、学习记录和辅导接口见[工作台联调](../docs/workspace-api.md)。
 
 ## 启动与检查
 
@@ -39,7 +39,7 @@ macOS / Linux 将 `.\mvnw.cmd` 换成 `./mvnw`。默认监听 `127.0.0.1:8080`�
 
 只公开精确健康路径的 GET/HEAD 和规范路径的会话创建；其他请求先认证，再检查正文。编码或矩阵参数等路径别名直接拒绝，不能跳过过滤器；查询参数仍可正常 URL 编码。临时数据库连接或事务资源故障统一返回可重试的 `503 SERVICE_UNAVAILABLE`，SQL 或完整性错误保持 500。并发会话续期只延长到期时间，返回数据库实际保存值。
 
-Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示题意确认可用，`features.exerciseVersionManagement=true` 表示独立测试维护、历史列表与恢复可用。完整个人练习流程的 `customExercises`、执行、提取和辅导等开关仍为 `false`。前端尚未接入服务端个人练习流程，页面里的本机编辑内容不会自动上传。
+Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示题意确认可用，`features.exerciseVersionManagement=true` 表示独立测试维护、历史列表与恢复可用。执行、追踪、提取和模型辅导由部署配置控制，默认关闭。前端尚未接入服务端个人练习流程，页面里的本机编辑内容不会自动上传。
 
 个人练习的请求字段、完整 JSON 和调用顺序见 [草稿接口联调说明](../docs/exercise-drafts.md)、[题意确认联调说明](../docs/exercise-confirmation.md) 和 [测试与历史联调说明](../docs/exercise-versions.md)。只需启动后端，即可从仓库根目录运行 `scripts/exercise-draft-smoke.ps1`、`scripts/exercise-confirmation-smoke.ps1`、`scripts/exercise-versions-smoke.ps1`。
 
@@ -47,7 +47,7 @@ Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿�
 
 修改使用数据库条件更新：只有 `baseDraftRevision` 等于当前修订号才写入并递增，否则返回 `VERSION_CONFLICT`，不会覆盖已保存内容。所有查询和修改先检查档案归属；其他人的编号与不存在编号统一返回 `RESOURCE_NOT_FOUND`。
 
-手动整理的 `definition` 可以作为结构化候选保存，也可以明确设为 `null`。非空定义必须符合 Java 入口和受支持 Schema 子集；保存候选不会生成已确认题意版本或测试版本。`extractionId` 当前必须显式为 `null`，模型提取接入后再开放建议关联。
+手动整理的 `definition` 可以作为结构化候选保存，也可以明确设为 `null`。非空定义必须符合 Java 入口和受支持 Schema 子集；保存候选不会生成已确认题意版本或测试版本。手动整理时 `extractionId` 为 null，采用建议须提供同一草稿修订的提取编号。
 
 确认使用已保存的候选定义，要求 `constraintsConfirmed=true`，并检查草稿修订号与当前题意/测试版本。首次确认的两个版本基线显式传 null；成功创建版本 1/1，即使 `initialTests=[]` 也会创建空测试版。重新确认生成新的题意和测试版本，测试必须重新明确提交，不隐式沿用旧集合。确认不递增 `draftRevision`，只有修改草稿会递增。确认与草稿修改使用同一资源锁，过期基线不能覆盖当前内容。
 
@@ -83,13 +83,13 @@ PostgreSQL 的迁移脚本与 H2 共用。V1 创建会话和会话创建请求�
 | `config` | 服务连接与资源上限配置 |
 | `session` | 当前匿名会话及创建幂等事务 |
 | `capability` | 对外实际能力，接入功能后再开放对应开关 |
-| `problem` | 精选内容业务边界，待接入 |
+| `problem` | 已发布题目的版本查询与公开字段过滤 |
 | `exercise` | 草稿与确认接口、事务及持久化、筛选游标、定义/测试类型校验、不可变快照、独立测试维护、历史分页与恢复 |
 | `submission` / `task` | 固定代码、哈希、任务查询与取消 |
 | `evidence` / `trace` | 真实证据、归属及回放分页 |
 | `runner` | 独立执行器客户端；不能在业务 JVM 执行学生代码 |
-| `tutor` | 模型调用边界，当前 `DisabledModelGateway` 返回能力未开放 |
+| `tutor` | 题意提取、模型调用、事实回复与分级提示 |
 
-模型与执行器包不注册公开业务 API；没有模型密钥也能启动。后续通过 Spring AI 实现模型适配器时，应保留题目/提交/测试/证据关联，并由业务服务限定工具次数，不能让模型直接调用宿主机命令。
+V5 新增工作台记录、幂等响应与已发布题表。前端只访问后端公开路由。Spring AI 通过配置启用，每轮辅导至多补测一次，模型不能选择任意提交或执行命令。
 
 JUnit 覆盖会话基础、个人练习草稿、结构化定义、题意确认、测试用例校验及版本管理。确认相关场景包括首次及重复确认、空测试版本、幂等冲突、基线并发、权限隔离、历史不可变性和来源/类型限制；测试维护与恢复还检查版本独立递增、草稿保留、历史分页和恢复幂等；实际执行结果记录在 `docs/verification.md`。H2 的兼容模式不能代替后续 PostgreSQL 集成验证。

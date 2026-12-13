@@ -1,2 +1,2 @@
-/** Future service-authenticated runner client; never compile or execute student code in this JVM. */
+/** Service-authenticated runner client and mapping of public results. */
 package cn.edu.smartcoding.backend.runner;

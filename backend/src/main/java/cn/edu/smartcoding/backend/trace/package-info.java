@@ -1,2 +1,2 @@
-/** Future immutable JDI events and trace pagination; no generated or simulated execution states. */
+/** Trace reads currently live in runner.RunController. */
 package cn.edu.smartcoding.backend.trace;

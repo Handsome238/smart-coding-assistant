@@ -2,7 +2,7 @@
 
 本轮实现配套接口文档的 3.6—3.8：创建个人练习、查询列表与详情、读取和修改题意草稿。只需启动业务后端，不依赖模型、执行器或前端。当前页面仍使用本机草稿，尚未调用这些接口。
 
-刚创建的资源处于 `DRAFT`，`draftRevision` 从 1 开始。手动结构化定义可以保存为候选；后续显式调用 [题意确认接口](exercise-confirmation.md) 才生成不可变题意与测试版本。`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示确认可用；`customExercises=false` 表示完整自定义练习流程尚未开放。独立测试维护、运行与历史恢复仍待实现。
+刚创建的资源处于 `DRAFT`，`draftRevision` 从 1 开始。手动结构化定义可以保存为候选；后续显式调用 [题意确认接口](exercise-confirmation.md) 才生成不可变题意与测试版本。`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示确认可用；`customExercises=false` 表示完整自定义练习流程尚未开放。独立测试维护和历史恢复已开放，真实运行需配置执行器。
 
 ## 一键联调
 
@@ -245,7 +245,7 @@ PUT 替换整份可变草稿，不是局部 PATCH。已确认资源仍可修改�
 
 非空候选定义必须包含所有字段，并通过 EntrySpec 与受支持 Schema 子集的检查。`constraintsConfirmed=false` 可以保留待确认状态，`constraintSchema` 当前只能为 null。不接受额外字段、任意 JSON Schema 引用、任意正则、嵌套对象或二维数组。候选保存不生成 `exerciseVersion/testVersion`；未确认资源的详情中 `definition` 仍为 null，已确认资源则保留最近的确认快照。读取 `/draft` 才能看到当前候选。准备确认时，先把用户检查过的定义以 `constraintsConfirmed=true` 保存，再调用确认接口；该调用以已保存定义为准，不额外接收一份定义。
 
-模型提取尚未接入，非空 `extractionId` 返回 403 `FEATURE_DISABLED`。用户不能通过自行填写提取编号或审核状态来提高内容的可信等级。
+手动整理时传 null，采用模型提取时传本草稿修订的真实 `extractionId`。用户不能通过自行填写提取编号或审核状态来提高内容的可信等级。
 
 ## 配置与排错
 
@@ -257,6 +257,6 @@ PUT 替换整份可变草稿，不是局部 PATCH。已确认资源仍可修改�
 | 创建时同键异体 | 409 / `IDEMPOTENCY_CONFLICT` | 新动作使用新键，重试使用原正文 |
 | 字段、类型、查询参数或游标不合法 | 400 / `VALIDATION_ERROR` | 按字段详情修正；旧游标失效时回到第一页 |
 | 题面或正文超过限制 | 413 / `PAYLOAD_TOO_LARGE` | 缩短内容或减少正文大小 |
-| 请求 C 或应用模型提取 | 403 / `FEATURE_DISABLED` | 当前使用 Java 和手动整理 |
+| 请求 C 或模型关闭且提取编号不存在 | 403 / `FEATURE_DISABLED` | 使用 Java 和手动整理，或关联有效的提取记录 |
 
 分页游标使用 HMAC 签名。可设置 `CURSOR_SIGNING_KEY`（对应 `app.pagination.cursor-signing-key`）为至少 32 个 UTF-8 字节的高随机字符串；不要把实际值写入仓库。不配置时，服务启动后生成仅在当前进程使用的随机密钥，重启会使旧游标失效，重新从第一页查询即可。需要跨重启保持游标有效时，在环境中提供稳定的密钥。

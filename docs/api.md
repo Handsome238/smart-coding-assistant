@@ -6,7 +6,7 @@ Java 为主要学习语言，业务后端采用 Java；C与课程检索列为后
 
 文档中的固定枚举、类型、错误码和例子用于形成一致实现；具体部署地址由配置提供。正式开发时将同一契约维护在代码仓库的 docs/api.md，并用 DTO、JSON Schema 和接口测试保持一致。
 
-> 本文件是完整目标契约。当前已实现部分见 [初始框架实现范围](implementation-status.md)，其余接口须在对应模块完成后开放。
+> 本文件是完整目标契约。当前已实现部分见 [当前实现范围](implementation-status.md)，其余接口须在对应模块完成后开放。
 
 ## 1 范围与通用约定
 
@@ -375,9 +375,9 @@ DELETE 无请求体，无需幂等键；重复携带已撤销令牌返回 401，
 
 返回：HTTP 200；languages 为能力对象数组，features 为布尔开关，limits 为资源上限。各数值为服务端实际配置。
 
-兼容新增可选开关 `features.customExerciseDrafts:boolean` 和 `features.exerciseConfirmation:boolean`，客户端遇到缺失字段按 false 处理。前者表示 3.6—3.8 的草稿创建、查询与手动修改可用，后者表示 3.11 的题意确认及 3.7 的已确认版本查询可用。当前代码两项均为 true，而 `customExercises`、提取和全部执行能力仍为 false；下方示例描述完整目标能力组合。当前可直接联调的请求见 [题意确认接口说明](exercise-confirmation.md)。
+兼容新增可选开关 `features.customExerciseDrafts:boolean` 和 `features.exerciseConfirmation:boolean`，客户端遇到缺失字段按 false 处理。前者表示 3.6—3.8 的草稿创建、查询与手动修改可用，后者表示 3.11 的题意确认及 3.7 的已确认版本查询可用。当前代码两项均为 true，默认不启用外部模型和执行器。`codeDrafts`、`submissions`、`submissionInputs`、`conversations` 分别表示代码草稿、提交、输入和对话服务。`modelTutor` 表示模型辅导已配置，缺少时允许仅返回事实；下方示例描述完整目标能力组合。当前可直接联调的请求见 [题意确认接口说明](exercise-confirmation.md)。
 
-另新增兼容可选开关 `features.exerciseVersionManagement:boolean`，缺失按 false 处理。当前返回 true，表示 3.12—3.14 的独立测试维护、历史列表与恢复可用；完整请求、返回、错误和联调脚本见 [测试与历史接口说明](exercise-versions.md)。这些保存操作不运行代码，也不改变完整流程的 `customExercises=false`。
+另新增兼容可选开关 `features.exerciseVersionManagement:boolean`，缺失按 false 处理。当前返回 true，表示 3.12—3.14 的独立测试维护、历史列表与恢复可用；完整请求、返回、错误和联调脚本见 [测试与历史接口说明](exercise-versions.md)。这些保存操作不运行代码，完整流程的 `customExercises` 取决于运行器配置。
 
 
 成功响应的 data 示例。
@@ -823,7 +823,7 @@ GET无请求体。PUT仅编辑可变草稿，不能改已确认题意；entrySpe
 
 返回：HTTP200；exerciseId/draftRevision/title/rawStatement/definition/extractionId/updatedAt；每次成功PUT递增draftRevision，GET返回同结构。
 
-当前草稿阶段支持 `definition=null` 或完整的手动候选定义，`extractionId` 必须显式为 null；非空值返回 FEATURE_DISABLED，避免接纳尚不存在的提取结果。候选定义只通过草稿接口返回，不改变资源详情中的已确认 definition、题意版本或测试版本。完整 HTTP 示例与可执行联调见 [个人练习草稿接口联调](exercise-drafts.md)。
+当前草稿阶段支持 `definition=null` 或完整的手动候选定义，手动保存时 `extractionId` 显式为 null，应用提取时提供本人该题面修订的真实编号并保留原文。候选定义只通过草稿接口返回，不改变资源详情中的已确认 definition、题意版本或测试版本。完整 HTTP 示例与可执行联调见 [个人练习草稿接口联调](exercise-drafts.md)。
 
 请求 JSON 示例。
 
@@ -1135,7 +1135,7 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 
 用户需逐项确认输入输出、约束与入口，已保存definition.constraintsConfirmed必须为true，否则VALIDATION_ERROR。无测试时initialTests=[]仍创建空测试版，允许普通运行，USER_TESTS返回NO_COMPARABLE_CASES。题意修改后必须提交重新确认的initialTests，不暗自沿用旧用例；模型参数推测需要用户确认才成为个人练习要求。
 
-当前实现已开放手动题意确认；上一段关于运行与 USER_TESTS 的行为是执行接入后的约定。当前确认响应中 `compile/run/userTests/trace/prediction` 均为 false，`counterexample.enabled=false`，确认成功仅表示题意与测试数据保存成功。下方响应示例按当前能力返回；完整请求外壳和错误示例见 [题意确认接口联调](exercise-confirmation.md)。
+当前实现已开放手动题意确认；上一段关于运行与 USER_TESTS 的行为是执行接入后的约定。默认配置的确认响应中 `compile/run/userTests/trace/prediction` 均为 false，`counterexample.enabled=false`，确认成功仅表示题意与测试数据保存成功。下方响应示例按当前能力返回；完整请求外壳和错误示例见 [题意确认接口联调](exercise-confirmation.md)。
 
 请求头必须包含 `Authorization: Bearer <token>` 和 8—64 位字母、数字或连字符组成的 `Idempotency-Key`；本路径不接受 query 参数。相同身份、具体确认路径、幂等键与正文在 24 小时内重放原 201 响应，即使后来已修改草稿或再次确认。JSON 对象字段顺序不影响相等性，数组顺序和值参与比较；同键异体返回 409 `IDEMPOTENCY_CONFLICT`。并发重试在同一草稿记录上协调，原响应在事务提交后可读取。本接口当前同步完成确认，不使用任务受理的 REQUEST_IN_PROGRESS 响应。
 
@@ -1152,7 +1152,7 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 
 再次确认按该练习已有最大编号分别生成新题意和测试版本，不覆盖历史。确认不增加 `draftRevision`；资源标题和入口以候选 `definition` 为准。题意、整套测试、当前指针和幂等响应在同一事务保存，任意用例校验失败时全部不写入。没有完整候选定义返回 409 `EXERCISE_NOT_CONFIRMED`；三项基线任一过期返回 409 `VERSION_CONFLICT`。
 
-`initialTests` 必须包含本次完整集合，空数组明确表示无用例。首次不接受自填 `caseId`；再次确认只允许引用 `baseTestVersion` 中已有的编号且不能重复，新用例省略编号。输入和期望按已确认入口、Schema 和限额验证；JAVA_MAIN 保存原始文本，换行比较规则由后续执行实现。当前提取服务未接入，显式传入非空 `suggestionId` 返回 403 `FEATURE_DISABLED`；保留旧用例且未改变输入、期望与 `expectedProvided` 时，服务端仍继承原来源。用户不得提交 `expectedSource/verificationStatus/comparisonEligible` 等服务端字段。
+`initialTests` 必须包含本次完整集合，空数组明确表示无用例。首次不接受自填 `caseId`；再次确认只允许引用 `baseTestVersion` 中已有的编号且不能重复，新用例省略编号。输入和期望按已确认入口、Schema 和限额验证；JAVA_MAIN 保存原始文本，换行比较规则由后续执行实现。显式传入的 `suggestionId` 须来自该版草稿应用的提取结果，并且内容与原建议一致；保留旧用例且未改变输入、期望与 `expectedProvided` 时，服务端仍继承原来源。用户不得提交 `expectedSource/verificationStatus/comparisonEligible` 等服务端字段。
 
 请求 JSON 示例。
 
@@ -1314,7 +1314,7 @@ testSuggestions不是已确认TestSet，只用于用户审核；所有模型建�
 
 当前实现中，`exerciseVersion/baseTestVersion` 均为必填的正 JSON 安全整数，`cases` 必须显式提供数组；无需幂等键，不接受 query 参数。按当前已确认定义校验全部用例，新增用例省略 `caseId`，已有编号须属于基线测试集合且不能重复。空数组明确删除本版全部用例，旧版本不变。校验、保存测试快照、更新当前指针及写入 `TESTS_UPDATED` 历史事件在同一事务完成；不增加题意版本，不修改草稿或 `draftRevision`。保存后 `practiceStatus=NOT_STARTED`，保留 `lastPracticedAt` 的原有实际练习时间。
 
-草稿尚未确认时返回 409 `EXERCISE_NOT_CONFIRMED`；题意或测试基线过期统一返回 409 `VERSION_CONFLICT`。用例校验沿用 3.11，包括来源继承和字段禁止伪造；`error.details[].field` 使用 `cases[index]` 路径。当前非空 `suggestionId` 返回 403 `FEATURE_DISABLED`。网络重发 PUT 得到冲突时，应读取当前测试核对结果，不能自动替换基线再次覆盖。
+草稿尚未确认时返回 409 `EXERCISE_NOT_CONFIRMED`；题意或测试基线过期统一返回 409 `VERSION_CONFLICT`。用例校验沿用 3.11，包括来源继承和字段禁止伪造；`error.details[].field` 使用 `cases[index]` 路径。模型建议应引用该题意来源草稿已应用的建议编号。网络重发 PUT 得到冲突时，应读取当前测试核对结果，不能自动替换基线再次覆盖。
 
 请求 JSON 示例。
 
@@ -1649,7 +1649,7 @@ GET无请求体，先经4.0获取草稿键。代码草稿与3.8题意草稿分�
 }
 ```
 
-错误码：CONTEXT_MISMATCH、VERSION_CONFLICT、CONTEXT_MISMATCH、PAYLOAD_TOO_LARGE；同时适用第 2 章通用身份、幂等、限流错误。
+错误码：CONTEXT_MISMATCH、VERSION_CONFLICT、PAYLOAD_TOO_LARGE；同时适用第 2 章通用身份、幂等、限流错误。
 
 ### 4.2 创建不可变提交
 

@@ -18,8 +18,8 @@ smart-coding-assistant/
 │     │  ├─ config/              类型化配置与资源限额
 │     │  ├─ session/             匿名会话、续期、撤销与创建幂等
 │     │  ├─ capability/          当前实际可用能力查询
-│     │  ├─ tutor/               模型端口与关闭实现，尚未调用模型
-│     │  ├─ problem/             精选内容业务边界，待实现
+│     │  ├─ tutor/               Spring AI、提取、分级提示和受控补测
+│     │  ├─ problem/             已发布题目列表与版本读取
 │     │  ├─ exercise/            草稿、确认快照、测试维护与版本历史
 │     │  │  ├─ ExerciseController.java / ExerciseService.java
 │     │  │  ├─ ExerciseRepository.java / ExerciseDtos.java
@@ -30,16 +30,16 @@ smart-coding-assistant/
 │     │  │  ├─ ExerciseVersionService.java  测试维护、历史查询与恢复事务
 │     │  │  ├─ ExerciseHistoryRepository.java / ExerciseHistoryCursor.java
 │     │  │  └─ ExerciseTestCases.java / ExerciseTestCaseValidator.java
-│     │  ├─ submission/          草稿、不可变提交和代码哈希，待实现
-│     │  ├─ task/                有界任务、轮询、取消与发现，待实现
-│     │  ├─ evidence/            运行证据和上下文关联，待实现
-│     │  ├─ trace/               回放业务数据与权限，待实现
-│     │  └─ runner/              内部执行器调用边界，待实现
+│     │  ├─ submission/          代码草稿、提交、输入和哈希
+│     │  ├─ task/                有界任务、轮询、取消与发现
+│     │  ├─ evidence/            学习活动、错题、查看参考解
+│     │  ├─ trace/               保留包，回放接口位于 runner/RunController
+│     │  └─ runner/              快照、执行器客户端、结果和回放、反例策略接口
 │     ├─ main/resources/
 │     │  ├─ application.yml      共用配置
 │     │  ├─ application-dev.yml  本机 H2 文件库
 │     │  ├─ application-postgres.yml
-│     │  └─ db/migration/        Flyway：V1 会话、V2 草稿、V3 确认、V4 历史与恢复
+│     │  └─ db/migration/        Flyway：V1 会话、V2 草稿、V3 确认、V4 历史与恢复、V5 工作台与已发布题目
 │     └─ test/                  Java 接口与业务测试
 ├─ runner-java/                 B：可信执行工作进程
 │  ├─ pom.xml
@@ -105,18 +105,18 @@ smart-coding-assistant/
 flowchart LR
     Browser[浏览器：三个入口与共用工作台] -->|/api| Backend[业务后端 8080]
     Backend --> DB[(H2 开发库 / PostgreSQL)]
-    Backend -. 后续内部服务协议 .-> Runner[可信 Java 工作进程 8081]
+    Backend -. 按配置调用 .-> Runner[可信 Java 工作进程 8081]
     Runner -. 后续隔离执行 .-> Sandbox[学生代码容器]
-    Backend -. 后续受控调用 .-> Model[模型服务]
+    Backend -. 可选受控调用 .-> Model[模型服务]
 ```
 
-实线是当前可运行链路，虚线是已确定边界的后续接入。执行器进程和学生代码容器是两个层次：业务后端与可信进程均不直接在自身 JVM 中运行学生代码。
+实线是当前可运行链路，虚线需要配置或其他模块配合。执行器进程和学生代码容器是两个层次：业务后端与可信进程均不直接在自身 JVM 中运行学生代码。
 
 ## 六人从哪里开始
 
 | 成员 | 当前接手位置 | 接下来的具体交付 |
 |---|---|---|
-| A | 根构建、`backend`、`docs` | 维护初始框架、个人草稿、确认、测试维护和历史恢复；继续落实提交、证据与单次工具编排；同步 DTO 和接口说明；主笔并统稿最终报告 |
+| A | 根构建、`backend`、`docs` | 维护初始框架、个人草稿、确认、测试维护和历史恢复；联调提交、证据与单次工具编排；同步 DTO 和接口说明；主笔并统稿最终报告 |
 | B | `runner-java` | 先打通受限 Main 与 Solution；实现测试快照校验、比较、限额取消，再做 JDI 与约定题反例 |
 | C | `frontend` | 在同一工作台接服务端草稿、确认、测试维护与历史恢复，区分候选和已确认版本，处理修订冲突；再接任务和刷新恢复 |
 | D | `problem-bank`、`prompts` | 完成首批六题、答案依据与初始提示词，再补题库及三轮 Prompt 改进和评分 |

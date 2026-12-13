@@ -2,6 +2,18 @@
 
 本文件按功能记录已经执行的检查，不代表完整项目验收。
 
+## 工作台、运行任务与辅导服务
+
+本次运行 `./scripts/check.ps1`，后端 105 项、执行器 9 项、前端 20 项测试通过。两个 Java 模块打包、前端类型检查与生产构建成功。Monaco 的分块体积提示仍存在。
+
+- 用 H2 内存数据库启动打包后的业务后端，验证 Flyway V1 至 V5。workspace-smoke、exercise-draft-smoke、exercise-confirmation-smoke 和 exercise-versions-smoke 四个脚本通过。验证结束已关闭服务。
+- 首次全量检查发现相同时间戳下历史记录按随机编号排序。现将递增测试版本写入历史编号的定长排序段，保留原游标协议。测试将五条时间强制设为相同，验证倒序、插入新记录后继续翻页及无重复。
+- [工作台接口测试](../backend/src/test/java/cn/edu/smartcoding/backend/WorkspaceApiTest.java) 覆盖草稿、提交哈希、幂等、跨档案隔离、输入和无模型事实回复。
+- [跨服务协议测试](../backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java) 使用本地 HTTP 夹具验证 Spring AI 客户端、提取、模型期望来源、旧版本测试、证据复用、第二次工具请求拒绝、取消、隐藏测试与回放分页。
+- [运行结果测试](../backend/src/test/java/cn/edu/smartcoding/backend/RunResultsTest.java) 核对观察项、编译错误、普通运行、用户测试、换行比较和矛盾结果拒绝。
+
+这些结果覆盖后端和协议。真实学生程序的隔离执行、JDI 采集、反例策略、真实模型质量、PostgreSQL 和前端全流程仍需联调。下文是各阶段的历史记录。
+
 ## 初始框架
 
 | 检查 | 实际结果 |

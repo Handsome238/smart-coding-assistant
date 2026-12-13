@@ -1,2 +1,2 @@
-/** Future execution evidence, immutable context links and hidden-test redaction. */
+/** Learning records, completion history and explicit reference access. */
 package cn.edu.smartcoding.backend.evidence;
