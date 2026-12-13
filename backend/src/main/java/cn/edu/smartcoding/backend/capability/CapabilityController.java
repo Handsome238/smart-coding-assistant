@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class CapabilityController {
     private final AppProperties properties;
+    private final cn.edu.smartcoding.backend.tutor.ModelGateway model;
 
     private final cn.edu.smartcoding.backend.runner.RunnerClient runner;
     private final cn.edu.smartcoding.backend.runner.Counterexamples search;
     public CapabilityController(AppProperties properties, cn.edu.smartcoding.backend.runner.RunnerClient runner,
-                                cn.edu.smartcoding.backend.runner.Counterexamples search) {
+                                cn.edu.smartcoding.backend.runner.Counterexamples search, cn.edu.smartcoding.backend.tutor.ModelGateway model) {
+        this.model = model;
         this.runner = runner;
         this.search = search;
         this.properties = properties;
@@ -38,6 +40,7 @@ public class CapabilityController {
         features.put("submissions", true);
         features.put("submissionInputs", true);
         features.put("counterexample", search.available());
+        features.put("exerciseExtraction", model.available());
         features.put("customExercises", runner.available());
         features.put("freeCode", runner.available());
         var result = new Capabilities(

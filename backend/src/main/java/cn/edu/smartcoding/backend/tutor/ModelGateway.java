@@ -4,7 +4,8 @@ import java.util.List;
 
 /** Provider boundary. The teaching service must supply validated evidence before calling it. */
 public interface ModelGateway {
+    boolean available();
     String generate(ModelRequest request);
 
-    record ModelRequest(String operation, String prompt, List<String> evidenceRefs) {}
+    record ModelRequest(String operation, String rules, String prompt, List<String> evidenceRefs) {}
 }

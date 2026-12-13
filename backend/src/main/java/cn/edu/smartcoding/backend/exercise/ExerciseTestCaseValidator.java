@@ -37,6 +37,11 @@ public class ExerciseTestCaseValidator {
 
     public List<ExerciseTestCases.Stored> validate(ExerciseDefinition definition,
             List<ExerciseTestCases.Write> writes, List<ExerciseTestCases.Stored> previousCases, String fieldName) {
+        return validate(definition,writes,previousCases,fieldName,Map.of());
+    }
+    public List<ExerciseTestCases.Stored> validate(ExerciseDefinition definition,
+            List<ExerciseTestCases.Write> writes, List<ExerciseTestCases.Stored> previousCases,
+            String fieldName, Map<String,JsonNode> suggestions) {
         if (definition == null) throw ApiException.invalid("definition", "确认测试前必须提供完整题意定义");
         new ExerciseDefinitionValidator().validate(definition);
         if (writes == null) throw ApiException.invalid(fieldName, "必须提供测试数组，可以为空数组");
@@ -66,7 +71,7 @@ public class ExerciseTestCaseValidator {
                 id = "uc-" + UUID.randomUUID();
             }
             if (!used.add(id)) throw ApiException.invalid(field + ".caseId", "同一测试集中用例编号不能重复");
-            if (write.suggestionId() != null) {
+            if (write.suggestionId() != null && !suggestions.containsKey(write.suggestionId())) {
                 throw new ApiException(403, "FEATURE_DISABLED", "模型测试建议尚未接入，不能引用 suggestionId");
             }
             if (write.expectedProvided() == null || write.userConfirmed() == null) {
@@ -99,7 +104,16 @@ public class ExerciseTestCaseValidator {
             boolean unchanged = old != null && old.expectedProvided() == write.expectedProvided()
                     && Objects.equals(old.input(), write.input()) && Objects.equals(old.expected(), expected);
             String source = write.expectedProvided() ? "USER" : null;
-            String suggestion = null;
+            String suggestion = write.suggestionId();
+            if (suggestion != null) {
+                var original = suggestions.get(suggestion);
+                if (!Objects.equals(original.get("input"),write.input()) || !Objects.equals(original.get("expected"),expected)
+                        || original.path("expectedProvided").asBoolean()!=write.expectedProvided()
+                        || (unchanged && !suggestion.equals(old.suggestionId()))) {
+                    throw ApiException.invalid(field+".suggestionId","建议与保存的测试内容或历史来源不符");
+                }
+                if (write.expectedProvided()) source = "MODEL_SUGGESTED";
+            }
             if (unchanged) {
                 source = write.expectedProvided() ? old.expectedSource() : null;
                 suggestion = old.suggestionId();

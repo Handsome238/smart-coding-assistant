@@ -24,12 +24,14 @@ public class ExerciseConfirmationService {
     private final Clock clock;
     private final AppProperties properties;
     private final ExerciseHistoryRepository history;
+    private final SuggestionSource suggestions;
     private final cn.edu.smartcoding.backend.runner.RunnerClient runner;
 
     public ExerciseConfirmationService(ExerciseRepository exercises, ExerciseConfirmationRepository confirmations,
             ExerciseDefinitionValidator definitions, ExerciseTestCaseValidator tests, TransactionTemplate transactions,
             ObjectMapper mapper, Clock clock, AppProperties properties, ExerciseHistoryRepository history,
-            cn.edu.smartcoding.backend.runner.RunnerClient runner) {
+            cn.edu.smartcoding.backend.runner.RunnerClient runner, SuggestionSource suggestions) {
+        this.suggestions = suggestions;
         this.runner = runner;
         this.exercises = exercises;
         this.confirmations = confirmations;
@@ -88,7 +90,8 @@ public class ExerciseConfirmationService {
                         .testSet().cases();
             }
             // Validate the entire suite before writing any immutable rows.
-            var cases = tests.validate(definition, request.initialTests(), previous);
+            var cases = tests.validate(definition, request.initialTests(), previous,"initialTests",
+                    suggestions.allowed(owner,id,draft.revision(),request.initialTests()));
             var latest = confirmations.latest(id);
             if (latest.exercise() >= MAX_SAFE_INTEGER || latest.tests() >= MAX_SAFE_INTEGER) {
                 throw new ApiException(409, "VERSION_CONFLICT", "版本号已达到上限");

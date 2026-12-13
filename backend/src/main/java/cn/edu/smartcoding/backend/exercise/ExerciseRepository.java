@@ -87,11 +87,11 @@ public class ExerciseRepository {
     public int updateDraft(String owner, String id, ExerciseDtos.UpdateRequest update, String definitionJson, Instant now) {
         return jdbc.update("""
                 UPDATE exercise_draft SET draft_revision = draft_revision + 1, title = ?,
-                    raw_statement = ?, definition_json = ?, extraction_id = NULL, updated_at = ?
+                    raw_statement = ?, definition_json = ?, extraction_id = ?, updated_at = ?
                 WHERE exercise_id = ? AND draft_revision = ?
                   AND EXISTS (SELECT 1 FROM exercise e WHERE e.exercise_id = exercise_draft.exercise_id
                               AND e.owner_learner_id = ?)
-                """, update.title(), update.rawStatement(), definitionJson,
+                """, update.title(), update.rawStatement(), definitionJson, update.extractionId(),
                 Timestamp.from(now), id, update.baseDraftRevision(), owner);
     }
 

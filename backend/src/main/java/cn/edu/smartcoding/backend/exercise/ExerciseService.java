@@ -28,11 +28,14 @@ public class ExerciseService {
     private final ExerciseCursor cursors;
     private final ExerciseConfirmationRepository confirmations;
     private final cn.edu.smartcoding.backend.runner.RunnerClient runner;
+    private final SuggestionSource suggestions;
 
     public ExerciseService(ExerciseRepository repository, TransactionTemplate transactions,
                            ObjectMapper mapper, Clock clock, AppProperties properties,
                            ExerciseDefinitionValidator definitions, ExerciseCursor cursors,
-                           ExerciseConfirmationRepository confirmations, cn.edu.smartcoding.backend.runner.RunnerClient runner) {
+                           ExerciseConfirmationRepository confirmations, cn.edu.smartcoding.backend.runner.RunnerClient runner,
+                           SuggestionSource suggestions) {
+        this.suggestions = suggestions;
         this.runner = runner;
         this.repository = repository; this.transactions = transactions; this.mapper = mapper;
         this.clock = clock; this.properties = properties; this.definitions = definitions; this.cursors = cursors;
@@ -118,7 +121,9 @@ public class ExerciseService {
             checkText(request.title(), "title", 100);
             checkText(request.rawStatement(), "rawStatement", properties.limits().statementChars());
             if (request.extractionId() != null) {
-                throw new ApiException(403, "FEATURE_DISABLED", "模型提取尚未接入，请手动整理并将 extractionId 设为 null");
+                suggestions.apply(owner,id,row.revision(),request.extractionId());
+                if (request.definition()==null || !request.rawStatement().equals(row.rawStatement()))
+                    throw new ApiException(409,"EXTRACTION_STALE","应用提取结果时须保留原题面并提供候选定义");
             }
             definitions.validate(request.definition());
             Instant now = now();
@@ -126,7 +131,7 @@ public class ExerciseService {
             if (repository.updateDraft(owner, id, request, definitionJson, now) != 1) throw conflict();
             repository.touchResource(owner, id, request.title(), now);
             return new ExerciseDtos.Draft(id, request.baseDraftRevision() + 1, request.title(), request.rawStatement(),
-                    request.definition(), null, now);
+                    request.definition(), request.extractionId(), now);
         });
     }
 

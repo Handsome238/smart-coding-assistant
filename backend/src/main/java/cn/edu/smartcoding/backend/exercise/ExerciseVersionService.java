@@ -24,10 +24,12 @@ public class ExerciseVersionService {
     private final ObjectMapper mapper;
     private final Clock clock;
     private final AppProperties properties;
+    private final SuggestionSource suggestions;
 
     public ExerciseVersionService(ExerciseRepository exercises, ExerciseConfirmationRepository versions,
             ExerciseHistoryRepository history, ExerciseHistoryCursor cursors, ExerciseTestCaseValidator tests,
-            TransactionTemplate transactions, ObjectMapper mapper, Clock clock, AppProperties properties) {
+            TransactionTemplate transactions, ObjectMapper mapper, Clock clock, AppProperties properties, SuggestionSource suggestions) {
+        this.suggestions = suggestions;
         this.exercises = exercises;
         this.versions = versions;
         this.history = history;
@@ -73,7 +75,8 @@ public class ExerciseVersionService {
             requireConfirmed(row);
             checkBaseline(row, request.exerciseVersion(), request.baseTestVersion());
             var current = snapshot(owner, id, row.exerciseVersion(), row.testVersion());
-            var cases = tests.validate(current.definition(), request.cases(), current.testSet().cases(), "cases");
+            var cases = tests.validate(current.definition(), request.cases(), current.testSet().cases(), "cases",
+                    suggestions.allowed(owner,id,current.sourceDraftRevision(),request.cases()));
             long nextTestVersion = next(versions.latest(id).tests());
             Instant now = now();
             var result = new ExerciseTestCases.TestSet(nextTestVersion, row.exerciseVersion(), cases, now);
