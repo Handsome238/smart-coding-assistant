@@ -19,36 +19,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
     "spring.datasource.username=sa", "spring.datasource.password=", "spring.datasource.driver-class-name=org.h2.Driver"
 })
 @AutoConfigureMockMvc
-class WorkspaceApiTest {
-    @Autowired MockMvc mvc;
-    @Autowired ObjectMapper json;
-    @Autowired SessionService sessions;
-    String token;
-    @BeforeEach void login() {
-        token = sessions.create(key(),key(),new CreateSessionRequest("练习者")).accessToken();
+class WorkspaceApiTest extends WorkspaceRequests {
+    @Test void offlineTutorOnlyReportsFactsAndNeverClaimsExecution() throws Exception {
+        var source=free();
+        String sid=create("submissions",source).get("submissionId").asText();
+        source.remove(java.util.List.of("source","language","entrySpec"));
+        var conversation=create("tutor/conversations",source);
+        String cid=conversation.path("conversationId").asText();
+        assertThat(read("tutor/conversations?sourceType=FREE_CODE").at("/items/0/conversationId").asText()).isEqualTo(cid);
+        var message=json.createObjectNode().put("conversationId",cid).put("submissionId",sid).put("text","解释代码").put("hintLevel",2);
+        var task=request(write("tutor/messages",message,key()),202);
+        var result=awaitTask(task);
+        var reply=read("tutor/replies/"+result.at("/resultRef/id").asText());
+        assertThat(reply.path("deliveryMode").asText()).isEqualTo("FACT_FALLBACK");
+        assertThat(reply.at("/content/evidenceRefs").size()).isZero();
+        assertThat(read("tutor/conversations/"+cid+"/messages").path("items").size()).isEqualTo(2);
+        assertThat(read("tasks?submissionId="+sid).at("/items/0/type").asText()).isEqualTo("TUTOR");
+        request(write("submissions/"+sid+"/runs",body("{\"scope\":\"COMPILE\"}"),key()),502);
+        request(write("submissions/"+sid+"/reference-view",body("{\"confirmed\":true}"),key()),409);
+        login();
+        request(get("/api/tasks/"+task.path("taskId").asText()),404);
+        request(get("/api/tutor/conversations/"+cid+"/messages"),404);
     }
-    String key() { return UUID.randomUUID().toString(); }
-    ObjectNode body(String text) throws Exception { return json.readValue(text,ObjectNode.class); }
-    ObjectNode request(MockHttpServletRequestBuilder req, int status) throws Exception {
-        var response = mvc.perform(req.header("Authorization","Bearer "+token)).andReturn().getResponse();
-        var envelope = json.readTree(response.getContentAsByteArray());
-        assertThat(response.getStatus()).as(envelope.toString()).isEqualTo(status);
-        return (ObjectNode)(status<400 ? envelope.get("data") : envelope);
-    }
-    MockHttpServletRequestBuilder write(String path, JsonNode payload, String key) {
-        return post("/api/"+path).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(payload.toString());
-    }
-    ObjectNode create(String path, JsonNode payload) throws Exception { return request(write(path,payload,key()),201); }
-    ObjectNode read(String path) throws Exception { return request(get("/api/"+path),200); }
-    ObjectNode free() throws Exception {
-        return body("""
-            {"sourceType":"FREE_CODE","problemId":null,"problemVersion":null,"exerciseId":null,
-            "exerciseVersion":null,"testVersion":null,"language":"java","source":"abc",
-            "entrySpec":{"mode":"JAVA_MAIN","className":"Main","methodName":"main","returnType":"void",
-            "parameters":[{"name":"args","type":"String[]"}]}}
-            """);
-    }
-
     @Test void draftAndSubmissionHaveIndependentLifetimes() throws Exception {
         String lookup = "drafts/lookup?sourceType=FREE_CODE&language=java";
         var first = read(lookup);
@@ -101,5 +93,52 @@ class WorkspaceApiTest {
         String path = "submissions/"+create("submissions",method).path("submissionId").asText()+"/inputs";
         request(write(path,body("{\"value\":{\"x\":[1]}}"),key()),400);
         create(path,body("{\"value\":{\"x\":[\"9223372036854775807\"]}}"));
+    }
+}
+
+abstract class WorkspaceRequests {
+    ObjectNode awaitTask(ObjectNode task) throws Exception {
+        var t = awaitTerminal(task);
+        assertThat(t.get("state").asText()).as(t.toString()).isEqualTo("SUCCEEDED");
+        return t;
+    }
+    ObjectNode awaitTerminal(ObjectNode task) throws Exception {
+        String url="tasks/"+task.path("taskId").asText();
+        for (int i=0;i<70;i++) {
+            var t=read(url);
+            if (t.hasNonNull("finishedAt")) {
+                return t;
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("Task did not finish");
+    }
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired SessionService sessions;
+    String token;
+    @BeforeEach void login() {
+        token = sessions.create(key(),key(),new CreateSessionRequest("练习者")).accessToken();
+    }
+    String key() { return UUID.randomUUID().toString(); }
+    ObjectNode body(String text) throws Exception { return json.readValue(text,ObjectNode.class); }
+    ObjectNode request(MockHttpServletRequestBuilder req, int status) throws Exception {
+        var response = mvc.perform(req.header("Authorization","Bearer "+token)).andReturn().getResponse();
+        var envelope = json.readTree(response.getContentAsByteArray());
+        assertThat(response.getStatus()).as(envelope.toString()).isEqualTo(status);
+        return (ObjectNode)(status<400 ? envelope.get("data") : envelope);
+    }
+    MockHttpServletRequestBuilder write(String path, JsonNode payload, String key) {
+        return post("/api/"+path).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(payload.toString());
+    }
+    ObjectNode create(String path, JsonNode payload) throws Exception { return request(write(path,payload,key()),201); }
+    ObjectNode read(String path) throws Exception { return request(get("/api/"+path),200); }
+    ObjectNode free() throws Exception {
+        return body("""
+            {"sourceType":"FREE_CODE","problemId":null,"problemVersion":null,"exerciseId":null,
+            "exerciseVersion":null,"testVersion":null,"language":"java","source":"abc",
+            "entrySpec":{"mode":"JAVA_MAIN","className":"Main","methodName":"main","returnType":"void",
+            "parameters":[{"name":"args","type":"String[]"}]}}
+            """);
     }
 }
