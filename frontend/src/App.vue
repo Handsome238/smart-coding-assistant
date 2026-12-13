@@ -20,7 +20,7 @@ async function connect() {
 <template>
   <a href="#main-content" class="skip-link">跳到工作台</a>
   <header class="site-header">
-    <RouterLink class="brand" to="/custom"
+    <RouterLink class="brand" to="/"
       ><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span
       ><span>智能编程学习助手<small>写下想法，看清过程</small></span></RouterLink
     >
@@ -69,14 +69,17 @@ async function connect() {
     </div>
   </header>
   <nav class="entry-nav" aria-label="学习入口">
+    <RouterLink to="/">首页</RouterLink>
     <RouterLink to="/curated">精选题库<span>可靠题目</span></RouterLink>
-    <RouterLink to="/custom">自定义练习<span>练习你的题目</span></RouterLink>
+    <RouterLink to="/custom" :class="{ 'router-link-active': $route.path.startsWith('/custom/') }"
+      >自定义练习<span>练习你的题目</span></RouterLink
+    >
     <RouterLink to="/free">自由代码工作台<span>直接开始编写</span></RouterLink>
   </nav>
   <div v-if="connectionMessage" class="connection-notice" role="status">
     {{ connectionMessage }}
   </div>
-  <RouterView />
+  <RouterView :key="$route.path + ':' + (session?.learnerId ?? 'guest')" />
   <footer class="site-footer">
     <span>Java 学习与算法练习</span
     ><span>本机草稿按入口与档案区分；清除浏览器数据后无法恢复。</span>

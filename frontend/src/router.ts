@@ -4,9 +4,10 @@ import WorkspaceView from './views/WorkspaceView.vue'
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: '/', redirect: '/custom' },
-    { path: '/curated', component: WorkspaceView, props: { sourceType: 'CURATED' } },
+    { path: '/', component: () => import('./views/HomeView.vue') },
+    { path: '/curated', component: () => import('./views/CuratedView.vue') },
     { path: '/custom', component: WorkspaceView, props: { sourceType: 'CUSTOM' } },
+    { path: '/custom/:id', component: () => import('./views/ExerciseView.vue'), props: true },
     { path: '/free', component: WorkspaceView, props: { sourceType: 'FREE_CODE' } },
     { path: '/:pathMatch(.*)*', redirect: '/custom' },
   ],

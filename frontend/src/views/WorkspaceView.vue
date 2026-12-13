@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { SourceType } from '../api/types'
+import PracticeCode from '../components/workspace/PracticeCode.vue'
 import CodeEditor from '../components/workspace/CodeEditor.vue'
+import ExerciseDraftFields from '../components/workspace/ExerciseDraftFields.vue'
 import { capabilities, session } from '../state/session'
 import { newDraft, readDraft, saveDraft } from '../state/storage'
 
-const props = defineProps<{ sourceType: SourceType }>()
+const props = defineProps<{ sourceType: 'CUSTOM' | 'FREE_CODE' }>()
 const owner = computed(() => session.value?.learnerId ?? 'guest')
 const draft = ref(newDraft())
 const saved = ref(true)
 const outputTab = ref<'result' | 'hint' | 'trace'>('result')
 const entries = {
-  CURATED: {
-    title: '精选题库',
-    description: '从经过核验的题目出发，练习基础语法与核心算法。',
-    step: '选择题目',
-  },
   CUSTOM: {
     title: '自定义练习',
     description: '把正在学习的题目带进来，整理要求，再逐步验证自己的想法。',
@@ -46,6 +42,7 @@ watch(
 watch(
   draft,
   (value) => {
+    if (props.sourceType === 'FREE_CODE') return
     try {
       saved.value = saveDraft(localStorage, owner.value, props.sourceType, value)
     } catch {
@@ -71,52 +68,30 @@ const currentService = computed(() =>
         <h1>{{ entry.title }}</h1>
         <p class="description">{{ entry.description }}</p>
       </div>
-      <span class="save-state" :class="{ warning: !saved }" role="status">{{
-        saved ? '草稿保存在本机浏览器' : '本机保存失败，请先复制代码'
-      }}</span>
+      <span
+        v-if="sourceType === 'CUSTOM'"
+        class="save-state"
+        :class="{ warning: !saved }"
+        role="status"
+        >{{ saved ? '编辑内容已保存在本机' : '本机保存失败，请先复制代码' }}</span
+      >
     </section>
 
-    <div class="workspace-grid">
+    <div v-if="sourceType === 'FREE_CODE'" class="practice wide"><PracticeCode /></div>
+    <div v-else class="workspace-grid">
       <section class="panel problem-panel" aria-labelledby="problem-title">
         <div class="panel-heading">
           <span class="step-number">01</span>
           <h2 id="problem-title">{{ entry.step }}</h2>
         </div>
-        <div v-if="sourceType === 'CURATED'" class="empty-content">
-          <span class="empty-symbol" aria-hidden="true">{ }</span>
-          <h3>题库正在准备中</h3>
-          <p>已核验的题目将在这里展示。当前可以先在右侧编辑代码，或到自定义练习记录自己的题目。</p>
-          <RouterLink to="/custom" class="text-link"
-            >进入自定义练习 <span aria-hidden="true">→</span></RouterLink
-          >
-        </div>
-        <div v-else class="input-fields">
-          <template v-if="sourceType === 'CUSTOM'">
-            <label for="exercise-title">练习标题</label>
-            <input
-              id="exercise-title"
-              v-model="draft.title"
-              maxlength="120"
-              placeholder="例如：统计连续子数组的个数"
-            />
-            <label for="statement">题目要求</label>
-            <textarea
-              id="statement"
-              v-model="draft.statement"
-              maxlength="20000"
-              rows="8"
-              placeholder="粘贴题面，记录输入、输出和约束。"
-            />
-            <p class="field-help">目前只保存本机草稿，尚未创建服务端个人练习。</p>
-          </template>
-          <div v-else class="entry-note">
-            <strong>Main 程序入口</strong>
-            <p>
-              编辑单文件 Java 程序，入口为
-              <code>Main.main(String[] args)</code>。方法入口和片段讲解将随执行与辅导模块接入。
-            </p>
-          </div>
-          <label for="program-input">标准输入 <span class="muted">stdin</span></label>
+        <div class="input-fields">
+          <ExerciseDraftFields :key="owner" v-model="draft" />
+          <label for="program-input">
+            <template v-if="draft.entryMode === 'JAVA_METHOD'"
+              >方法输入 <span class="muted">本机记录</span></template
+            >
+            <template v-else>标准输入 <span class="muted">stdin</span></template>
+          </label>
           <textarea
             id="program-input"
             v-model="draft.input"
@@ -134,7 +109,7 @@ const currentService = computed(() =>
               spellcheck="false"
             />
             <p class="field-help">
-              期望输出不自动成为标准答案；测试确认与版本管理接入后才参与比较。
+              此处仅做本机记录。打开个人练习并确认题意后，可在“测试用例”中正式保存。
             </p>
           </template>
         </div>
@@ -153,13 +128,7 @@ const currentService = computed(() =>
             disabled
             aria-describedby="run-reason"
           >
-            {{
-              sourceType === 'CURATED'
-                ? '正式判题'
-                : sourceType === 'CUSTOM'
-                  ? '运行我的测试'
-                  : '运行输入'
-            }}
+            运行我的测试
           </button>
         </div>
         <p id="run-reason" class="toolbar-note">运行器接入后，将显示真实编译与执行结果。</p>

@@ -54,6 +54,11 @@ export interface Capabilities {
     customExerciseDrafts?: boolean
     exerciseConfirmation?: boolean
     exerciseVersionManagement?: boolean
+    codeDrafts?: boolean
+    submissions?: boolean
+    submissionInputs?: boolean
+    conversations?: boolean
+    modelTutor?: boolean
     freeCode: boolean
     exerciseExtraction: boolean
     algorithmViews: boolean
@@ -89,3 +94,145 @@ export const verdictLabels = {
   NOT_APPLICABLE: '本次运行正常结束',
   INCOMPLETE: '本次搜索未发现反例',
 } as const
+
+export interface Page<T> {
+  items: T[]
+  nextCursor: string | null
+  hasMore: boolean
+}
+
+export type ExerciseStatus = 'DRAFT' | 'CONFIRMED'
+export interface ExerciseSummary {
+  exerciseId: string
+  title: string
+  status: ExerciseStatus
+  currentExerciseVersion: number | null
+  currentTestVersion: number | null
+  lastPracticedAt: string | null
+  practiceStatus: 'NOT_STARTED' | 'IN_PROGRESS' | 'USER_TESTS_MATCHED' | 'NEEDS_ATTENTION'
+  updatedAt: string
+}
+
+export interface CreateExercise {
+  title: string
+  rawStatement: string
+  language: 'java'
+  entryMode: 'JAVA_METHOD' | 'JAVA_MAIN'
+}
+
+export interface CreatedExercise {
+  exerciseId: string
+  status: 'DRAFT'
+  draftRevision: 1
+  currentExerciseVersion: null
+  currentTestVersion: null
+  createdAt: string
+}
+
+// §2, §3.8. 这里读的是候选定义，不能用于提交或运行。
+export type JavaType = 'int' | 'long' | 'boolean' | 'String' | 'int[]' | 'long[]' | 'String[]'
+type ElementSchema =
+  | { type: 'integer'; minimum?: number; maximum?: number }
+  | { type: 'string'; minLength?: number; maxLength?: number }
+  | { type: 'string'; pattern: '^-?(0|[1-9][0-9]*)$' }
+export type ValueSchema =
+  | ElementSchema
+  | { type: 'boolean' }
+  | { type: 'array'; items: ElementSchema; minItems?: number; maxItems?: number }
+
+export interface ExerciseDefinition {
+  title: string
+  statement: string
+  entrySpec:
+    | {
+        mode: 'JAVA_MAIN'
+        className: 'Main'
+        methodName: 'main'
+        parameters: [{ name: 'args'; type: 'String[]' }]
+        returnType: 'void'
+      }
+    | {
+        mode: 'JAVA_METHOD'
+        className: 'Solution'
+        methodName: string
+        parameters: { name: string; type: JavaType }[]
+        returnType: JavaType
+      }
+  inputSchema: {
+    type: 'object'
+    properties: Record<string, ValueSchema>
+    required: string[]
+    additionalProperties: false
+  }
+  outputSchema: ValueSchema
+  constraints: string[]
+  constraintsConfirmed: boolean
+  constraintSchema: null
+}
+
+export interface ExerciseDraft {
+  exerciseId: string
+  draftRevision: number
+  title: string
+  rawStatement: string
+  definition: ExerciseDefinition | null
+  extractionId: string | null
+  updatedAt: string
+}
+
+export interface Versions {
+  exerciseVersion: number
+  testVersion: number
+}
+export type CaseValue = number | string | boolean | string[] | number[]
+export interface TestCaseWrite {
+  caseId?: string
+  input: Record<string, CaseValue>
+  expectedProvided: boolean
+  expected: CaseValue | null
+  comparator: { type: 'EXACT_JSON' | 'EXACT_TEXT'; ignoreOneFinalNewline: boolean }
+  userConfirmed: boolean
+  suggestionId?: string
+}
+export interface TestCase extends Omit<TestCaseWrite, 'userConfirmed' | 'suggestionId'> {
+  caseId: string
+  expectedSource: 'USER' | 'MODEL_SUGGESTED' | 'REVIEWED_REFERENCE' | null
+  verificationStatus: 'UNVERIFIED' | 'USER_CONFIRMED' | 'REVIEWED'
+  comparisonEligible: boolean
+  suggestionId: string | null
+}
+export interface TestSet extends Versions {
+  cases: TestCase[]
+  createdAt: string
+}
+export interface ExerciseView extends ExerciseSummary {
+  ownerLearnerId: string
+  draftRevision: number
+  definition: ExerciseDefinition | null
+  testSet: TestSet | null
+  capabilities: {
+    compile: boolean
+    run: boolean
+    userTests: boolean
+    trace: boolean
+    prediction: boolean
+    counterexample: { enabled: boolean; reason: string | null }
+  }
+}
+export interface Confirmed extends Versions {
+  exerciseId: string
+  definition: ExerciseDefinition
+  testSet: TestSet
+  capabilities: ExerciseView['capabilities']
+}
+export interface ExerciseEvent extends Versions {
+  historyId: string
+  eventType: 'CONFIRMED' | 'DEFINITION_UPDATED' | 'TESTS_UPDATED' | 'RESTORED'
+  restoredFrom: Versions | null
+  createdAt: string
+}
+export interface Restored extends Versions {
+  exerciseId: string
+  restoredFrom: Versions
+  needsNewSubmission: true
+}

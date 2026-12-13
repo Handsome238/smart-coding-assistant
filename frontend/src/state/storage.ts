@@ -1,4 +1,4 @@
-import type { SourceType, StoredSession } from '../api/types'
+import type { CreateExercise, SourceType, StoredSession } from '../api/types'
 
 export interface StorageLike {
   readonly length: number
@@ -13,7 +13,13 @@ export interface LocalDraft {
   statement: string
   input: string
   expected: string
+  freeEntry?: import('./entry').Entry
+  explainOnly?: boolean
+  entryMode?: CreateExercise['entryMode']
+  creation?: { key: string; body: string; exerciseId?: string }
 }
+export const exerciseModeKey = (owner: string, id: string) =>
+  'coding-assistant:v1:practice:' + encodeURIComponent(owner) + ':entry:' + id
 const prefix = 'coding-assistant:v1:'
 export const sessionKey = `${prefix}session`
 export const clientKey = `${prefix}client`
@@ -63,6 +69,11 @@ export function saveDraft(
 }
 
 export function clearOwnerDrafts(storage: StorageLike, owner: string): void {
+  const practice = prefix + 'practice:' + encodeURIComponent(owner) + ':'
+  for (let i = storage.length - 1; i >= 0; i--) {
+    const key = storage.key(i)
+    if (key?.startsWith(practice)) storage.removeItem(key)
+  }
   for (const sourceType of ['CURATED', 'CUSTOM', 'FREE_CODE'] as const)
     storage.removeItem(draftKey(owner, sourceType))
 }

@@ -23,7 +23,13 @@ function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
   )
 }
 
-export async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+export async function request<T>(
+  path: string,
+  { expectedStatus = 200, ...init }: RequestInit & { expectedStatus?: number } = {},
+  token?: string,
+): Promise<T> {
+  if (typeof init.body === 'string' && new TextEncoder().encode(init.body).length > 262144)
+    throw new ApiError('请求总大小超过 256 KiB，请减少内容。', 'PAYLOAD_TOO_LARGE', 413)
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -63,6 +69,14 @@ export async function request<T>(path: string, init: RequestInit = {}, token?: s
       body.requestId,
     )
   }
+  if (response.status !== expectedStatus) {
+    throw new ApiError(
+      '服务返回的状态码与接口约定不符。',
+      'INVALID_RESPONSE',
+      response.status,
+      body.requestId,
+    )
+  }
   if (body.data === null || body.data === undefined) {
     throw new ApiError(
       '服务缺少返回数据，请稍后重试。',
@@ -78,6 +92,7 @@ export const sessionApi = {
   create: (displayName: string, clientId: string, idempotencyKey: string) =>
     request<StoredSession>('/api/sessions', {
       method: 'POST',
+      expectedStatus: 201,
       headers: { 'X-Client-Id': clientId, 'Idempotency-Key': idempotencyKey },
       body: JSON.stringify({ displayName }),
     }),

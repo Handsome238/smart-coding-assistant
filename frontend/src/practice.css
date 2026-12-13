@@ -1,0 +1,235 @@
+.practice {
+  max-width: 1060px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.practice.wide {
+  max-width: 1320px;
+}
+.practice.free-options {
+  padding: 0;
+}
+.practice h1 {
+  font-size: clamp(24px, 3vw, 32px);
+}
+.practice .row,
+.practice .actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.practice .row {
+  justify-content: space-between;
+}
+.practice .actions {
+  align-items: end;
+}
+.practice .actions label {
+  flex: 1 1 140px;
+}
+.practice .stack,
+.practice .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.practice fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.practice .card {
+  align-content: start;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--border);
+}
+.practice .card h2 {
+  font-size: 18px;
+}
+.practice .hint {
+  color: #50675c;
+  font-size: 13px;
+}
+.practice label {
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+.practice label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 400;
+}
+.practice input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+.practice input,
+.practice textarea,
+.practice select {
+  font: inherit;
+  font-weight: 400;
+  min-width: 0;
+}
+.practice select {
+  color: inherit;
+  padding: 10px 12px;
+  border: 1px solid #cbd6d0;
+  background: #fff;
+  border-radius: 6px;
+  max-width: 100%;
+  width: 100%;
+}
+.practice .switches {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.practice .switches button {
+  border: 0;
+  background: transparent;
+  color: #4e685c;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.practice .switches button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.practice .issue,
+.practice .good {
+  font-size: 14px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: #fff0df;
+  color: #8a3818;
+}
+.practice .good {
+  background: #e2efe7;
+  color: #19543f;
+}
+.practice .pair,
+.practice .split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.practice .split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+}
+.practice .param-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(98px, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.practice .param-row button {
+  padding-inline: 4px;
+}
+.practice .history-row {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.practice .back,
+.practice summary {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.practice .secondary-button {
+  text-decoration: none;
+}
+.practice pre,
+.practice .signature {
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  background: #eef4f0;
+  color: #214c3f;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border-radius: 6px;
+  max-height: 320px;
+  overflow: auto;
+  margin: 6px 0;
+}
+.practice .conflict {
+  background: #fff9ed;
+  border-color: #e1c88b;
+}
+.practice .statement-text {
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.75;
+}
+@media (max-width: 760px) {
+  .practice .pair,
+  .practice .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice .switches {
+    gap: 4px;
+  }
+  .practice .switches button {
+    padding-inline: 8px;
+  }
+  .practice .card {
+    padding: 14px;
+  }
+  .practice .actions label {
+    flex-basis: 100%;
+  }
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+@media (min-width: 900px) {
+  .practice .draft-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+    align-items: start;
+  }
+  .practice .draft-layout > .raw {
+    position: sticky;
+    top: 18px;
+  }
+  .practice .draft-layout > .raw textarea {
+    min-height: 270px;
+  }
+  .practice .draft-layout > .conflict,
+  .practice .draft-layout > .issue {
+    grid-column: 1/-1;
+  }
+}
+
+.practice .param-row :where(select, input) {
+  padding-inline: 8px;
+}
+.practice .row > * {
+  min-width: 0;
+}
+.practice .switches button:focus-visible {
+  outline-offset: -2px;
+}
+.practice .actions p {
+  flex: 1 1 180px;
+}
