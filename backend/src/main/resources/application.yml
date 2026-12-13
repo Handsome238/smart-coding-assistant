@@ -38,6 +38,9 @@ app:
     idempotency-ttl: P1D
     requests-per-minute: 120
   runner:
+    enabled: ${RUNNER_ENABLED:false}
+    trace-enabled: ${RUNNER_TRACE_ENABLED:false}
+    version: ${RUNNER_VERSION:java-21-r1}
     base-url: ${RUNNER_BASE_URL:http://127.0.0.1:8081}
     service-token: ${RUNNER_SERVICE_TOKEN:}
   limits:

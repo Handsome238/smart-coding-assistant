@@ -64,6 +64,11 @@ public final class ExerciseDtos {
 
     public record Capabilities(boolean compile, boolean run, boolean userTests,
                                boolean trace, boolean prediction, Counterexample counterexample) {
+        public static Capabilities confirmed(cn.edu.smartcoding.backend.runner.RunnerClient runner, ExerciseTestCases.TestSet tests) {
+            boolean run = runner.available();
+            return new Capabilities(run, run, run && tests.cases().stream().anyMatch(ExerciseTestCases.Stored::comparisonEligible),
+                    runner.traceAvailable(), false, new Counterexample(false, "ORACLE_UNAVAILABLE"));
+        }
         public static Capabilities executionUnavailable() {
             return new Capabilities(false, false, false, false, false,
                     new Counterexample(false, "ORACLE_UNAVAILABLE"));

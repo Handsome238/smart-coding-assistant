@@ -14,7 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class CapabilityController {
     private final AppProperties properties;
 
-    public CapabilityController(AppProperties properties) {
+    private final cn.edu.smartcoding.backend.runner.RunnerClient runner;
+    private final cn.edu.smartcoding.backend.runner.Counterexamples search;
+    public CapabilityController(AppProperties properties, cn.edu.smartcoding.backend.runner.RunnerClient runner,
+                                cn.edu.smartcoding.backend.runner.Counterexamples search) {
+        this.runner = runner;
+        this.search = search;
         this.properties = properties;
     }
 
@@ -32,8 +37,11 @@ public class CapabilityController {
         features.put("codeDrafts", true);
         features.put("submissions", true);
         features.put("submissionInputs", true);
+        features.put("counterexample", search.available());
+        features.put("customExercises", runner.available());
+        features.put("freeCode", runner.available());
         var result = new Capabilities(
-                List.of(new Language("java", true, false, false, false),
+                List.of(new Language("java", true, runner.available(), runner.available(), runner.traceAvailable()),
                         new Language("c", false, false, false, false)),
                 features, properties.limits().toResponse());
         return ApiResponse.success(result, RequestContext.id(request));

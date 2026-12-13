@@ -19,7 +19,13 @@ public class ProblemController {
     private final WorkspaceStore store;
     private final ExerciseCursor cursors;
 
-    public ProblemController(ProblemCatalog catalog, ObjectMapper json, WorkspaceStore store, ExerciseCursor cursors) {
+    private final cn.edu.smartcoding.backend.runner.RunnerClient runner;
+    private final cn.edu.smartcoding.backend.runner.Counterexamples search;
+    public ProblemController(ProblemCatalog catalog, ObjectMapper json, WorkspaceStore store, ExerciseCursor cursors,
+                             cn.edu.smartcoding.backend.runner.RunnerClient runner,
+                             cn.edu.smartcoding.backend.runner.Counterexamples search) {
+        this.runner = runner;
+        this.search = search;
         this.catalog = catalog;
         this.json = json;
         this.store = store;
@@ -29,8 +35,8 @@ public class ProblemController {
         var result = select(p.metadata(),"difficulty topics").put("id",p.id()).put("version",p.version())
                 .put("title",p.definition().title());
         result.putArray("languages").add("java");
-        result.putObject("capabilities").put("run",false).put("judge",false)
-                .put("trace",false).put("prediction",false).put("counterexample",false);
+        result.putObject("capabilities").put("run",runner.available()).put("judge",runner.available() && !p.cases().isEmpty())
+                .put("trace",runner.traceAvailable()).put("prediction",false).put("counterexample",search.strategy(p).isPresent());
         return result;
     }
     @GetMapping
@@ -48,8 +54,7 @@ public class ProblemController {
             if (anchor!=null && key.compareTo(anchor.exerciseId())<=0) continue;
             var item = summary(catalog.read(key,null));
             if (difficulty!=null && !difficulty.equals(item.path("difficulty").asText())) continue;
-            if (topic!=null && !item.path("topics").findValuesAsText("id").contains(topic)
-                    && !json.convertValue(item.get("topics"),java.util.List.class).contains(topic)) continue;
+            if (topic!=null && !json.convertValue(item.get("topics"),java.util.List.class).contains(topic)) continue;
             if (items.size()==q.limit()) {
                 var last = new ExerciseCursor.Anchor(null, Instant.EPOCH, str(items.get(items.size()-1),"id"));
                 page.put("hasMore",true).put("nextCursor",cursors.encode(owner(req),q,last));

@@ -27,11 +27,13 @@ public class ExerciseService {
     private final ExerciseDefinitionValidator definitions;
     private final ExerciseCursor cursors;
     private final ExerciseConfirmationRepository confirmations;
+    private final cn.edu.smartcoding.backend.runner.RunnerClient runner;
 
     public ExerciseService(ExerciseRepository repository, TransactionTemplate transactions,
                            ObjectMapper mapper, Clock clock, AppProperties properties,
                            ExerciseDefinitionValidator definitions, ExerciseCursor cursors,
-                           ExerciseConfirmationRepository confirmations) {
+                           ExerciseConfirmationRepository confirmations, cn.edu.smartcoding.backend.runner.RunnerClient runner) {
+        this.runner = runner;
         this.repository = repository; this.transactions = transactions; this.mapper = mapper;
         this.clock = clock; this.properties = properties; this.definitions = definitions; this.cursors = cursors;
         this.confirmations = confirmations;
@@ -99,7 +101,7 @@ public class ExerciseService {
         var snapshot = confirmations.snapshot(owner, id, exerciseVersion, testVersion)
                 .orElseThrow(() -> new ApiException(409, "TEST_VERSION_MISMATCH", "指定题意与测试版本组合不存在"));
         return new ExerciseDtos.View(row.exerciseId(), row.owner(), snapshot.definition().title(), row.status(), row.revision(),
-                row.exerciseVersion(), row.testVersion(), snapshot.definition(), snapshot.testSet(), ExerciseDtos.Capabilities.executionUnavailable(),
+                row.exerciseVersion(), row.testVersion(), snapshot.definition(), snapshot.testSet(), ExerciseDtos.Capabilities.confirmed(runner,snapshot.testSet()),
                 row.lastPracticedAt(), row.practiceStatus(), row.updatedAt());
     }
 

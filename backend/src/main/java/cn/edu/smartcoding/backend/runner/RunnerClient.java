@@ -1,0 +1,98 @@
+package cn.edu.smartcoding.backend.runner;
+
+import static cn.edu.smartcoding.backend.common.Fields.*;
+import cn.edu.smartcoding.backend.common.*;
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.*;
+import cn.edu.smartcoding.backend.config.AppProperties;
+import java.net.URI;
+import java.net.http.*;
+import java.time.*;
+import java.util.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class RunnerClient {
+    private final AppProperties.Runner config;
+    private final ObjectMapper mapper;
+    private final boolean enabled;
+    private final boolean trace;
+    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+
+    public RunnerClient(AppProperties properties, ObjectMapper mapper,
+                        @Value("${app.runner.enabled:false}") boolean enabled,
+                        @Value("${app.runner.trace-enabled:false}") boolean trace) {
+        this.config = properties.runner();
+        this.mapper = mapper;
+        this.enabled = enabled && !config.serviceToken().isBlank();
+        this.trace = trace;
+    }
+    public boolean available() { return enabled; }
+    public boolean traceAvailable() { return available() && trace; }
+    static ApiException unavailable() {
+        return new ApiException(502,"RUNNER_UNAVAILABLE","执行器不可用或返回数据无效",true,List.of());
+    }
+    private ObjectNode call(String path, ObjectNode body, Instant deadline) throws Exception {
+        long ms = Duration.between(Instant.now(),deadline).toMillis();
+        if (!available() || ms<=0) throw unavailable();
+        var request = HttpRequest.newBuilder(URI.create(config.baseUrl()+"/internal/runner/jobs"+path))
+                .header("Authorization","Bearer "+config.serviceToken()).header("Content-Type","application/json")
+                .timeout(Duration.ofMillis(Math.min(5000,ms)));
+        if (body!=null) request.POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(body)));
+        var response = client.send(request.build(),HttpResponse.BodyHandlers.ofByteArray());
+        if (response.statusCode()/100!=2 || response.body().length>4194304) throw unavailable();
+        var result = mapper.readTree(response.body());
+        if (!"OK".equals(result.path("code").asText()) || !(result.get("data") instanceof ObjectNode data)) throw unavailable();
+        return data;
+    }
+    public ObjectNode execute(ObjectNode job, Instant deadline) throws Exception {
+        String key = id(str(job,"jobId"));
+        try {
+            var accepted = call("",job,deadline);
+            verify(job,accepted,"jobId attemptId taskId");
+        } catch (java.io.IOException lost) {
+            // A lost POST response is not a reason to issue a new job.
+        }
+        while (Instant.now().isBefore(deadline)) {
+            var result = call("/"+key,null,deadline);
+            verify(job,result,CONTEXT+" jobId attemptId taskId submissionId codeHash runnerVersion mode");
+            if (Set.of("QUEUED","RUNNING").contains(str(result,"status"))) {
+                Thread.sleep(250);
+                continue;
+            }
+            if (!"SUCCEEDED".equals(str(result,"status")) || !"SUCCESS".equals(str(result,"toolStatus"))
+                    || !"CLEANED".equals(str(result,"cleanupState")) || !result.path("result").isObject()) throw unavailable();
+            return result;
+        }
+        throw unavailable();
+    }
+    static void verify(JsonNode job, JsonNode response, String keys) {
+        for (var k : keys.split(" ")) if (!job.has(k) || !job.get(k).equals(response.get(k))) throw unavailable();
+    }
+    public boolean cancel(String key) {
+        try {
+            var body = mapper.createObjectNode().put("attemptId","attempt-1").put("reason","PARENT_TERMINATED");
+            var data = call("/"+id(key)+"/cancel",body,Instant.now().plusSeconds(5));
+            return key.equals(str(data,"jobId")) && "CLEANED".equals(str(data,"cleanupState"));
+        } catch (Exception e) { return false; }
+    }
+    public ArrayNode events(ObjectNode job, Instant deadline) throws Exception {
+        var all = mapper.createArrayNode();
+        String traceId = job.at("/traceOptions/traceId").asText();
+        int limit = job.at("/traceOptions/maxEvents").asInt();
+        while (true) {
+            var page = call("/"+str(job,"jobId")+"/trace-events?afterEventId="+all.size()+"&limit=100",null,deadline);
+            if (!page.path("items").isArray() || !page.path("hasMore").isBoolean()) throw unavailable();
+            for (var event : page.get("items")) {
+                verify(job,event,"submissionId inputRef");
+                if (!traceId.equals(str(event,"traceId")) || number(event,"eventId",1)!=all.size()+1 || all.size()>=limit)
+                    throw unavailable();
+                all.add(event);
+            }
+            if (number(page,"nextAfterEventId",0)!=all.size()) throw unavailable();
+            if (!page.get("hasMore").asBoolean()) return all;
+            if (page.get("items").isEmpty() || all.size()==limit) throw unavailable();
+        }
+    }
+}

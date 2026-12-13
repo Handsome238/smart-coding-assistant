@@ -24,10 +24,13 @@ public class ExerciseConfirmationService {
     private final Clock clock;
     private final AppProperties properties;
     private final ExerciseHistoryRepository history;
+    private final cn.edu.smartcoding.backend.runner.RunnerClient runner;
 
     public ExerciseConfirmationService(ExerciseRepository exercises, ExerciseConfirmationRepository confirmations,
             ExerciseDefinitionValidator definitions, ExerciseTestCaseValidator tests, TransactionTemplate transactions,
-            ObjectMapper mapper, Clock clock, AppProperties properties, ExerciseHistoryRepository history) {
+            ObjectMapper mapper, Clock clock, AppProperties properties, ExerciseHistoryRepository history,
+            cn.edu.smartcoding.backend.runner.RunnerClient runner) {
+        this.runner = runner;
         this.exercises = exercises;
         this.confirmations = confirmations;
         this.definitions = definitions;
@@ -96,7 +99,7 @@ public class ExerciseConfirmationService {
             history.append(id, draft.exerciseVersion() == null ? "CONFIRMED" : "DEFINITION_UPDATED",
                     testSet.exerciseVersion(), testSet.testVersion(), null, now);
             var response = new ExerciseDtos.Confirmed(id, testSet.exerciseVersion(), testSet.testVersion(),
-                    definition, testSet, ExerciseDtos.Capabilities.executionUnavailable());
+                    definition, testSet, ExerciseDtos.Capabilities.confirmed(runner,testSet));
             confirmations.saveReplay(owner, id, key, requestHash, response, now.plus(properties.security().idempotencyTtl()));
             return response;
         });
