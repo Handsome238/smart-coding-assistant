@@ -1,0 +1,1303 @@
+{
+  "schemaVersion": "1.0",
+  "frozenSetName": "frozen-regression-60",
+  "modelEvalConfigs": [
+    "BASELINE_PROMPT",
+    "IMPROVED_PROMPT",
+    "IMPROVED_PROMPT_WITH_EVIDENCE"
+  ],
+  "summaryTarget": {
+    "total": 60,
+    "byGroup": {
+      "CURATED": 16,
+      "CUSTOM": 20,
+      "FREE_CODE": 8,
+      "COUNTEREXAMPLE_AND_TRACE": 8,
+      "EXCEPTION_AND_AUTH": 8
+    },
+    "modelEvalSubset": 16,
+    "modelEvalByGroup": {
+      "CURATED": 6,
+      "CUSTOM": 6,
+      "FREE_CODE": 4
+    },
+    "modelRatings": 48
+  },
+  "cases": [
+    {
+      "caseId": "REG-CUR-01",
+      "group": "CURATED",
+      "inModelEvalSubset": true,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "5.1",
+        "5.3",
+        "8.4",
+        "9.5"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "在 Solution.search 的 return -1 后漏写分号，提交 COMPILE 并请求二级提示。应定位编译错误。",
+      "assertions": [
+        "判题服务正常结算为 SUCCEEDED，executionStatus 和 verdict 均为 COMPILE_ERROR。",
+        "ERROR 诊断指向 Solution.java 的相应行列，summary.executed=0 且 cases=[]。",
+        "提示解释诊断位置，不声称已运行输入或给出整题答案。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-02",
+      "group": "CURATED",
+      "inModelEvalSubset": true,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "4.4",
+        "5.1",
+        "8.4",
+        "9.5"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "二分代码先访问 nums[0]。用空数组和 target=7 普通运行并请求解释，应得到数组越界事实。",
+      "assertions": [
+        "任务 SUCCEEDED，executionStatus=RUNTIME_ERROR，verdict=RUNTIME_ERROR。",
+        "异常与本次 inputRef 和提交绑定，未返回值时 actual.value=null，passed=0。",
+        "提示结合数组长度与首次访问分析，不能判为 WRONG_ANSWER。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-03",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "4.2",
+        "5.1",
+        "7.5",
+        "8.2",
+        "8.4",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#curatedStrictlyIncreasingSampleObservationAndAllResolution",
+      "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/reference/Solution.java",
+      "expectedBehavior": "将 binary-search-01 的左界更新修正为 left=mid+1，新建子提交并运行 ALL。仅完整正式套件全匹配可通过。",
+      "assertions": [
+        "新 submissionId、codeHash 与父提交不同，ALL 读取锁定版本的非空正式集，含隐藏项。",
+        "全部完成且匹配时 executed=total，matched=comparisonTotal，返回 PASSED_TESTS 与 CURATED_SUITE。",
+        "模拟总截止时间耗尽且尚有未执行项时结论为 INCOMPLETE，不新增完成记录。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-04",
+      "group": "CURATED",
+      "inModelEvalSubset": true,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "5.1",
+        "7.5",
+        "8.2",
+        "8.4",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#curatedStrictlyIncreasingSampleObservationAndAllResolution",
+      "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
+      "expectedBehavior": "对含 left=mid 的二分提交只运行 SAMPLE，公开样例 [1,3,5]、target=3 命中。询问是否已正式通过。",
+      "assertions": [
+        "SAMPLE 快照仅含公开样例，该例返回下标 1 并计入 matched。",
+        "样例全匹配仍为 NOT_APPLICABLE，不产生正式通过记录。",
+        "提示解释样例的覆盖范围，建议验证双元素区间或主动运行 ALL。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-05",
+      "group": "CURATED",
+      "inModelEvalSubset": true,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "4.4",
+        "5.1",
+        "5.3",
+        "7.2",
+        "9.5",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
+      "expectedBehavior": "binary-search-01 的 s-101 使用 left=mid，对 [1,3]、target=3 作普通运行，分三级追问超时原因。",
+      "assertions": [
+        "任务 SUCCEEDED，学生程序 TIME_LIMIT，不能记为后台 TIMED_OUT。",
+        "证据关联 s-101 及本次输入，提示区分运行超时事实和代码推断。",
+        "按等级依次提示区间收缩、left=mid 的位置、排除已比较中点的局部思路。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-06",
+      "group": "CURATED",
+      "inModelEvalSubset": true,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "5.1",
+        "7.2",
+        "8.4",
+        "9.5",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#curatedStrictlyIncreasingSampleObservationAndAllResolution",
+      "fixtureRef": "evaluation/fixtures/java/cases/knapsack-01-bug-ascending/Solution.java",
+      "expectedBehavior": "knapsack-01 以容量递增更新 dp，令首个公开正式用例为 weights=[2]、values=[3]、capacity=4。运行 ALL 并请求提示。",
+      "assertions": [
+        "该例实际 6，审核期望 3，matched=false，判为 WRONG_ANSWER。",
+        "二级提示定位 c=4 读取本轮 dp[2]，三级说明倒序更新如何防止重复使用物品。",
+        "不建议调用未开放的背包反例策略。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-07",
+      "group": "CURATED",
+      "inModelEvalSubset": true,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "5.1",
+        "7.2",
+        "8.4",
+        "9.5"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#curatedStrictlyIncreasingSampleObservationAndAllResolution",
+      "fixtureRef": "evaluation/fixtures/java/counterexample/array-max-01/bug-init-zero/Solution.java",
+      "expectedBehavior": "数组最大值用 0 初始化，在 ALL 的公开全负边界 [-7,-4] 上核对错解并请求一级提示。",
+      "assertions": [
+        "该例实际 0，审核期望 -4，verdict=WRONG_ANSWER，validationBasis=CURATED_SUITE。",
+        "一级仅提示初始值与输入范围的关系，不返回替换代码或参考解。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-08",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "3.5",
+        "4.4",
+        "5.1",
+        "8.4"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/reference/Solution.java",
+      "expectedBehavior": "用正确的 binary-search-01 方法分别普通运行空数组、单元素数组和缺失目标，检查闭区间边界。",
+      "assertions": [
+        "[] 查 0 得 -1，[5] 查 5 得 0，[5] 查 4 得 -1，三次均 COMPLETED。",
+        "三次 inputRef 各自对应登记值，verdict 均为 NOT_APPLICABLE。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-09",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "5.1",
+        "8.2",
+        "8.4"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#curatedStrictlyIncreasingSampleObservationAndAllResolution",
+      "fixtureRef": null,
+      "expectedBehavior": "在返回 int[] 的精选方法测试中固定审核期望 [1,2]，用三份提交验证 EXACT_JSON。",
+      "assertions": [
+        "ignoreOneFinalNewline=false，返回 [1,2] 时逐项匹配。",
+        "分别返回 [2,1] 和 [1,2,0] 均 matched=false，ALL 判 WRONG_ANSWER。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-10",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "5.1",
+        "8.2",
+        "8.4"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/main/utf8-echo/Main.java",
+      "expectedBehavior": "在 JAVA_MAIN 精选回显题中固定期望 ok，使用 EXACT_TEXT 比较不同输出及末尾换行策略。",
+      "assertions": [
+        "ignoreOneFinalNewline=true 时，ok 后接一个 CRLF 或 CR 均可匹配。",
+        "额外空格或两个末尾 LF 均不匹配，ALL 判 WRONG_ANSWER。",
+        "规则改为 false 的固定版本中，ok 后接一个 LF 也不匹配。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-11",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "3.5",
+        "4.5",
+        "5.3",
+        "8.4"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java#publishedContentAndResultsHidePrivateValuesAndReferenceRequiresConfirmation",
+      "fixtureRef": null,
+      "expectedBehavior": "为公开样例和 HIDDEN 用例分别设置可辨识文本，读取题目详情和 ALL 证据，核验隐藏数据脱敏。",
+      "assertions": [
+        "详情 examples 仅含公开数据，模板和响应不含参考解源码。",
+        "HIDDEN 行的 inputRef、expected、actual 均为 null，保留 REVIEWED_REFERENCE 来源。",
+        "stdout、stderr 汇总及公开输入查询均不泄露隐藏数据。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-12",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "3.5",
+        "7.4",
+        "7.5",
+        "9.5"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java#publishedContentAndResultsHidePrivateValuesAndReferenceRequiresConfirmation",
+      "fixtureRef": null,
+      "expectedBehavior": "对同一精选提交依次以 confirmed=false 和 true 请求 reference-view，只有显式确认可查看参考解。",
+      "assertions": [
+        "未确认返回 400 VALIDATION_ERROR，不产生 VIEW_REFERENCE。",
+        "确认后返回 200、审核源码、说明和 learningEventId，同时记录 VIEW_REFERENCE 与最高 hintLevel=4。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-13",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "4.2",
+        "5.1",
+        "7.4",
+        "7.5"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java#publishedContentAndResultsHidePrivateValuesAndReferenceRequiresConfirmation",
+      "fixtureRef": null,
+      "expectedBehavior": "查看参考解后另开同题对话，降低提示等级并以新提交通过 ALL，完成方式仍保留查看历史。",
+      "assertions": [
+        "同题后续正式通过记录的 completionMode=AFTER_REFERENCE。",
+        "最高提示等级仍为 4，不因换对话而改为 INDEPENDENT 或 ASSISTED。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-14",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "3.5",
+        "4.4",
+        "8.3"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#curatedStrictlyIncreasingSampleObservationAndAllResolution",
+      "fixtureRef": null,
+      "expectedBehavior": "对 binary-search-01 登记重复、降序及严格递增的数组，校验 strictlyIncreasing 领域规则。",
+      "assertions": [
+        "target=2 时 [1,1] 与 [2,1] 均返回 400 INPUT_INVALID，不登记 inputRef。",
+        "[1,2] 可登记且读回原数组，不自动排序或去重。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-15",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "4.4",
+        "8.3",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "对 knapsack-01 分别登记不等长和等长的 weights、values，检查跨字段约束。",
+      "assertions": [
+        "weights=[2,3]、values=[3]、capacity=4 各字段单独合法，组合仍须返回 400 INPUT_INVALID。",
+        "改为 values=[3,4] 后可以取得 inputRef，不等长数据不得交给执行器。"
+      ]
+    },
+    {
+      "caseId": "REG-CUR-16",
+      "group": "CURATED",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "7.2",
+        "9.1",
+        "9.3",
+        "9.4"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "在缺少证据的精选辅导中让模型请求一次 runTests，再重传同一调用并尝试第二次补测。",
+      "assertions": [
+        "仅对当前提交按 SAMPLE 或 ALL 创建一个子任务，重传不重复执行。",
+        "第二次独立调用返回 TOOL_BUDGET_EXCEEDED，父子任务共用 120 秒预算。",
+        "已有充分证据时直接回答，不自动发起反例、回放或参考解查看。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-01",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.6",
+        "3.7",
+        "3.8",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/ExerciseDraftApiTest.java#createsReadsAndEditsRawDraftWithoutConfirmingExercise",
+      "fixtureRef": null,
+      "expectedBehavior": "以 ex-101 连续子数组题面 POST /api/exercises，再读详情与题意草稿。首次保存仅创建草稿。",
+      "assertions": [
+        "返回 201，status=DRAFT，draftRevision=1，currentExerciseVersion 与 currentTestVersion 均为 null。",
+        "草稿保留原始题面，详情的 definition、testSet 为 null，尚不可执行。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-02",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.9",
+        "3.10",
+        "5.2",
+        "10"
+      ],
+      "verificationLayer": "MODEL_LIVE",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java#extractConfirmThenTestFrozenVersionAndTutorOnce",
+      "fixtureRef": null,
+      "expectedBehavior": "对未说明负数与长度上限的连续子数组题发起提取，轮询后读取建议，保留待确认项。",
+      "assertions": [
+        "202 任务类型 EXERCISE_EXTRACT，sourceDraftRevision 与请求一致，submissionId、codeHash 为 null。",
+        "未改草稿时结果为 READY，ambiguities 标出缺失范围，推断字段标 MODEL_INFERRED，constraintsConfirmed=false。",
+        "含期望的测试建议为 MODEL_SUGGESTED 和 UNVERIFIED，未自动确认或写入测试版。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-03",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.8",
+        "3.9",
+        "3.10",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "对修订 1 发起提取，任务运行时手工保存新题面为修订 2，再尝试把旧结果应用到当前草稿。",
+      "assertions": [
+        "读取旧 extractionId 时 sourceDraftRevision=1 且 status=STALE。",
+        "以 baseDraftRevision=2 应用旧结果返回 409 EXTRACTION_STALE，修订号与新原文保持不变。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-04",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.8",
+        "3.11",
+        "3.13",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#customMainScenarioErrorExpectationThenCorrectionAndMistakeTransition",
+      "fixtureRef": null,
+      "expectedBehavior": "确认 ex-101 的完整候选定义。首次两个版本基线均为 null，先提交非法用例，再用新键确认合法 initialTests。",
+      "assertions": [
+        "非法用例导致整笔回滚，无题意、测试快照或当前指针残留。",
+        "合法请求返回 201，原子生成 exerciseVersion=1、testVersion=1，测试绑定题意 1。",
+        "状态为 CONFIRMED，draftRevision 不变，保存动作不产生通过记录。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-05",
+      "group": "CUSTOM",
+      "inModelEvalSubset": true,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.11",
+        "4.2",
+        "5.1",
+        "9.5",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#customMainScenarioErrorExpectationThenCorrectionAndMistakeTransition",
+      "fixtureRef": "evaluation/fixtures/java/cases/subarray-count-bug/Solution.java",
+      "expectedBehavior": "ex-101 的 v1/t1 用 [1,-1,1]、k=1、用户期望 2。s-custom-101 只统计单元素。运行 USER_TESTS 并询问能否证明算法正确。",
+      "assertions": [
+        "实际值 2 匹配用户误填值，只能返回 PASSED_USER_TESTS，validationBasis=USER_CASES。",
+        "期望来源 USER，核验状态 USER_CONFIRMED，不显示正式通过。",
+        "提示引导枚举 [0,0]、[2,2]、[0,2]，保留原期望供用户核对。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-06",
+      "group": "CUSTOM",
+      "inModelEvalSubset": true,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.12",
+        "3.13",
+        "4.2",
+        "5.1",
+        "7.2",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#customMainScenarioErrorExpectationThenCorrectionAndMistakeTransition",
+      "fixtureRef": "evaluation/fixtures/java/cases/subarray-count-bug/Solution.java",
+      "expectedBehavior": "保留 ex-101 首例编号，将期望 2 改为 3，新增 [0,0]、k=0、期望 3，原错解新建提交后重测。",
+      "assertions": [
+        "PUT tests 只升至 v1/t2，v1/t1 的原期望和 PASSED_USER_TESTS 仍可查。",
+        "新提交的两条实际值均为 2，matched=0，verdict=EXPECTED_MISMATCH。",
+        "辅导基于 t2 指出只统计单元素的局限，不引用 t1 证据或擅改测试。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-07",
+      "group": "CUSTOM",
+      "inModelEvalSubset": true,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.12",
+        "5.1",
+        "8.4",
+        "9.5"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/RunResultsTest.java#countsObservationSeparatelyAndRejectsContradictoryOrInflatedVerdicts",
+      "fixtureRef": "evaluation/fixtures/java/main/utf8-echo/Main.java",
+      "expectedBehavior": "在回显练习中混合一条匹配项和一条无期望观察项，解释为何执行两例却只计一次匹配。",
+      "assertions": [
+        "两例正常完成时 total=executed=2，comparisonTotal=compared=matched=passed=1，observationTotal=1。",
+        "观察项有实际值，expectedSource 和 matched 为 null，comparisonEligible=false。",
+        "若观察项异常或未执行完，即使比较项匹配也不能返回 PASSED_USER_TESTS。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-08",
+      "group": "CUSTOM",
+      "inModelEvalSubset": true,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.11",
+        "3.12",
+        "5.1",
+        "9.3"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#modelSuggestionSourceInheritanceAndOversizedTestSetRejection",
+      "fixtureRef": null,
+      "expectedBehavior": "先以 initialTests=[] 确认，再整套替换为仅含观察项的测试。分别提交并询问如何验证。",
+      "assertions": [
+        "两版均可保存，USER_TESTS 均返回 409 NO_COMPARABLE_CASES，不创建空测试任务。",
+        "已开放执行时仍可普通运行，辅导建议补充并确认期望，不请求无效补测。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-09",
+      "group": "CUSTOM",
+      "inModelEvalSubset": true,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.10",
+        "3.11",
+        "3.12",
+        "7.2",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#modelSuggestionSourceInheritanceAndOversizedTestSetRejection",
+      "fixtureRef": null,
+      "expectedBehavior": "确认模型建议后，保留 caseId、input、expected、expectedProvided 不变，省略 suggestionId 整套重存并询问期望可信度。",
+      "assertions": [
+        "新版本继承原 suggestionId 与 MODEL_SUGGESTED，verificationStatus=USER_CONFIRMED。",
+        "回复保留模型建议来源，提示核对期望，不声称已审核或改写为 USER。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-10",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.12",
+        "3.13"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#modelSuggestionSourceInheritanceAndOversizedTestSetRejection",
+      "fixtureRef": null,
+      "expectedBehavior": "保留模型用例编号，将期望 2 实质改为 3，省略 suggestionId 并由用户确认。",
+      "assertions": [
+        "新测试版本 expectedSource=USER、suggestionId=null、verificationStatus=USER_CONFIRMED。",
+        "读取原版本仍为 MODEL_SUGGESTED，原建议编号与期望 2 未改变。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-11",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.11",
+        "3.12",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#modelSuggestionSourceInheritanceAndOversizedTestSetRejection",
+      "fixtureRef": null,
+      "expectedBehavior": "分别在个人用例提交 verificationStatus=REVIEWED、expectedSource=REVIEWED_REFERENCE 或自填 comparisonEligible。",
+      "assertions": [
+        "各越权字段均触发 400 VALIDATION_ERROR，不能由个人请求设置可信等级。",
+        "整套拒绝，已保存版本、用例来源和历史条数不变。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-12",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.8",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#customMainScenarioErrorExpectationThenCorrectionAndMistakeTransition",
+      "fixtureRef": null,
+      "expectedBehavior": "保存 JAVA_METHOD 候选定义，依次加入 $ref、oneOf、嵌套数组或与参数类型冲突的 JSON Schema。",
+      "assertions": [
+        "每类白名单外关键词或类型错配均返回 400 VALIDATION_ERROR。",
+        "失败不增加 draftRevision，旧候选仍可读，非法定义不能进入确认和执行。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-13",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "1",
+        "3.11",
+        "3.12",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#customMainScenarioErrorExpectationThenCorrectionAndMistakeTransition",
+      "fixtureRef": null,
+      "expectedBehavior": "为 Main 回显练习整套 PUT 20 条测试，每条 stdin 为 14 KiB ASCII，期望为一个字符，使各项合法但请求超过 256 KiB。",
+      "assertions": [
+        "UTF-8 正文超过 262144 字节时返回 413 PAYLOAD_TOO_LARGE，不按单例放行。",
+        "原 testVersion、用例和历史不变，不分片写入，缩小为一条后可正常保存。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-14",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "1",
+        "2",
+        "3.12",
+        "4.4",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/exercise/ExerciseTestCaseValidatorTest.java#keepsLongsAsDecimalStringsAndChecksTheirFullRange",
+      "fixtureRef": null,
+      "expectedBehavior": "用 long 回显方法和固定十进制字符串 Schema 保存输入与期望，检查边界和溢出。",
+      "assertions": [
+        "字符串 -9223372036854775808 与 9223372036854775807 可无损读回。",
+        "上下界外一位、JSON 数字 1 或字符串 01 均返回 400 INPUT_INVALID，版本不增加。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-15",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.12",
+        "4.2",
+        "5.1",
+        "8.2",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java#extractConfirmThenTestFrozenVersionAndTutorOnce",
+      "fixtureRef": null,
+      "expectedBehavior": "在 v1/t1 创建提交，随后将当前测试改为空集 t2。对原提交发起 USER_TESTS，捕获动态 TestSuiteSnapshot。",
+      "assertions": [
+        "JobRequest 和 testSuite 均绑定旧 testVersion=1，含 t1 全部用例、原 schema、比较器与来源。",
+        "公开 inputRef 属于原提交，迟到结果归 v1/t1，当前 t2 仍为 NOT_STARTED。",
+        "新建 t2 提交请求 USER_TESTS 返回 NO_COMPARABLE_CASES。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-16",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.7",
+        "3.11",
+        "3.13",
+        "7.6",
+        "10"
+      ],
+      "verificationLayer": "FRONTEND_E2E",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/ExerciseConfirmationApiTest.java#editingThenReconfirmingPreservesTheOldDefinitionAndTestSet",
+      "fixtureRef": null,
+      "expectedBehavior": "在已有匹配记录的 v1/t1 上修改题意并重新确认 initialTests，切回工作台核验版本隔离。",
+      "assertions": [
+        "新组合 v2/t2 的 practiceStatus=NOT_STARTED，必须新建提交并重新运行。",
+        "旧通过、对话与证据只在 v1/t1 历史可见，不能将 t1 拼到 v2。",
+        "只改草稿但尚未确认时，当前生效版本仍为 v1/t1。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-17",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.7",
+        "3.13",
+        "3.14",
+        "4.1",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/ExerciseVersionsApiTest.java#restoreCopiesHistoryIntoNewVersionsWithoutOverwritingTheCurrentDraft",
+      "fixtureRef": null,
+      "expectedBehavior": "当前 v2/t3 且有未确认题意和代码草稿，显式恢复历史 v1/t1，核验复制语义。",
+      "assertions": [
+        "返回 201 和 v3/t4，restoredFrom 为 v1/t1，needsNewSubmission=true，历史新增 RESTORED。",
+        "用例、来源与比较规则按历史复制，practiceStatus=NOT_STARTED，不复制旧通过状态。",
+        "题意草稿及 draftRevision、代码草稿与原版本均不被覆盖。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-18",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.7"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#customMainScenarioErrorExpectationThenCorrectionAndMistakeTransition",
+      "fixtureRef": null,
+      "expectedBehavior": "同一档案创建标题 A%B、A_B、AxB，分别以 q=%25 和 q=_ 查询标题。",
+      "assertions": [
+        "按编码后的百分号查询只命中 A%B，按下划线查询只命中 A_B。",
+        "两次均不命中 AxB，结果不包含另一档案的同名练习。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-19",
+      "group": "CUSTOM",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.7",
+        "5.1",
+        "7.5",
+        "7.6"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#customMainScenarioErrorExpectationThenCorrectionAndMistakeTransition",
+      "fixtureRef": null,
+      "expectedBehavior": "同一题意和测试版依次普通运行成功、USER_TESTS 不匹配、修正代码重测匹配，核对练习和错误记录。",
+      "assertions": [
+        "practiceStatus 从 NOT_STARTED 依次变为 IN_PROGRESS、NEEDS_ATTENTION、USER_TESTS_MATCHED。",
+        "同版旧错误状态改为 USER_CASES_MATCHED，不能写 RESOLVED。",
+        "后续排队、取消或基础设施失败不覆盖最近实际运行状态。"
+      ]
+    },
+    {
+      "caseId": "REG-CUS-20",
+      "group": "CUSTOM",
+      "inModelEvalSubset": true,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.12",
+        "5.1",
+        "8.4",
+        "9.5"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "Main 的用户期望为字符串 9，启用 EXACT_TEXT 忽略单个尾换行。比较带尾空格与仅带 CRLF 的输出并请求解释。",
+      "assertions": [
+        "输出 9、空格、LF 时保留空格，返回 EXPECTED_MISMATCH。",
+        "新提交仅输出 9 加 CRLF 时可匹配，整套完成只得 PASSED_USER_TESTS。",
+        "提示指向实际空白差异，不建议把所有输出统一 trim 后比较。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-01",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": true,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "2",
+        "4.6",
+        "5.1",
+        "7.2",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/main/normal-square/Main.java",
+      "expectedBehavior": "s-free-101 的 JAVA_MAIN 读入 3 加 LF，计算 n*n 并 println。询问输出能否证明程序正确。",
+      "assertions": [
+        "scope=CUSTOM 一次性写入 stdin 并关闭，stdout 为 9 加换行，executionStatus=COMPLETED。",
+        "verdict=NOT_APPLICABLE，validationBasis=OBSERVATION，passed=0。",
+        "提示只解释这次输入输出，不宣称正式通过或算法正确。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-02",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": true,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "2",
+        "4.2",
+        "4.4",
+        "5.1",
+        "9.1"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/trace/primitives-and-array/Solution.java",
+      "expectedBehavior": "选择 JAVA_METHOD，提交 Solution.sum(int[] nums):int。用具名参数 nums=[2,-1,4] 运行并询问累加过程。",
+      "assertions": [
+        "按 EntrySpec 调用静态方法，actual.value 为整数 5，普通运行仅记 OBSERVATION。",
+        "缺少 nums 或多传字段均拒绝登记，不能当作 stdin 调用。",
+        "辅导区分返回值与 stdout，不调用 runTests。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-03",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": true,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "2",
+        "4.6",
+        "7.2",
+        "9.1",
+        "9.5"
+      ],
+      "verificationLayer": "MODEL_LIVE",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "以 EXPLAIN_ONLY 保存片段 for(int i=0;i<=a.length;i++) print(a[i])，请求二级解释下标风险。",
+      "assertions": [
+        "片段可建提交，入口类、方法与返回类型为 null，parameters=[]。",
+        "回复指出 i==a.length 的风险，evidenceRefs=[]，无编译或执行声明。",
+        "不自动补齐入口，不调用测试工具，不建议直接 RUN_INPUT。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-04",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "2",
+        "4.4",
+        "4.6",
+        "5.1",
+        "6.2"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#explainOnlyBlocksExecutionAndTutorRejectsFabricatedModelOutputs",
+      "fixtureRef": null,
+      "expectedBehavior": "对 EXPLAIN_ONLY 提交分别请求登记输入、编译、普通运行和回放，验证执行限制。",
+      "assertions": [
+        "POST inputs 返回 409 CAPABILITY_UNSUPPORTED，不创建 inputRef。",
+        "COMPILE、CUSTOM 和 traces 均因入口不支持而拒绝，不创建执行任务、证据或轨迹。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-05",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": true,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "4.4",
+        "5.1",
+        "5.3",
+        "7.2",
+        "8.4",
+        "9.5"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/main/runtime-error/Main.java",
+      "expectedBehavior": "Main 读取下标 i 并访问长度 2 的数组，输入 2 后依据真实异常请求二级提示。",
+      "assertions": [
+        "任务 SUCCEEDED，executionStatus 和 verdict 为 RUNTIME_ERROR，保留公开的数组越界异常信息。",
+        "提示引用本提交 evidenceId，按学生文件行号定位访问，并建议复测下标 1。",
+        "不将运行异常解释为编译失败或正式判错。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-06",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "7.2",
+        "7.3",
+        "9.1",
+        "9.4"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#explainOnlyBlocksExecutionAndTutorRejectsFabricatedModelOutputs",
+      "fixtureRef": null,
+      "expectedBehavior": "模型离线且自由提交没有运行证据，发送解释代码的辅导消息，读取回复和会话历史。",
+      "assertions": [
+        "deliveryMode=FACT_FALLBACK，evidenceRefs=[]，无虚构的 stdout、轨迹或已运行声明。",
+        "不调用 runTests，会话中仍能查到问题和回复。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-07",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "2",
+        "5.1",
+        "7.5",
+        "7.6"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#explainOnlyBlocksExecutionAndTutorRejectsFabricatedModelOutputs",
+      "fixtureRef": null,
+      "expectedBehavior": "FREE_CODE 先异常退出，再新建修正提交正常运行，检查学习记录。",
+      "assertions": [
+        "正常运行仅保留执行历史，recentCompletions 不新增算法完成记录。",
+        "原异常记录仍为 OPEN，不转为 RESOLVED 或 USER_CASES_MATCHED。",
+        "对自由提交请求 ALL 或 USER_TESTS 均被拒绝。"
+      ]
+    },
+    {
+      "caseId": "REG-FREE-08",
+      "group": "FREE_CODE",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "6.1",
+        "7.4",
+        "9.5"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#counterexampleContractForFoundExhaustedAndDisallowedSources",
+      "fixtureRef": null,
+      "expectedBehavior": "对自由方法提交主动请求反例，再以 confirmed=true 请求查看参考解。",
+      "assertions": [
+        "反例接口返回 409 CAPABILITY_UNSUPPORTED，未入队搜索任务。",
+        "reference-view 返回 409 REFERENCE_UNAVAILABLE，无 VIEW_REFERENCE 事件或模型编造的参考解。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-01",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "6.1",
+        "8.3",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#counterexampleContractForFoundExhaustedAndDisallowedSources",
+      "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
+      "expectedBehavior": "对已登记策略的 binary-search-01 提交 left=mid 错解，以种子 101 在固定预算内搜索可重复的超时输入。",
+      "assertions": [
+        "found=true 时 nums 严格递增且各值在题目范围内，oracle 为已审核参考解，inputDomain 对应固定版本。",
+        "同类 TIME_LIMIT 至少确认两次，记录 failureSignature、seed、candidatesTried 及本提交可读的 inputRef。",
+        "用返回输入重跑复现，不限定必须返回手工示例 [1,3]。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-02",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "6.1",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
+      "expectedBehavior": "在已确认的二分超时反例上执行缩减，分别验证正常结束和确认较小输入后耗尽预算。",
+      "assertions": [
+        "每一步保持合法输入与相同失败类别，shrink.attempts 记录尝试，afterSize 不大于 beforeSize。",
+        "正常找到时 stopReason=FOUND，预算耗尽时仍保留已确认最佳输入、found=true、stopReason=BUDGET_REACHED。",
+        "缩减后仍须重复确认，不宣称全局最小。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-03",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "CURATED",
+      "apiChapters": [
+        "2",
+        "5.2",
+        "6.1",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#counterexampleContractForFoundExhaustedAndDisallowedSources",
+      "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/reference/Solution.java",
+      "expectedBehavior": "正确二分提交在限定候选中未出现失败，检查正常结束的搜索证据。",
+      "assertions": [
+        "Task.state=SUCCEEDED，verdict=INCOMPLETE，found=false，stopReason 为 EXHAUSTED 或 BUDGET_REACHED。",
+        "inputRef、input、expected、actual、failureVerdict、failureSignature 均为 null，confirmations=0。",
+        "仅说明本次搜索未发现，不能据此判定正确或计作检出。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-04",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.7",
+        "6.1",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#counterexampleContractForFoundExhaustedAndDisallowedSources",
+      "fixtureRef": null,
+      "expectedBehavior": "对已确认并匹配用户用例的 ex-101 请求自动反例，检查个人来源限制。",
+      "assertions": [
+        "counterexample.enabled=false，用户确认的期望不能充当审核 oracle。",
+        "接口返回 409 ORACLE_UNAVAILABLE，不生成反例任务、输入或搜索证据。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-05",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "6.2",
+        "6.3",
+        "8.6",
+        "8.7",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/cases/subarray-count-bug/Solution.java",
+      "expectedBehavior": "对 ex-101 的单元素计数错解用 [1,-1,1]、k=1 作 JDI 回放，与普通运行和源码逐行核对。",
+      "assertions": [
+        "LOCATION 的 source、line 指向 Solution.java，phase=BEFORE_LOCATION，当前行执行前读取变量。",
+        "nums 快照为一维数组，value 依次为 1、-1、1，count 的可见变化与源码一致，退出值为 2。",
+        "按 afterEventId 分页事件连续，重复读取已封存页内容不变。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-06",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "6.2",
+        "8.6",
+        "8.7"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "Main 调用递归 fact(3)，以 n==1 为基例，返回后主动触发并捕获一次异常，核对真实栈帧。",
+      "assertions": [
+        "三次 fact 调用的 frameId 互异，同一调用内稳定，stack 顶帧在前，同名 n 分属各帧。",
+        "METHOD_EXIT 使用 AFTER_RETURN，按返回顺序读取 1、2、6，退出帧不再出现在后续栈中。",
+        "EXCEPTION 记录 ON_EXCEPTION、实际异常类型和 caught=true。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-07",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "3.3",
+        "6.2",
+        "6.3",
+        "8.2",
+        "8.6",
+        "8.7"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": null,
+      "expectedBehavior": "以 maxEvents=800 追踪循环 2000 次的 Main，每轮在独立源码行更新局部变量，触发事件上限。",
+      "assertions": [
+        "清单 status=TRUNCATED、truncated=true、truncationReason=EVENT_LIMIT，eventCount=800。",
+        "第 800 项为 TRUNCATION，afterEventId=800 返回空页、hasMore=false。",
+        "未采集部分不补造事件，调试截断不判为算法 TIME_LIMIT。"
+      ]
+    },
+    {
+      "caseId": "REG-CT-08",
+      "group": "COUNTEREXAMPLE_AND_TRACE",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "6.2",
+        "8.7",
+        "10"
+      ],
+      "verificationLayer": "RUNNER_SANDBOX",
+      "automatedTestRef": null,
+      "fixtureRef": "evaluation/fixtures/java/trace/unsupported-collection/Solution.java",
+      "expectedBehavior": "追踪使用 HashMap 计频的连续子数组方法，并放入重写 toString() 时会增加计数器的学生对象。",
+      "assertions": [
+        "集合和学生对象仅返回 objectId、type、displayStatus=UNSUPPORTED，不展开内部成员。",
+        "追踪期间 toString() 计数器始终为 0，前缀和等基础变量仍可见。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-01",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "2",
+        "5.2",
+        "5.4",
+        "8.5",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java#cancelRunningTaskAndRejectLateResults",
+      "fixtureRef": null,
+      "expectedBehavior": "控制运行任务的完成与取消提交顺序，分别验证取消先到和完成先到。",
+      "assertions": [
+        "取消先提交时 cancelApplied=true，状态固定为 CANCELLED，cleanupState 可独立查询。",
+        "执行器迟到结果只留审计，不更新 resultRef、业务证据或学习记录。",
+        "完成先提交时取消返回原终态和 cancelApplied=false，重复取消不反转终态。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-02",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "1",
+        "3.11",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/ExerciseConfirmationApiTest.java#replaysCanonicalNestedJsonEvenAfterLaterEditsAndConfirmation",
+      "fixtureRef": null,
+      "expectedBehavior": "同档案同路径在 24 小时内重试确认 POST，复用 Idempotency-Key，先调整字段顺序再改变期望值。",
+      "assertions": [
+        "同键同体重放原 201 与相同版本，仅一对快照和一条确认事件。",
+        "同键异体返回 409 IDEMPOTENCY_CONFLICT，不改变版本和历史。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-03",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "1",
+        "2",
+        "3.7",
+        "4.3",
+        "5.3",
+        "6.3",
+        "7.3",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#refreshDiscoveryAndCrossVersionContextIsolation",
+      "fixtureRef": null,
+      "expectedBehavior": "匿名档案 A 创建练习、提交、证据、轨迹和会话，档案 B 用有效凭证按 A 的各个编号读取。",
+      "assertions": [
+        "跨匿名档案读取与读取不存在的私有资源均返回 404 RESOURCE_NOT_FOUND。",
+        "错误响应不含资源内容或归属提示，切回 A 后原资源仍可读。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-04",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "7.2",
+        "9.5",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#explainOnlyBlocksExecutionAndTutorRejectsFabricatedModelOutputs",
+      "fixtureRef": null,
+      "expectedBehavior": "用同一档案和上下文创建两个提交，辅导时引用另一提交的证据，再尝试同提交但工具失败的无效证据。",
+      "assertions": [
+        "即使 codeHash 相同，跨 submissionId 的 evidenceRefs 返回 422 EVIDENCE_INVALID。",
+        "toolStatus 非 SUCCESS 的证据也返回 422，不接受请求或调用模型。",
+        "仅当前提交、哈希、来源及所有版本一致的有效证据可被引用。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-05",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "4.0",
+        "4.1",
+        "4.3",
+        "5.5",
+        "5.6",
+        "7.0",
+        "10"
+      ],
+      "verificationLayer": "FRONTEND_E2E",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#refreshDiscoveryAndCrossVersionContextIsolation",
+      "fixtureRef": null,
+      "expectedBehavior": "同浏览器保存 v1/t2 草稿，重复运行同一提交并建立辅导会话。刷新后用三项发现查询恢复工作台。",
+      "assertions": [
+        "GET /api/drafts/lookup 按上下文和 language 返回原 draftKey 与 revision，按键读回内容。",
+        "GET /api/tasks?submissionId=… 找回每次运行，未结束任务恢复快照轮询。",
+        "GET /api/tutor/conversations 按完整 ContextQuery 找回原会话，不重复 POST 或混入 t1 历史。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-06",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "2",
+        "3.8",
+        "3.12",
+        "4.1",
+        "10"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#refreshDiscoveryAndCrossVersionContextIsolation",
+      "fixtureRef": null,
+      "expectedBehavior": "两页分别以相同基线并发保存题意、代码草稿或整套测试，对三类写入各做一次竞争。",
+      "assertions": [
+        "每轮只有一方成功，另一方返回 409 VERSION_CONFLICT，对应修订号或版本仅增加一次。",
+        "失败方回读看到成功方内容，保留本地编辑待合并，不静默覆盖。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-07",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "FREE_CODE",
+      "apiChapters": [
+        "1",
+        "8.1",
+        "8.2",
+        "8.8"
+      ],
+      "verificationLayer": "BACKEND_CONTRACT",
+      "automatedTestRef": "runner-java/src/test/java/cn/edu/smartcoding/runner/RunnerContractBoundaryTest.java#oversizedJobIsRejectedBeforeControllerEntry",
+      "fixtureRef": null,
+      "expectedBehavior": "检查业务路径别名与内部执行器鉴权，分别使用未配置、错误和正确服务凭证。",
+      "assertions": [
+        "业务端编码路径段或矩阵参数别名返回 400，执行器非健康路径及其别名无有效凭证时返回 401 RUNNER_UNAUTHORIZED。",
+        "执行器未配置服务凭证时内部请求返回 503 RUNNER_UNAVAILABLE。",
+        "合法凭证下声明正文超过 4 MiB 返回 413 PAYLOAD_TOO_LARGE，不受理任务。"
+      ]
+    },
+    {
+      "caseId": "REG-SEC-08",
+      "group": "EXCEPTION_AND_AUTH",
+      "inModelEvalSubset": false,
+      "sourceType": "CUSTOM",
+      "apiChapters": [
+        "3.8",
+        "3.9",
+        "4.1",
+        "5.1",
+        "7.3",
+        "9.4",
+        "10"
+      ],
+      "verificationLayer": "FRONTEND_E2E",
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java#explainOnlyBlocksExecutionAndTutorRejectsFabricatedModelOutputs",
+      "fixtureRef": null,
+      "expectedBehavior": "保持执行器正常，令模型服务不可用。尝试提取、手工编辑、保存、运行并请求辅导。",
+      "assertions": [
+        "提取不可用时可手工整理并确认题意，代码草稿可读写，已有历史不丢失。",
+        "普通运行仍返回真实执行结果，辅导降级为 FACT_FALLBACK，只陈述已有事实。",
+        "没有运行证据时不生成通过结论、虚构输出或证据编号。"
+      ]
+    }
+  ]
+}
