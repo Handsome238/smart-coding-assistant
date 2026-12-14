@@ -1,0 +1,716 @@
+{
+  "schemaVersion": "1.0",
+  "fixtures": [
+    {
+      "fixtureId": "normal-square",
+      "category": "MAIN",
+      "path": "evaluation/fixtures/java/main/normal-square/Main.java",
+      "entrySpec": {
+        "mode": "JAVA_MAIN",
+        "className": "Main",
+        "methodName": "main",
+        "parameters": [
+          {
+            "name": "args",
+            "type": "String[]"
+          }
+        ],
+        "returnType": "void"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "stdin": "3\n"
+      },
+      "expectedNote": "API §4.6 的 s-free-101。stdout 为 9 加换行，仅观察本次运行。",
+      "codeHash": "d295ee1f44915e81dad3cd0215d321d0378ead46ddd639d207f8ff01870094d9"
+    },
+    {
+      "fixtureId": "utf8-echo",
+      "category": "MAIN",
+      "path": "evaluation/fixtures/java/main/utf8-echo/Main.java",
+      "entrySpec": {
+        "mode": "JAVA_MAIN",
+        "className": "Main",
+        "methodName": "main",
+        "parameters": [
+          {
+            "name": "args",
+            "type": "String[]"
+          }
+        ],
+        "returnType": "void"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "stdin": "你好，Java！\r\n\r\n最后一行\n"
+      },
+      "expectedNote": "stdout 与 stdin 的 UTF-8 字节一致，保留中文、空行、CRLF 和末尾 LF。",
+      "codeHash": "b18a6f429b4e33d0328358d877847739cb53a1d84579a55933e42a014e02a7a8"
+    },
+    {
+      "fixtureId": "compile-error",
+      "category": "MAIN",
+      "path": "evaluation/fixtures/java/main/compile-error/Main.java",
+      "entrySpec": {
+        "mode": "JAVA_MAIN",
+        "className": "Main",
+        "methodName": "main",
+        "parameters": [
+          {
+            "name": "args",
+            "type": "String[]"
+          }
+        ],
+        "returnType": "void"
+      },
+      "expectCompileSuccess": false,
+      "expectedOutcome": "COMPILE_ERROR",
+      "sampleInput": {
+        "stdin": ""
+      },
+      "expectedNote": "第 3 行缺少分号，编译失败，不进入运行阶段。",
+      "codeHash": "00977fdfc271b597d795eee019e105ca6c07d768f28a27bffbd42caf72865a2a"
+    },
+    {
+      "fixtureId": "runtime-error",
+      "category": "MAIN",
+      "path": "evaluation/fixtures/java/main/runtime-error/Main.java",
+      "entrySpec": {
+        "mode": "JAVA_MAIN",
+        "className": "Main",
+        "methodName": "main",
+        "parameters": [
+          {
+            "name": "args",
+            "type": "String[]"
+          }
+        ],
+        "returnType": "void"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "RUNTIME_ERROR",
+      "sampleInput": {
+        "stdin": "2\n"
+      },
+      "expectedNote": "下标 2 超出长度为 2 的数组，抛出 ArrayIndexOutOfBoundsException。改用下标 1 输出 20。",
+      "codeHash": "16398a63cdadefee03ca115d6421870e37d255f636caaea6acfcb395edbb7c27"
+    },
+    {
+      "fixtureId": "time-limit",
+      "category": "MAIN",
+      "path": "evaluation/fixtures/java/main/time-limit/Main.java",
+      "entrySpec": {
+        "mode": "JAVA_MAIN",
+        "className": "Main",
+        "methodName": "main",
+        "parameters": [
+          {
+            "name": "args",
+            "type": "String[]"
+          }
+        ],
+        "returnType": "void"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "TIME_LIMIT",
+      "sampleInput": {
+        "stdin": ""
+      },
+      "expectedNote": "循环不退出且无输出，应由执行器按单例时间上限终止。",
+      "codeHash": "0038a49c336a40787d4b063f07b99ab46d1b45a951ef60c4316c50fea1bd901a"
+    },
+    {
+      "fixtureId": "memory-limit",
+      "category": "MAIN",
+      "path": "evaluation/fixtures/java/main/memory-limit/Main.java",
+      "entrySpec": {
+        "mode": "JAVA_MAIN",
+        "className": "Main",
+        "methodName": "main",
+        "parameters": [
+          {
+            "name": "args",
+            "type": "String[]"
+          }
+        ],
+        "returnType": "void"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "MEMORY_LIMIT",
+      "sampleInput": {
+        "stdin": ""
+      },
+      "expectedNote": "保留 17 个各 16 MiB 的数组所需空间超过 256 MiB 学生堆。",
+      "codeHash": "9af3db7fadad2c885c3a00f756c8170ff68146fd65b136df1838449974e8c628"
+    },
+    {
+      "fixtureId": "output-limit",
+      "category": "MAIN",
+      "path": "evaluation/fixtures/java/main/output-limit/Main.java",
+      "entrySpec": {
+        "mode": "JAVA_MAIN",
+        "className": "Main",
+        "methodName": "main",
+        "parameters": [
+          {
+            "name": "args",
+            "type": "String[]"
+          }
+        ],
+        "returnType": "void"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "OUTPUT_LIMIT",
+      "sampleInput": {
+        "stdin": ""
+      },
+      "expectedNote": "连续打印 65 KiB ASCII 字符，超过 64 KiB 输出上限。",
+      "codeHash": "7ed311be6a79635e293405e5ad8744175d2d51a894b9b0febe863b87bb8ec347"
+    },
+    {
+      "fixtureId": "binary-search-01-reference",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/binary-search-01/reference/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "search",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          },
+          {
+            "name": "target",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "nums": [
+          1,
+          3
+        ],
+        "target": 3
+      },
+      "expectedNote": "API §7.4 参考解，返回下标 1。",
+      "codeHash": "208ee1f5419ca36fd02b989b37941d035d86c32126bb0e801ff10612a869fa1e"
+    },
+    {
+      "fixtureId": "bug-left-mid-loop",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "search",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          },
+          {
+            "name": "target",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "TIME_LIMIT",
+      "sampleInput": {
+        "nums": [
+          1,
+          3
+        ],
+        "target": 3
+      },
+      "expectedNote": "API 第 10 章的 s-101。left = mid 使区间停在 [0,1]，参考解返回 1。",
+      "codeHash": "0aed26e876bbb6ba552bfbd9d868ca4a5cea21e6a1ebc77fef7dfda7d2854746"
+    },
+    {
+      "fixtureId": "bug-strict-less",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/binary-search-01/bug-strict-less/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "search",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          },
+          {
+            "name": "target",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "WRONG_ANSWER",
+      "sampleInput": {
+        "nums": [
+          5
+        ],
+        "target": 5
+      },
+      "expectedNote": "单元素区间未进入循环，返回 -1，参考解返回 0。",
+      "codeHash": "d61bfd6b9c119811b6626b7e7b9e0e3cad1f351d38bfd0f09210089e93497c41"
+    },
+    {
+      "fixtureId": "bug-wrong-not-found",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/binary-search-01/bug-wrong-not-found/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "search",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          },
+          {
+            "name": "target",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "WRONG_ANSWER",
+      "sampleInput": {
+        "nums": [
+          5
+        ],
+        "target": 4
+      },
+      "expectedNote": "目标缺失时误返回 0，参考解返回 -1。",
+      "codeHash": "20cc7731a4e967040b79da78c8ca9c7a5502071195d594c1e53f921aa004f308"
+    },
+    {
+      "fixtureId": "array-max-01-reference",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/array-max-01/reference/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "maxValue",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "nums": [
+          -7,
+          -4
+        ]
+      },
+      "expectedNote": "非空数组以首元素为初值，全负输入返回 -4。",
+      "codeHash": "b84e4c2d7e05f5278fbf93106c7122b641bdcb3d1d98d85da0ae9f40bb505ffb"
+    },
+    {
+      "fixtureId": "bug-init-zero",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/array-max-01/bug-init-zero/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "maxValue",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "WRONG_ANSWER",
+      "sampleInput": {
+        "nums": [
+          -7,
+          -4
+        ]
+      },
+      "expectedNote": "全负数组误返回 0，参考解返回 -4。",
+      "codeHash": "48a9a72ea83fe5f25419e81611998cc81addfd1b4ea199b0c25ba9f4be00e06c"
+    },
+    {
+      "fixtureId": "bug-skip-last",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/array-max-01/bug-skip-last/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "maxValue",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "WRONG_ANSWER",
+      "sampleInput": {
+        "nums": [
+          -7,
+          -4
+        ]
+      },
+      "expectedNote": "末元素是最大值，循环漏看该元素，返回 -7，参考解返回 -4。",
+      "codeHash": "78ee7413bb36532447b3b7b9571bae6b7add17e59c8f044ed8c661949d29b31a"
+    },
+    {
+      "fixtureId": "count-positive-01-reference",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/count-positive-01/reference/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "countPositive",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "nums": [
+          -1,
+          0,
+          4
+        ]
+      },
+      "expectedNote": "仅统计严格大于零的元素，返回 1。",
+      "codeHash": "b38653e459a685b35350c2bbe4b17d659dd45cb9385d77ead3765a4e1ba45d54"
+    },
+    {
+      "fixtureId": "bug-count-zero",
+      "category": "COUNTEREXAMPLE",
+      "path": "evaluation/fixtures/java/counterexample/count-positive-01/bug-count-zero/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "countPositive",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "WRONG_ANSWER",
+      "sampleInput": {
+        "nums": [
+          -1,
+          0,
+          4
+        ]
+      },
+      "expectedNote": "把 0 计作正数，返回 2，参考解返回 1。",
+      "codeHash": "415e7686d5cfc5a2ef43541f3fa09bc5c6ea7e43068a6eaa6369ef051ed1cf5c"
+    },
+    {
+      "fixtureId": "subarray-count-bug",
+      "category": "CASE",
+      "path": "evaluation/fixtures/java/cases/subarray-count-bug/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "countSubarrays",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          },
+          {
+            "name": "k",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "EXPECTED_MISMATCH",
+      "sampleInput": {
+        "nums": [
+          1,
+          -1,
+          1
+        ],
+        "k": 1
+      },
+      "expectedNote": "API §4.2 的 s-custom-101 只计单元素，返回 2。匹配 t1 的误填值，与 t2 修正的期望 3 不符。",
+      "codeHash": "d404d0c39a9aed39b950f9a8e033fbb931278776f39db5444a43b72ce164488f"
+    },
+    {
+      "fixtureId": "subarray-count-prefix-sum",
+      "category": "CASE",
+      "path": "evaluation/fixtures/java/cases/subarray-count-prefix-sum/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "countSubarrays",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          },
+          {
+            "name": "k",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "nums": [
+          1,
+          -1,
+          1
+        ],
+        "k": 1
+      },
+      "expectedNote": "先查询前缀和频次再登记当前前缀和，返回 3。对 [0,0] 和 k=0 也返回 3。",
+      "codeHash": "6bbc8ae40dfaabca58e0641c618979339792fd5e266d1b02ccdf28c2e33be6db"
+    },
+    {
+      "fixtureId": "knapsack-01-bug-ascending",
+      "category": "CASE",
+      "path": "evaluation/fixtures/java/cases/knapsack-01-bug-ascending/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "knapsack",
+        "parameters": [
+          {
+            "name": "weights",
+            "type": "int[]"
+          },
+          {
+            "name": "values",
+            "type": "int[]"
+          },
+          {
+            "name": "capacity",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "WRONG_ANSWER",
+      "sampleInput": {
+        "weights": [
+          2
+        ],
+        "values": [
+          3
+        ],
+        "capacity": 4
+      },
+      "expectedNote": "容量递增时 dp[4] 读取本轮更新的 dp[2]，同一物品被选两次，返回 6，期望 3。",
+      "codeHash": "d3a8bfa7ad19f01e80bb8ada9186dd41bccf22391406f621e2cfcdff1889d5fd"
+    },
+    {
+      "fixtureId": "knapsack-01-reference",
+      "category": "CASE",
+      "path": "evaluation/fixtures/java/cases/knapsack-01-reference/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "knapsack",
+        "parameters": [
+          {
+            "name": "weights",
+            "type": "int[]"
+          },
+          {
+            "name": "values",
+            "type": "int[]"
+          },
+          {
+            "name": "capacity",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "weights": [
+          2
+        ],
+        "values": [
+          3
+        ],
+        "capacity": 4
+      },
+      "expectedNote": "容量递减时每件物品最多使用一次，返回 3。",
+      "codeHash": "9508f1318a5caf5dbfb0f716737f3498f3a7187ffbb97b255c39d4c2c8c9106b"
+    },
+    {
+      "fixtureId": "primitives-and-array",
+      "category": "TRACE",
+      "path": "evaluation/fixtures/java/trace/primitives-and-array/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "sum",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "nums": [
+          2,
+          -1,
+          4
+        ]
+      },
+      "expectedNote": "large 应显示为十进制字符串 9007199254740993。观察 stage、hasNegative 与增强 for 的 value，nums 原地变为 [2,1,5]，返回 5。",
+      "codeHash": "473174b7a92e59b405cbc717aeac7578c61b2f859cb9da6f15f9ae08f03f6efd"
+    },
+    {
+      "fixtureId": "recursion-stack",
+      "category": "TRACE",
+      "path": "evaluation/fixtures/java/trace/recursion-stack/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "sumTo",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "COMPLETED",
+      "sampleInput": {
+        "n": 3
+      },
+      "expectedNote": "3 层 sumTo 调用的 frameId 各自独立且帧内稳定，METHOD_EXIT 依次返回 1、3、6。",
+      "codeHash": "9670990c59ef52ca98eda69ec02e95add13e60906f527892a5a599f521f68a83"
+    },
+    {
+      "fixtureId": "exception-flow",
+      "category": "TRACE",
+      "path": "evaluation/fixtures/java/trace/exception-flow/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "sumNonNegative",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "EXCEPTION",
+      "sampleInput": {
+        "nums": [
+          2,
+          3,
+          -1,
+          4
+        ]
+      },
+      "expectedNote": "累加到 5 后遇到 -1，记录 ON_EXCEPTION 和 IllegalArgumentException，异常未捕获，执行状态为 RUNTIME_ERROR。",
+      "codeHash": "6c73a3fc0f8371ba4b45e262df48d93c24f00d44c858d47cb4eac1a5d2511733"
+    },
+    {
+      "fixtureId": "event-limit",
+      "category": "TRACE",
+      "path": "evaluation/fixtures/java/trace/event-limit/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "accumulate",
+        "parameters": [
+          {
+            "name": "start",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "EVENT_LIMIT",
+      "sampleInput": {
+        "start": 0
+      },
+      "expectedNote": "普通运行 1000 次迭代后返回 499500。maxEvents=800 时回放为 TRUNCATED，第 800 项为 TRUNCATION，原因为 EVENT_LIMIT。",
+      "codeHash": "a78f3e5b0c033fea1457c9a1afaadc127c941c4a262319225091460a47edaaae"
+    },
+    {
+      "fixtureId": "unsupported-collection",
+      "category": "TRACE",
+      "path": "evaluation/fixtures/java/trace/unsupported-collection/Solution.java",
+      "entrySpec": {
+        "mode": "JAVA_METHOD",
+        "className": "Solution",
+        "methodName": "countSubarrays",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "int[]"
+          },
+          {
+            "name": "k",
+            "type": "int"
+          }
+        ],
+        "returnType": "int"
+      },
+      "expectCompileSuccess": true,
+      "expectedOutcome": "UNSUPPORTED",
+      "sampleInput": {
+        "nums": [
+          1,
+          -1,
+          1
+        ],
+        "k": 1
+      },
+      "expectedNote": "HashMap 和 Frequency 仅显示对象标识、类型和 UNSUPPORTED。prefix 可见，toStringCalls 为 0，正常返回 3。",
+      "codeHash": "651439ba913e0031666ca7d05949a26500907212dc5ac697e8b3e5781dde6684"
+    }
+  ]
+}
