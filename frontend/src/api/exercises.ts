@@ -66,7 +66,7 @@ export const exerciseApi = {
     return data
   },
 
-  async saveDraft(token: string, draft: ExerciseDraft) {
+  async saveDraft(token: string, draft: ExerciseDraft, extractionId: string | null = null) {
     const { exerciseId, draftRevision, title, rawStatement, definition } = draft
     const saved = await request<ExerciseDraft>(
       resource(exerciseId) + '/draft',
@@ -77,7 +77,7 @@ export const exerciseApi = {
           title,
           rawStatement,
           definition,
-          extractionId: null,
+          extractionId,
         }),
       },
       token,

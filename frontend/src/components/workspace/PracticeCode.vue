@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { lastPractice } from '../../state/lastPractice'
+import { onMounted, computed, ref, watch } from 'vue'
 import type { ContextRef, ExerciseDefinition } from '../../api/types'
 import { byteCount, freeContext, type CodeContent } from '../../api/code'
 import { codeKey, useCodeDraft, codeError, snapshot } from '../../state/codeDraft'
@@ -18,6 +19,8 @@ import CodeEditor from './CodeEditor.vue'
 import EntryFields from './EntryFields.vue'
 
 const props = defineProps<{
+  ability?: import('../../api/activities').Ability
+  title?: string
   context?: ContextRef
   entry?: Entry
   template?: string
@@ -25,6 +28,19 @@ const props = defineProps<{
 }>()
 const ctx = props.context ?? freeContext
 const free = ctx.sourceType === 'FREE_CODE'
+onMounted(() => {
+  if (free) lastPractice.value = { title: '自由代码', to: '/free' }
+  else if (ctx.sourceType === 'CUSTOM')
+    lastPractice.value = {
+      title: props.title ?? '自定义练习',
+      to: { path: '/custom/' + ctx.exerciseId, query: { tab: 'code' } },
+    }
+  else
+    lastPractice.value = {
+      title: props.title ?? '精选题库',
+      to: { path: '/curated', query: { problemId: ctx.problemId, version: ctx.problemVersion } },
+    }
+})
 const owner = session.value?.learnerId ?? 'guest'
 const initial = {
   source: props.template ?? newDraft().source,
@@ -144,6 +160,12 @@ async function copyPrevious() {
     copying.value = false
   }
 }
+async function patchDraft(source: string) {
+  if (!token.value || !key.value || loading.value || saving.value || conflict.value) return false
+  model.value.source = source
+  await save()
+  return !dirty.value && !error.value && !conflict.value && model.value.source === source
+}
 function restore(sub: CodeContent) {
   replaceDraft({
     entrySpec: free ? sub.entrySpec : initial.entrySpec,
@@ -242,6 +264,8 @@ function restore(sub: CodeContent) {
         <p v-if="copyError" class="issue">{{ copyError }}</p>
       </template>
       <Submissions
+        :ability="ability"
+        :patch-draft="patchDraft"
         v-if="auth && capabilities?.features.submissions"
         :token="auth"
         :owner="owner"

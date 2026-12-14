@@ -21,12 +21,22 @@ async function connect() {
   <a href="#main-content" class="skip-link">跳到工作台</a>
   <header class="site-header">
     <RouterLink class="brand" to="/"
-      ><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span
-      ><span>智能编程学习助手<small>写下想法，看清过程</small></span></RouterLink
+      ><img src="./assets/brand.svg" alt="" width="39" /><span
+        >ByteBuddy<small>智能编程学习助手</small></span
+      ></RouterLink
     >
+    <nav class="entry-nav" aria-label="学习入口">
+      <RouterLink to="/">首页</RouterLink>
+      <RouterLink to="/curated">精选题库</RouterLink>
+      <RouterLink to="/custom" :class="{ 'router-link-active': $route.path.startsWith('/custom/') }"
+        >自定义练习</RouterLink
+      >
+      <RouterLink to="/free">自由代码</RouterLink>
+    </nav>
     <div class="session-area">
       <template v-if="session">
-        <span class="session-status"
+        <span class="avatar" aria-hidden="true">{{ Array.from(session.displayName)[0] }}</span><span
+          class="session-status"
           ><span class="status-dot" :class="{ connected: connectionState === 'connected' }" />{{
             session.displayName
           }}
@@ -68,14 +78,7 @@ async function connect() {
       </form>
     </div>
   </header>
-  <nav class="entry-nav" aria-label="学习入口">
-    <RouterLink to="/">首页</RouterLink>
-    <RouterLink to="/curated">精选题库<span>可靠题目</span></RouterLink>
-    <RouterLink to="/custom" :class="{ 'router-link-active': $route.path.startsWith('/custom/') }"
-      >自定义练习<span>练习你的题目</span></RouterLink
-    >
-    <RouterLink to="/free">自由代码工作台<span>直接开始编写</span></RouterLink>
-  </nav>
+
   <div v-if="connectionMessage" class="connection-notice" role="status">
     {{ connectionMessage }}
   </div>

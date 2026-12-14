@@ -152,6 +152,8 @@ function onSaved(value: ExerciseDraft) {
             <p v-for="(line, i) in view.definition.constraints" :key="i">{{ line }}</p>
           </div>
           <PracticeCode
+            :ability="view.capabilities"
+            :title="view.definition.title"
             :key="view.testSet.exerciseVersion + ':' + view.testSet.testVersion"
             :context="
               problemContext('CUSTOM', id, view.testSet.exerciseVersion, view.testSet.testVersion)

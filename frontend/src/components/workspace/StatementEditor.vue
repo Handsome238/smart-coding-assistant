@@ -3,6 +3,8 @@ import { ref, computed, watch } from 'vue'
 import { postAction } from '../../state/postAction'
 import { definitionFor, emptyEntry, entryIssue, writableCase } from '../../state/entry'
 import { readDraft, exerciseModeKey } from '../../state/storage'
+import ExtractionPanel from './ExtractionPanel.vue'
+import type { Extraction } from '../../api/activities'
 import EntryFields from './EntryFields.vue'
 import { ApiError } from '../../api/client'
 import { exerciseApi, exerciseError } from '../../api/exercises'
@@ -111,6 +113,35 @@ function fillFromRaw() {
   form.value.statement = raw.value
 }
 
+async function applyExtraction(x: Extraction) {
+  if (
+    blocked.value ||
+    modified.value ||
+    x.status !== 'READY' ||
+    x.exerciseId !== base.value.exerciseId ||
+    x.sourceDraftRevision !== base.value.draftRevision
+  )
+    return
+  if (!window.confirm('用建议替换候选定义并保存为草稿？原题面不变，未保存的定义修改将被替换。'))
+    return
+  waiting.value = true
+  issue.value = ''
+  try {
+    const saved = await exerciseApi.saveDraft(
+      props.token,
+      { ...base.value, definition: { ...x.proposedDefinition, constraintsConfirmed: false } },
+      x.extractionId,
+    )
+    base.value = saved
+    setForm(saved)
+    resetReview()
+    emit('saved', saved)
+  } catch (e) {
+    await failure(e)
+  } finally {
+    waiting.value = false
+  }
+}
 async function publish() {
   if (!canPublish.value || blocked.value) return
   waiting.value = true
@@ -256,6 +287,14 @@ async function save(structured = false) {
         <button class="plain-button" @click="fillFromRaw">从原题面填入</button>
       </div>
       <p class="hint">原题面保留原文。下面的标题、说明和入口用于生成已确认版本。</p>
+      <ExtractionPanel
+        :key="base.draftRevision"
+        :base="base"
+        :token="token"
+        :owner="view.ownerLearnerId"
+        :modified="modified"
+        @apply="applyExtraction"
+      />
       <label>题意标题<input v-model="form.title" /></label>
       <label>题意说明<textarea v-model="form.statement" rows="4" /></label>
       <EntryFields v-model="form.entrySpec" />

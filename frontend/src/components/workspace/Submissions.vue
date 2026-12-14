@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { watch, computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import {
   codeApi,
   fingerprint,
@@ -12,9 +12,12 @@ import type { ContextRef, ExerciseDefinition } from '../../api/types'
 import { codeError, codeKey, snapshot } from '../../state/codeDraft'
 import { signature } from '../../state/entry'
 import { submissionIssue, pendingPost } from '../../state/submission'
+import StudyPanel from './StudyPanel.vue'
 import SubmissionInputs from './SubmissionInputs.vue'
 
 const props = defineProps<{
+  ability?: import('../../api/activities').Ability
+  patchDraft: (source: string) => Promise<boolean>
   token: string
   owner: string
   ctx: ContextRef
@@ -26,6 +29,7 @@ const props = defineProps<{
   inputLimit: number
 }>()
 const emit = defineEmits<{ restore: [sub: Submission] }>()
+const input = ref<string>()
 const selected = ref<Submission>()
 const items = ref<SubmissionSummary[]>([])
 const next = ref<string | null>(null)
@@ -40,6 +44,15 @@ const matches = computed(
     selected.value &&
     sameContext(props.ctx, selected.value) &&
     fingerprint(props.content) === fingerprint(selected.value),
+)
+// 撤销编辑仍须建立新提交，不能继续沿用上次执行的身份。
+const changedSinceSelection = ref(false)
+watch(
+  () => fingerprint(props.content),
+  () => {
+    if (selected.value && !matches.value) changedSinceSelection.value = true
+  },
+  { flush: 'sync' },
 )
 let alive = true
 onBeforeUnmount(() => {
@@ -63,6 +76,8 @@ function setParent(sub: Submission) {
 }
 function choose(sub: Submission) {
   if (!alive) return
+  if (selected.value?.submissionId !== sub.submissionId) input.value = undefined
+  changedSinceSelection.value = false
   selected.value = sub
   if (sameContext(sub, props.ctx)) {
     try {
@@ -83,6 +98,26 @@ async function run(task: () => Promise<void>) {
   } finally {
     busy.value = false
   }
+}
+async function patch(source: string) {
+  const sub = selected.value
+  if (!sub || !matches.value || busy.value || props.locked) return
+  busy.value = true
+  try {
+    if (
+      !(await props.patchDraft(source)) ||
+      !alive ||
+      selected.value !== sub ||
+      fingerprint(props.content) !== fingerprint({ ...sub, source })
+    ) {
+      error.value = '草稿未同步或编辑内容已变化，请核对后手动提交。'
+      return
+    }
+    setParent(sub)
+  } finally {
+    busy.value = false
+  }
+  await create()
 }
 function create() {
   if (props.locked || submissionIssue(props.content)) return
@@ -128,6 +163,7 @@ function restore() {
       ? '同时切换到这次提交的入口。'
       : '保留当前题意版本和入口，仅复制源码。'
   if (!window.confirm('用该提交覆盖当前代码草稿？' + detail + '原提交不会修改。')) return
+  changedSinceSelection.value = true
   setParent(sub)
   emit('restore', sub)
 }
@@ -222,6 +258,7 @@ onMounted(() => {
           只能读取所选提交的历史输入。请为修改后的代码创建新提交，再绑定输入。
         </p>
         <SubmissionInputs
+          @input-ready="input = $event"
           :key="selected.submissionId"
           :owner="owner"
           :token="token"
@@ -232,6 +269,16 @@ onMounted(() => {
           :limit="inputLimit"
         />
       </template>
+      <StudyPanel
+        :key="'study-' + selected.submissionId"
+        :sub="selected"
+        :ability="ability"
+        :token="token"
+        :owner="owner"
+        :input="input"
+        :ready="!!matches && !changedSinceSelection && !locked && !busy && !open"
+        @patch="patch"
+      />
     </div>
   </section>
 </template>

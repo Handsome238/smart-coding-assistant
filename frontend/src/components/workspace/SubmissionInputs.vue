@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { watch, computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { codeApi, type Submission, type InputRecord } from '../../api/code'
 import type { ExerciseDefinition } from '../../api/types'
 import { codeError, ownerKey } from '../../state/codeDraft'
@@ -15,13 +15,30 @@ const props = defineProps<{
   notes?: string
   limit: number
 }>()
+const emit = defineEmits<{ inputReady: [ref?: string] }>()
 const spec = props.sub.entrySpec
 const fields = spec.mode === 'EXPLAIN_ONLY' ? [] : parameters(spec)
 const raw = ref(fields.map(() => ''))
 const inputRef = ref('')
+const registered = ref('')
 const saved = ref<InputRecord>()
 const error = ref('')
 const busy = ref(false)
+watch(
+  [raw, inputRef, busy, saved],
+  () => {
+    const s = saved.value
+    emit(
+      'inputReady',
+      !busy.value &&
+        s?.inputRef === inputRef.value.trim() &&
+        registered.value === JSON.stringify(raw.value)
+        ? s.inputRef
+        : undefined,
+    )
+  },
+  { deep: true },
+)
 const storeKey = ownerKey(props.owner) + 'input:' + props.sub.submissionId
 const action = pendingPost(storeKey + ':pending')
 let alive = true
@@ -47,8 +64,10 @@ function fill() {
   const record = saved.value
   if (!record) return
   raw.value = fields.map((p) => text(record.value[p.name]))
+  registered.value = JSON.stringify(raw.value)
 }
 function display(result: InputRecord) {
+  registered.value = JSON.stringify(raw.value)
   saved.value = result
   inputRef.value = result.inputRef
   if (alive)
@@ -132,6 +151,9 @@ onMounted(() => {
     <p class="issue" role="alert" v-if="error">{{ error }}</p>
     <div v-if="saved" class="entry-note">
       <b>{{ origins[saved.origin] }} · 已保存</b>
+      <p v-if="registered !== JSON.stringify(raw)" class="issue">
+        输入已编辑，请重新保存后再运行或回放。
+      </p>
       <p>{{ saved.inputRef }}</p>
       <pre>{{ JSON.stringify(saved.value, null, 2) }}</pre>
       <p>仅表示输入已登记，不代表代码运行或测试通过。</p>

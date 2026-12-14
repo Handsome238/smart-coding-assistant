@@ -56,7 +56,7 @@ const javaCapability = computed(() =>
   capabilities.value?.languages.find((item) => item.id === 'java'),
 )
 const currentService = computed(() =>
-  javaCapability.value?.run ? '服务已开放运行；工作台接入待完成' : '执行功能尚未接入',
+  javaCapability.value?.run ? '确认题意后可在提交下运行' : '执行服务未开放',
 )
 </script>
 
@@ -131,7 +131,9 @@ const currentService = computed(() =>
             运行我的测试
           </button>
         </div>
-        <p id="run-reason" class="toolbar-note">运行器接入后，将显示真实编译与执行结果。</p>
+        <p id="run-reason" class="toolbar-note">
+          此处仅作本机记录。请打开个人练习，确认题意后在“编写代码”中创建提交。
+        </p>
       </section>
 
       <section class="panel result-panel" aria-labelledby="result-title">
@@ -162,14 +164,12 @@ const currentService = computed(() =>
             </p></template
           >
           <template v-else-if="outputTab === 'hint'"
-            ><h3>辅导服务尚未接入</h3>
-            <p>
-              接入后，提示将结合题意、代码和实际运行证据，按概念方向、条件位置、局部思路逐步展开。
-            </p></template
+            ><h3>创建提交后可提问</h3>
+            <p>在提交下选择概念、定位或局部思路。模型不可用时仅显示事实回复。</p></template
           >
           <template v-else
-            ><h3>执行回放尚未接入</h3>
-            <p>接入后，这里会显示真实采集的源行、变量、数组和调用栈。</p></template
+            ><h3>回放需要已登记输入</h3>
+            <p>接入后，执行服务开放后，在提交下保存输入并点击“生成执行回放”。</p></template
           >
         </div>
       </section>

@@ -117,6 +117,8 @@ watch(
           </details>
         </section>
         <PracticeCode
+          :ability="selected.capabilities"
+          :title="selected.title"
           :key="selected.id + ':' + selected.version + ':' + selected.testVersion"
           :context="problemContext('CURATED', selected.id, selected.version, selected.testVersion)"
           :entry="selected.entrySpec"
