@@ -36,6 +36,8 @@ app:
     api-key: ${MODEL_API_KEY:}
     base-url: ${MODEL_BASE_URL:}
     name: ${MODEL_NAME:}
+    prompt-version: ${MODEL_PROMPT_VERSION:v0}
+    evidence-enabled: ${MODEL_EVIDENCE_ENABLED:true}
   pagination:
     cursor-signing-key: ${CURSOR_SIGNING_KEY:}
   security:

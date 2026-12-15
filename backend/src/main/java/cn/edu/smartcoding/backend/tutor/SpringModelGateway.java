@@ -23,13 +23,22 @@ public class SpringModelGateway implements ModelGateway {
     private final OpenAiChatModel model;
     private final String extraction;
     private final String tutor;
+    private final String version;
+    private final String name;
+    private final boolean evidenceEnabled;
 
     public SpringModelGateway(@Value("${app.model.enabled:false}") boolean enabled,
                               @Value("${app.model.base-url:}") String url,
                               @Value("${app.model.api-key:}") String key,
-                              @Value("${app.model.name:}") String name) throws java.io.IOException {
-        extraction = new ClassPathResource("prompts/extraction/v0.md").getContentAsString(StandardCharsets.UTF_8);
-        tutor = new ClassPathResource("prompts/tutor/v0.md").getContentAsString(StandardCharsets.UTF_8);
+                              @Value("${app.model.name:}") String name,
+                              @Value("${app.model.prompt-version:v0}") String version,
+                              @Value("${app.model.evidence-enabled:true}") boolean evidenceEnabled) throws java.io.IOException {
+        if (!version.matches("v[0-3]")) throw new IllegalArgumentException("MODEL_PROMPT_VERSION must be v0..v3");
+        this.version=version;
+        this.name=name;
+        this.evidenceEnabled=evidenceEnabled;
+        extraction=load("extraction",version);
+        tutor=load("tutor",version);
         if (!enabled || url.isBlank() || key.isBlank() || name.isBlank()) {
             model=null;
             return;
@@ -43,12 +52,27 @@ public class SpringModelGateway implements ModelGateway {
                 .retryTemplate(RetryTemplate.builder().maxAttempts(1).build()).build();
     }
     public boolean available() { return model!=null; }
-    public String generate(ModelRequest request) {
+    private static String load(String operation,String version) throws java.io.IOException {
+        String path="prompts/"+operation+"/"+version+".md";
+        String content=new ClassPathResource(path).getContentAsString(StandardCharsets.UTF_8);
+        if (content.isBlank()) throw new IllegalArgumentException("Empty prompt: "+path);
+        return content;
+    }
+    public String promptVersion() { return version; }
+    public String modelName() { return name; }
+    public boolean evidenceEnabled() { return evidenceEnabled; }
+    public Generation generate(ModelRequest request) {
         if (!available()) throw unavailable();
         var rules = ("extract".equals(request.operation()) ? extraction : tutor) + "\n" + request.rules();
         try {
             var prompt = new Prompt(List.of(new SystemMessage(rules),new UserMessage(request.prompt())));
-            return model.call(prompt).getResult().getOutput().getText();
+            var response=model.call(prompt);
+            var metadata=response.getMetadata();
+            var usage=metadata.getUsage();
+            boolean reported=usage!=null && usage.getNativeUsage()!=null;
+            return new Generation(response.getResult().getOutput().getText(),metadata.getModel(),
+                    reported ? usage.getPromptTokens() : null, reported ? usage.getCompletionTokens() : null,
+                    reported ? usage.getTotalTokens() : null);
         } catch (RuntimeException failure) { throw unavailable(); }
     }
     static ApiException unavailable() { return new ApiException(502,"MODEL_UNAVAILABLE","模型暂不可用，请手动整理或稍后重试",true,List.of()); }

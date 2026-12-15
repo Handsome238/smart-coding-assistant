@@ -48,7 +48,9 @@ public class TutorService {
         String sid=str(sub,"submissionId"), cid=str(body,"conversationId");
         var binding=contexts.resolve(user,sub);
         // A fresh question can reuse existing public results, never another submission's evidence.
-        if (evidence.isEmpty()) {
+        boolean withEvidence=model.evidenceEnabled();
+        if (!withEvidence) evidence.removeAll();
+        if (withEvidence && evidence.isEmpty()) {
             for (var item : store.recent(user,"evidence",sid,3)) {
                 if (Contexts.same(sub,item) && sub.get("codeHash").equals(item.get("codeHash"))
                         && "SUCCESS".equals(item.path("toolStatus").asText())) evidence.add(item);
@@ -56,7 +58,8 @@ public class TutorService {
         }
         var prompt=select(body,"text hintLevel");
         var history=prompt.putArray("previousTurns");
-        for (var message : store.recent(user,"message",cid,6).reversed()) {
+        // Previous replies can quote tool results even when the new request has no refs.
+        if (withEvidence) for (var message : store.recent(user,"message",cid,6).reversed()) {
             if (!sid.equals(message.path("submissionId").asText())) continue;
             if (message.hasNonNull("replyId")) {
                 var reply=store.get(user,"reply",str(message,"replyId"));
@@ -67,7 +70,7 @@ public class TutorService {
         prompt.set("submission",sub);
         prompt.set("definition",json.valueToTree(binding.definition()));
         prompt.set("evidence",evidence);
-        if ("CUSTOM".equals(str(sub,"sourceType"))) prompt.set("userCases",binding.cases());
+        if (withEvidence && "CUSTOM".equals(str(sub,"sourceType"))) prompt.set("userCases",binding.cases());
         var scopes=new HashSet<String>();
         if (runner.available() && binding.problem()!=null) scopes.addAll(List.of("SAMPLE","ALL"));
         if (runner.available() && binding.problem()==null) for (var row : binding.cases())
@@ -82,7 +85,7 @@ public class TutorService {
                 ObjectNode content=null;
                 int repairs=0;
                 while (model.available()) {
-                    boolean mayTest=!consumed && !scopes.isEmpty();
+                    boolean mayTest=withEvidence && !consumed && !scopes.isEmpty();
                     String policy=mayTest ? "证据不足时可仅返回 {\"runTests\":{\"submissionId\":当前提交编号,\"testScope\":允许范围之一}}。范围为"+scopes
                             : "当前不可再调用工具，只给教学回复。";
                     try {
@@ -138,9 +141,13 @@ public class TutorService {
                     var tool=select(sub,CONTEXT+" submissionId codeHash").put("toolStatus","FAILED").put("verdict","INCOMPLETE")
                             .putNull("evidenceId").putNull("runnerVersion").putNull("data")
                             .put("durationMs",(System.nanoTime()-started)/1000000).put("truncated",false);
-                    tool.putObject("error").put("code","RUNNER_UNAVAILABLE").put("message","补测未完成").put("retryable",true);
+                    String code=failure instanceof ApiException e ? e.code() : "RUNNER_UNAVAILABLE";
+                    audit.put("errorCode",code);
+                    tool.putObject("error").put("code",code).put("message","补测未完成")
+                            .put("retryable",!(failure instanceof ApiException e) || e.retryable());
                     prompt.set("toolFailure",tool);
                 } finally {
+                    audit.put("durationMs",(System.nanoTime()-started)/1_000_000);
                     store.insert(user,"tool_call",uid("call"),task,scope,audit);
                 }
             }

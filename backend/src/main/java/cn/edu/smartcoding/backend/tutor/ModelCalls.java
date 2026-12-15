@@ -19,20 +19,33 @@ public class ModelCalls {
         this.gateway=gateway; this.mapper=mapper; this.store=store;
     }
     public boolean available() { return gateway.available(); }
+    public boolean evidenceEnabled() { return gateway.evidenceEnabled(); }
     public ObjectNode ask(String user,String task,String operation,String rules,ObjectNode prompt,Instant deadline) {
         if (Thread.currentThread().isInterrupted() || !store.now().isBefore(deadline)) throw SpringModelGateway.unavailable();
-        var audit=mapper.createObjectNode().put("taskId",task).put("operation",operation).put("promptVersion","v0")
+        long start=System.nanoTime();
+        var audit=mapper.createObjectNode().put("taskId",task).put("operation",operation)
+                .put("promptVersion",gateway.promptVersion()).put("requestedModel",gateway.modelName())
+                .put("evidenceEnabled",gateway.evidenceEnabled()).putNull("model")
+                .putNull("promptTokens").putNull("completionTokens").putNull("totalTokens")
                 .put("requestDigest",ConfirmationRequestHash.of(mapper,prompt)).put("createdAt",store.now().toString());
         try {
-            String raw=gateway.generate(new ModelGateway.ModelRequest(operation,rules,prompt.toString(),List.of()));
+            var generation=gateway.generate(new ModelGateway.ModelRequest(operation,rules,prompt.toString(),List.of()));
+            audit.put("model",generation.model()).put("promptTokens",generation.promptTokens())
+                    .put("completionTokens",generation.completionTokens()).put("totalTokens",generation.totalTokens());
+            String raw=generation.text();
             if (raw==null || raw.length()>65536) throw invalid();
             var result=mapper.readValue(raw,ObjectNode.class);
             if (result==null) throw invalid();
             audit.put("outputDigest",ConfirmationRequestHash.of(mapper,result)).put("status","RECEIVED");
             return result;
         } catch (java.io.IOException malformed) {
+            audit.put("errorCode","MODEL_OUTPUT_INVALID");
             throw invalid();
+        } catch (ApiException failure) {
+            audit.put("errorCode",failure.code());
+            throw failure;
         } finally {
+            audit.put("durationMs",(System.nanoTime()-start)/1_000_000);
             if (!audit.has("status")) audit.put("status","FAILED");
             store.insert(user,"model_call",uid("model"),task,operation,audit);
         }

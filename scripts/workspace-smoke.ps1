@@ -1,4 +1,4 @@
-param([string]$BackendUrl = 'http://127.0.0.1:8080')
+param([string]$BackendUrl = 'http://127.0.0.1:8080', [switch]$CheckModel)
 $ErrorActionPreference = 'Stop'
 
 function Invoke-WorkspaceRequest([string]$Method, [string]$Route, $Payload = $null) {
@@ -14,6 +14,17 @@ function Invoke-WorkspaceRequest([string]$Method, [string]$Route, $Payload = $nu
     $response = Invoke-RestMethod @options
     if ($response.code -ne 'OK') { throw "Unexpected response for $Route" }
     return $response.data
+}
+
+function Wait-WorkspaceTask($Accepted) {
+    $end = [DateTime]::UtcNow.AddSeconds(130)
+    do {
+        $task = Invoke-WorkspaceRequest Get "tasks/$($Accepted.taskId)"
+        if ($task.state -eq 'SUCCEEDED') { return $task }
+        if ($task.finishedAt) { throw "Task $($task.taskId) ended with $($task.state) $($task.error.code)" }
+        Start-Sleep -Milliseconds 1000
+    } while ([DateTime]::UtcNow -lt $end)
+    throw "Timeout waiting for task $($Accepted.taskId)"
 }
 
 $authHeader = $null
@@ -40,7 +51,32 @@ try {
     if ($list.items[0].codeHash -ne $sub.codeHash -or $list.items[0].source) { throw 'Submission summary mismatch' }
     Write-Host 'PASS: lookup, draft, fixed submission, input and history.'
     $caps = Invoke-WorkspaceRequest Get 'capabilities'
-    if (-not $caps.features.modelTutor) {
+    if ($CheckModel) {
+        if (-not $caps.features.modelTutor) { throw 'Configure the model on the backend first.' }
+        $exercise = Invoke-WorkspaceRequest Post 'exercises' @{title='Echo'; language='java'; entryMode='JAVA_MAIN'
+            rawStatement='Use Main.main(String[] args) to echo a single line from stdin unchanged to stdout.'}
+        $path = "exercises/$($exercise.exerciseId)/extractions"
+        $started = Invoke-WorkspaceRequest Post $path @{draftRevision=$exercise.draftRevision}
+        $done = Wait-WorkspaceTask $started
+        $state = Invoke-WorkspaceRequest Get "$($path)?draftRevision=$($exercise.draftRevision)"
+        $result = Invoke-WorkspaceRequest Get "extractions/$($done.resultRef.id)"
+        if ($state.latestExtractionId -ne $result.extractionId -or $result.status -ne 'READY' -or
+            $result.proposedDefinition.constraintsConfirmed -ne $false -or
+            $result.proposedDefinition.entrySpec.mode -ne 'JAVA_MAIN') { throw 'Unexpected extraction' }
+        Write-Host "PASS extraction task $($done.taskId)"
+        $conv = Invoke-WorkspaceRequest Post 'tutor/conversations' $context
+        foreach ($level in 1..3) {
+            $started = Invoke-WorkspaceRequest Post 'tutor/messages' @{conversationId=$conv.conversationId
+                submissionId=$sid; text="Explain this program with a level $level hint. Do not run it."; hintLevel=$level}
+            $done = Wait-WorkspaceTask $started
+            $reply = Invoke-WorkspaceRequest Get "tutor/replies/$($done.resultRef.id)"
+            if ($reply.deliveryMode -ne 'MODEL' -or $reply.submissionId -ne $sid -or
+                $reply.content.hintLevel -ne $level -or $reply.content.evidenceRefs.Count -ne 0) {
+                throw "Unexpected level $level reply or fallback for task $($done.taskId)"
+            }
+            Write-Host "PASS level $level task $($done.taskId)"
+        }
+    } elseif (-not $caps.features.modelTutor) {
         $conv = Invoke-WorkspaceRequest Post 'tutor/conversations' $context
         $task = Invoke-WorkspaceRequest Post 'tutor/messages' @{conversationId = $conv.conversationId
             submissionId = $sid; text = 'Explain the code'; hintLevel = 1}

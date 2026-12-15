@@ -26,7 +26,7 @@
     <resource><directory>src/main/resources</directory></resource>
     <resource>
       <directory>../prompts</directory><targetPath>prompts</targetPath>
-      <includes><include>extraction/v0.md</include><include>tutor/v0.md</include></includes>
+      <includes><include>extraction/v?.md</include><include>tutor/v?.md</include></includes>
     </resource>
   </resources>
   <plugins>

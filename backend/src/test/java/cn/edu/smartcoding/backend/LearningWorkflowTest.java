@@ -77,6 +77,7 @@ class LearningWorkflowTest extends WorkspaceRequests {
             answer.putObject("nextAction").put("type","NONE").put("label","继续");
         }
         var result=JSON.createObjectNode().put("id","test").put("object","chat.completion").put("model","fixture").put("created",1);
+        result.putObject("usage").put("prompt_tokens",15).put("completion_tokens",10).put("total_tokens",25);
         result.putArray("choices").addObject().put("index",0).put("finish_reason","stop")
                 .putObject("message").put("role","assistant").put("content",answer.toString());
         send(exchange,result);
@@ -211,6 +212,13 @@ class LearningWorkflowTest extends WorkspaceRequests {
         String path="exercises/"+ex;
         var task=request(write(path+"/extractions",body("{\"draftRevision\":1}"),key()),202);
         String ext=awaitTask(task).at("/resultRef/id").asText();
+        var audit=body(db.queryForObject("SELECT payload FROM workspace_record WHERE kind='model_call' AND group_id=?",
+                String.class,str(task,"taskId")));
+        assertThat(audit.path("promptVersion").asText()).isEqualTo("v0");
+        assertThat(audit.path("model").asText()).isEqualTo("fixture");
+        assertThat(audit.path("totalTokens").asInt()).isEqualTo(25);
+        assertThat(audit.path("durationMs").asLong(-1)).isNotNegative();
+        assertThat(audit.toString()).doesNotContain("test-only","回显");
         var extraction=read("extractions/"+ext);
         assertThat(extraction.at("/proposedDefinition/constraintsConfirmed").asBoolean()).isFalse();
         assertThat(extraction.at("/testSuggestions/0/verificationStatus").asText()).isEqualTo("UNVERIFIED");
