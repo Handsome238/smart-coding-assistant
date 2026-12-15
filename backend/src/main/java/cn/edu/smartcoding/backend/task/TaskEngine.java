@@ -74,7 +74,10 @@ public class TaskEngine {
                 timer.schedule(() -> timeout(taskId,run),Math.max(1,Duration.between(store.now(),deadline).toMillis()),TimeUnit.MILLISECONDS);
             }
         });
-        store.insert(user,"task",taskId,task.path("submissionId").asText(null),type,task);
+        String group = "EXERCISE_EXTRACT".equals(type)
+                ? str(task,"exerciseId")+":"+number(task,"sourceDraftRevision",1)
+                : task.path("submissionId").asText(null);
+        store.insert(user,"task",taskId,group,type,task);
         store.insert(user,"active","a-"+taskId,taskId,type,JsonNodeFactory.instance.objectNode());
         return task;
     }

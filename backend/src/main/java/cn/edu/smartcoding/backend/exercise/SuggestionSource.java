@@ -28,6 +28,18 @@ public class SuggestionSource {
             store.insert(user,"suggestion",str(row,"suggestionId"),exercise,null,copy);
         }
     }
+    public void confirm(String user,String exercise,long revision,String extraction) {
+        var result=store.get(user,"extraction",extraction);
+        if (!exercise.equals(str(result,"exerciseId")) || number(result,"sourceDraftRevision",1)!=revision-1)
+            throw mismatch();
+        for (var item : result.path("testSuggestions")) {
+            var key=str(item,"suggestionId");
+            var original=store.get(user,"suggestion",key);
+            if (!exercise.equals(str(original,"exerciseId")) || number(original,"revision",1)!=revision) throw mismatch();
+            store.update(user,"suggestion",key,original.put("confirmedRevision",revision+1));
+        }
+    }
+
     public Map<String,JsonNode> allowed(String user, String exercise, long revision, List<ExerciseTestCases.Write> writes) {
         var allowed=new HashMap<String,JsonNode>();
         if (writes!=null) for (var w : writes) {
@@ -36,7 +48,9 @@ public class SuggestionSource {
                 if (!model.available()) return new ApiException(403,"FEATURE_DISABLED","模型建议未启用");
                 return missing();
             });
-            if (!exercise.equals(str(row,"exerciseId")) || revision!=row.get("revision").asLong()) throw mismatch();
+            if (!exercise.equals(str(row,"exerciseId")) ||
+                    (revision!=row.get("revision").asLong() && revision!=row.path("confirmedRevision").asLong(-1)))
+                throw mismatch();
             allowed.put(w.suggestionId(),row);
         }
         return allowed;

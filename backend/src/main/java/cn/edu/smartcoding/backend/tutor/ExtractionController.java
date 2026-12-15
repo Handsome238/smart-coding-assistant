@@ -39,6 +39,17 @@ public class ExtractionController {
         this.exercises=exercises; this.definitions=definitions; this.tests=tests; this.store=store;
         this.model=model; this.engine=engine; this.mapper=mapper; this.props=props;
     }
+    @GetMapping("/exercises/{key}/extractions")
+    ApiResponse<ObjectNode> discover(@PathVariable String key,HttpServletRequest req) {
+        query(req,"draftRevision");
+        String user=owner(req);
+        long revision=decimal(req.getParameter("draftRevision"),"draftRevision");
+        if (revision<1) throw bad("draftRevision");
+        if (exercises.draft(user,key).draftRevision()!=revision)
+            throw new ApiException(409,"VERSION_CONFLICT","请重新读取题面");
+        return ok(req,store.extractionState(user,key,revision));
+    }
+
     @PostMapping("/exercises/{key}/extractions")
     @ResponseStatus(HttpStatus.ACCEPTED)
     ApiResponse<ObjectNode> start(@PathVariable String key,@RequestBody ObjectNode body,HttpServletRequest req) {

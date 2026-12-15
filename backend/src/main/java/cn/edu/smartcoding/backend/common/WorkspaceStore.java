@@ -107,6 +107,30 @@ public class WorkspaceStore {
                 "ORDER BY sort_at DESC,record_id DESC LIMIT ?",(rs,i) -> parse(rs.getString(1)),user,kind,group,count);
     }
 
+    // Older extraction tasks had a null group because they have no submission.
+    public ObjectNode extractionState(String user, String exercise, long revision) {
+        var state=json.createObjectNode().put("exerciseId",exercise).put("draftRevision",revision)
+                .putNull("task").putNull("latestExtractionId");
+        return db.query("""
+                SELECT payload FROM workspace_record
+                WHERE owner_id=? AND kind='task' AND category='EXERCISE_EXTRACT'
+                  AND (group_id=? OR group_id IS NULL)
+                ORDER BY sort_at DESC,record_id DESC
+                """, rs -> {
+            while (rs.next()) {
+                var task=parse(rs.getString(1));
+                if (!exercise.equals(task.path("exerciseId").asText()) ||
+                        revision!=task.path("sourceDraftRevision").asLong()) continue;
+                if (state.get("task").isNull()) state.set("task",task);
+                if ("SUCCEEDED".equals(task.path("state").asText())) {
+                    state.set("latestExtractionId",task.at("/resultRef/id"));
+                    break;
+                }
+            }
+            return state;
+        },user,exercise+":"+revision);
+    }
+
     public int limit(HttpServletRequest req, int fallback) {
         long limit = req.getParameter("limit") == null ? fallback : decimal(req.getParameter("limit"),"limit");
         if (limit < 1 || limit > 100) throw bad("limit");

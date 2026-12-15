@@ -128,11 +128,30 @@ public class ExerciseService {
             definitions.validate(request.definition());
             Instant now = now();
             String definitionJson = request.definition() == null ? null : json(request.definition());
-            if (repository.updateDraft(owner, id, request, definitionJson, now) != 1) throw conflict();
+            // A separate confirmation click must not orphan a suggestion from the preceding save.
+            var saved = request;
+            boolean retainSuggestions=onlyConfirmsConstraints(row,request);
+            if (retainSuggestions) {
+                saved = new ExerciseDtos.UpdateRequest(row.revision(),request.title(),request.rawStatement(),
+                        request.definition(),row.extractionId());
+            }
+            if (repository.updateDraft(owner, id, saved, definitionJson, now) != 1) throw conflict();
+            if (retainSuggestions) suggestions.confirm(owner,id,row.revision(),row.extractionId());
             repository.touchResource(owner, id, request.title(), now);
             return new ExerciseDtos.Draft(id, request.baseDraftRevision() + 1, request.title(), request.rawStatement(),
-                    request.definition(), request.extractionId(), now);
+                    request.definition(), saved.extractionId(), now);
         });
+    }
+
+    private boolean onlyConfirmsConstraints(ExerciseRepository.Row row, ExerciseDtos.UpdateRequest update) {
+        if (row.extractionId()==null || update.extractionId()!=null || row.definitionJson()==null
+                || update.definition()==null || !Boolean.TRUE.equals(update.definition().constraintsConfirmed())
+                || !row.draftTitle().equals(update.title()) || !row.rawStatement().equals(update.rawStatement())) return false;
+        var previous=decode(row.definitionJson(),ExerciseDefinition.class);
+        if (!Boolean.FALSE.equals(previous.constraintsConfirmed())) return false;
+        var expected=new ExerciseDefinition(previous.title(),previous.statement(),previous.entrySpec(),previous.inputSchema(),
+                previous.outputSchema(),previous.constraints(),true,previous.constraintSchema());
+        return expected.equals(update.definition());
     }
 
     private ExerciseRepository.Row owned(String owner, String id) {

@@ -150,6 +150,60 @@ class LearningWorkflowTest extends WorkspaceRequests {
         var done=awaitTask(task);
         return read("evidence/"+done.at("/resultRef/id").asText());
     }
+    private String newExercise() throws Exception {
+        return "exercises/"+str(create("exercises",body("""
+            {"title":"回显","rawStatement":"回显输入","entryMode":"JAVA_MAIN","language":"java"}
+            """)),"exerciseId");
+    }
+
+    @Test void discoverOnlyOwnCurrentRevisionIncludingOldUngroupedTasks() throws Exception {
+        String path=newExercise();
+        String lookup=path+"/extractions?draftRevision=1";
+        assertThat(read(lookup).path("task").isNull()).isTrue();
+        request(get("/api/"+path+"/extractions"),400);
+        request(get("/api/"+lookup+"&draftRevision=1"),400);
+        request(get("/api/"+path+"/extractions?draftRevision=0"),400);
+        var task=request(write(path+"/extractions",body("{\"draftRevision\":1}"),key()),202);
+        assertThat(read(lookup).at("/task/taskId")).isEqualTo(task.get("taskId"));
+        var done=awaitTask(task);
+        assertThat(read(lookup).get("latestExtractionId")).isEqualTo(done.at("/resultRef/id"));
+        db.update("UPDATE workspace_record SET group_id=NULL WHERE record_id=?",str(task,"taskId"));
+        assertThat(read(lookup).at("/task/taskId")).isEqualTo(task.get("taskId"));
+        assertThat(read(newExercise()+"/extractions?draftRevision=1").path("task").isNull()).isTrue();
+        login();
+        request(get("/api/"+lookup),404);
+    }
+
+    @Test void retainSuggestionOnlyForUnchangedConstraintConfirmation() throws Exception {
+        String path=newExercise();
+        var task=request(write(path+"/extractions",body("{\"draftRevision\":1}"),key()),202);
+        String ext=awaitTask(task).at("/resultRef/id").asText();
+        var result=read("extractions/"+ext);
+        var draft=json.createObjectNode().put("title","回显").put("rawStatement","回显输入").put("baseDraftRevision",1).put("extractionId",ext);
+        draft.set("definition",result.get("proposedDefinition"));
+        String url="/api/"+path+"/draft";
+        request(put(url).contentType(MediaType.APPLICATION_JSON).content(draft.toString()),200);
+        request(get("/api/"+path+"/extractions?draftRevision=1"),409);
+        assertThat(read(path+"/extractions?draftRevision=2").path("task").isNull()).isTrue();
+        draft.put("baseDraftRevision",2).putNull("extractionId");
+        draft.set("definition",definition());
+        var saved=request(put(url).contentType(MediaType.APPLICATION_JSON).content(draft.toString()),200);
+        assertThat(saved.path("extractionId").asText()).isEqualTo(ext);
+        var confirm=body("{\"confirmed\":true,\"baseDraftRevision\":3,\"baseExerciseVersion\":null,\"baseTestVersion\":null}");
+        var example=select(result.at("/testSuggestions/0"),"input expected expectedProvided comparator suggestionId").put("userConfirmed",true);
+        confirm.putArray("initialTests").add(example);
+        example.put("expected","different");
+        request(write(path+"/confirm",confirm,key()),400);
+        example.put("expected","abc");
+        var version=create(path+"/confirm",confirm);
+        assertThat(version.at("/testSet/cases/0/expectedSource").asText()).isEqualTo("MODEL_SUGGESTED");
+        draft.put("baseDraftRevision",3).put("rawStatement","改题面");
+        assertThat(request(put(url).contentType(MediaType.APPLICATION_JSON).content(draft.toString()),200)
+                .path("extractionId").isNull()).isTrue();
+        confirm.put("baseDraftRevision",4).put("baseExerciseVersion",1).put("baseTestVersion",1);
+        request(write(path+"/confirm",confirm,key()),409);
+    }
+
     @Test void extractConfirmThenTestFrozenVersionAndTutorOnce() throws Exception {
         String ex=create("exercises",body("""
             {"title":"回显","rawStatement":"回显输入","entryMode":"JAVA_MAIN","language":"java"}
