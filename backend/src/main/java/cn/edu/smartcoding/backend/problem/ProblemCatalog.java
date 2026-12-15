@@ -23,6 +23,24 @@ public class ProblemCatalog {
     public record Problem(String id, long version, long testVersion, ExerciseDefinition definition,
                           ObjectNode metadata, ArrayNode cases, ObjectNode reference) {
         public void domain(JsonNode value) {
+            if (metadata.has("equalLength")) {
+                var groups = metadata.get("equalLength");
+                if (!groups.isArray() || groups.isEmpty()) throw new IllegalStateException("Invalid equalLength");
+                for (var group : groups) {
+                    if (!group.isArray() || group.size()<2) throw new IllegalStateException("Invalid equalLength group");
+                    var seen = new HashSet<String>();
+                    int length = -1;
+                    for (var field : group) {
+                        if (!field.isTextual() || !seen.add(field.textValue()) ||
+                                !"array".equals(definition.inputSchema().path("properties").path(field.textValue()).path("type").asText()))
+                            throw new IllegalStateException("Invalid equalLength field");
+                        var input = value.path(field.textValue());
+                        if (!input.isArray() || (length>=0 && input.size()!=length))
+                            throw new ApiException(400,"INPUT_INVALID","同组数组的长度必须相同");
+                        length = input.size();
+                    }
+                }
+            }
             for (var key : metadata.path("strictlyIncreasing")) {
                 var array = value.path(key.asText());
                 if (!array.isArray()) throw bad("input");

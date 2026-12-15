@@ -57,23 +57,18 @@ public class Counterexamples {
                 public TaskEngine.Product run(Instant end) throws Exception {
                     long start=System.nanoTime();
                     var data=strategy.search(problem,sub.deepCopy(),task,seed,end);
-                    fields(data,"found input expected actual failureVerdict failureSignature confirmations candidatesTried shrink stopReason","inputRef seed oracle inputDomain");
-                    if (!data.path("found").isBoolean()) throw RunnerClient.unavailable();
-                    boolean found=data.get("found").asBoolean();
-                    if (found && (number(data,"confirmations",2)<2 || !data.hasNonNull("expected") ||
-                            !Set.of("WRONG_ANSWER","RUNTIME_ERROR","TIME_LIMIT","OUTPUT_LIMIT","MEMORY_LIMIT").contains(str(data,"failureVerdict"))
-                            || !"FOUND".equals(str(data,"stopReason")))) throw RunnerClient.unavailable();
-                    if (!found && (data.hasNonNull("input") || data.hasNonNull("expected") || data.hasNonNull("actual")
-                            || data.hasNonNull("failureVerdict") || !Set.of("EXHAUSTED","BUDGET_REACHED").contains(str(data,"stopReason"))))
-                        throw RunnerClient.unavailable();
-                    data.put("seed",seed).putNull("inputRef");
-                    data.set("oracle",problem.metadata().get("oracle"));
-                    data.set("inputDomain",problem.metadata().get("inputDomain"));
+                    String verdict=validateResult(data);
+                    boolean found=data.path("found").asBoolean();
+                    if (!"COMPILE_ERROR".equals(verdict)) {
+                        data.put("seed",seed).putNull("inputRef");
+                        data.set("oracle",problem.metadata().get("oracle"));
+                        data.set("inputDomain",problem.metadata().get("inputDomain"));
+                    }
                     String ev=uid("ev");
                     var evidence=select(sub,CONTEXT+" submissionId codeHash").put("taskId",task).put("evidenceId",ev)
                             .put("toolName","searchCounterexample").put("toolStatus","SUCCESS").put("truncated",false)
                             .put("durationMs",(System.nanoTime()-start)/1000000).putNull("error")
-                            .put("verdict",found ? str(data,"failureVerdict") : "INCOMPLETE").putNull("runnerVersion");
+                            .put("verdict",verdict).putNull("runnerVersion");
                     evidence.set("data",data);
                     return new TaskEngine.Product("EVIDENCE",ev,() -> {
                         if (found) data.set("inputRef",codes.input(user,sub,data.get("input"),"COUNTEREXAMPLE").get("inputRef"));
@@ -82,5 +77,47 @@ public class Counterexamples {
                 }
             });
         }));
+    }
+
+    static String validateResult(ObjectNode data) {
+        try {
+            if (data.has("diagnostics")) {
+                fields(data,"diagnostics","");
+                var diagnostics=data.get("diagnostics");
+                if (!diagnostics.isArray() || diagnostics.isEmpty()) throw RunnerClient.unavailable();
+                boolean error=false;
+                for (var row : diagnostics) {
+                    fields(row,"source severity message code line column","");
+                    if (!Set.of("Solution.java","Main.java").contains(str(row,"source"))
+                            || !Set.of("ERROR","WARNING").contains(str(row,"severity"))) throw RunnerClient.unavailable();
+                    error |= "ERROR".equals(str(row,"severity"));
+                    str(row,"message");
+                    str(row,"code");
+                    for (String key : List.of("line","column")) if (row.hasNonNull(key)) number(row,key,1);
+                }
+                if (!error) throw RunnerClient.unavailable();
+                return "COMPILE_ERROR";
+            }
+            fields(data,"found input expected actual failureVerdict failureSignature confirmations candidatesTried shrink stopReason",
+                    "inputRef seed oracle inputDomain");
+            if (!data.path("found").isBoolean()) throw RunnerClient.unavailable();
+            String reason=str(data,"stopReason");
+            long confirmations=number(data,"confirmations",0);
+            number(data,"candidatesTried",0);
+            if (data.get("found").asBoolean()) {
+                String verdict=str(data,"failureVerdict");
+                if (confirmations<2 || !data.path("input").isObject() || !data.hasNonNull("expected")
+                        || str(data,"failureSignature").isBlank()
+                        || !Set.of("WRONG_ANSWER","RUNTIME_ERROR","TIME_LIMIT","OUTPUT_LIMIT","MEMORY_LIMIT").contains(verdict)
+                        || !Set.of("FOUND","BUDGET_REACHED").contains(reason)) throw RunnerClient.unavailable();
+                return verdict;
+            }
+            if (confirmations!=0 || data.hasNonNull("input") || data.hasNonNull("expected") || data.hasNonNull("actual")
+                    || data.hasNonNull("failureVerdict") || data.hasNonNull("failureSignature")
+                    || !Set.of("EXHAUSTED","BUDGET_REACHED").contains(reason)) throw RunnerClient.unavailable();
+            return "INCOMPLETE";
+        } catch (ApiException invalid) {
+            throw RunnerClient.unavailable();
+        }
     }
 }

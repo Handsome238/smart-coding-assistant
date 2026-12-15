@@ -33,6 +33,19 @@ public class RunnerClient {
     static ApiException unavailable() {
         return new ApiException(502,"RUNNER_UNAVAILABLE","执行器不可用或返回数据无效",true,List.of());
     }
+    // The worker may return a private message. Only translate known status/code pairs.
+    static ApiException failure(int status, String code) {
+        return switch (status + ":" + code) {
+            case "404:JOB_NOT_FOUND", "404:TRACE_NOT_FOUND" -> missing();
+            case "409:HASH_MISMATCH", "409:VERSION_MISMATCH" -> mismatch();
+            case "409:IDEMPOTENCY_CONFLICT" -> new ApiException(409,"IDEMPOTENCY_CONFLICT","执行任务编号已绑定其他请求");
+            case "409:TRACE_NOT_READY" -> new ApiException(409,"TASK_NOT_READY","轨迹尚未封存",true,List.of());
+            case "422:INPUT_INVALID" -> new ApiException(400,"INPUT_INVALID","执行输入与入口不匹配");
+            case "422:CAPABILITY_UNAVAILABLE" -> unsupported();
+            case "429:RUNNER_BUSY" -> new ApiException(429,"QUEUE_FULL","执行队列已满，请稍后重试",true,List.of());
+            default -> unavailable();
+        };
+    }
     private ObjectNode call(String path, ObjectNode body, Instant deadline) throws Exception {
         long ms = Duration.between(Instant.now(),deadline).toMillis();
         if (!available() || ms<=0) throw unavailable();
@@ -40,9 +53,18 @@ public class RunnerClient {
                 .header("Authorization","Bearer "+config.serviceToken()).header("Content-Type","application/json")
                 .timeout(Duration.ofMillis(Math.min(5000,ms)));
         if (body!=null) request.POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(body)));
-        var response = client.send(request.build(),HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode()/100!=2 || response.body().length>4194304) throw unavailable();
-        var result = mapper.readTree(response.body());
+        HttpResponse<byte[]> response;
+        try { response = client.send(request.build(),HttpResponse.BodyHandlers.ofByteArray()); }
+        catch (java.io.IOException lost) {
+            if (body == null) throw unavailable();
+            throw lost;
+        }
+        if (response.body().length>4194304) throw unavailable();
+        JsonNode result;
+        try { result = mapper.readTree(response.body()); }
+        catch (java.io.IOException invalid) { throw unavailable(); }
+        if (result==null) throw unavailable();
+        if (response.statusCode()/100!=2) throw failure(response.statusCode(), result.path("code").asText());
         if (!"OK".equals(result.path("code").asText()) || !(result.get("data") instanceof ObjectNode data)) throw unavailable();
         return data;
     }
@@ -86,7 +108,14 @@ public class RunnerClient {
         String traceId = job.at("/traceOptions/traceId").asText();
         int limit = job.at("/traceOptions/maxEvents").asInt();
         while (true) {
-            var page = call("/"+str(job,"jobId")+"/trace-events?afterEventId="+all.size()+"&limit=100",null,deadline);
+            ObjectNode page;
+            try {
+                page = call("/"+str(job,"jobId")+"/trace-events?afterEventId="+all.size()+"&limit=100",null,deadline);
+            } catch (ApiException e) {
+                if (!"TASK_NOT_READY".equals(e.code())) throw e;
+                Thread.sleep(250);
+                continue;
+            }
             if (!page.path("items").isArray() || !page.path("hasMore").isBoolean()) throw unavailable();
             for (var event : page.get("items")) {
                 verify(job,event,"submissionId inputRef");

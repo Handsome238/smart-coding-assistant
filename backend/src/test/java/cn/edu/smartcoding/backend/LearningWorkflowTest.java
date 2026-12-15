@@ -99,6 +99,12 @@ class LearningWorkflowTest extends WorkspaceRequests {
         ObjectNode data;
         if (path.endsWith("/jobs")) {
             var job=JSON.readValue(exchange.getRequestBody(),ObjectNode.class);
+            if ("busy-test".equals(job.path("sourceCode").asText())) {
+                byte[] error=JSON.writeValueAsBytes(JSON.createObjectNode().put("code","RUNNER_BUSY").put("message","private"));
+                exchange.sendResponseHeaders(429,error.length);
+                try (var out=exchange.getResponseBody()) { out.write(error); }
+                return;
+            }
             jobs.put(str(job,"jobId"),job);
             requests.incrementAndGet();
             data=select(job,"jobId attemptId taskId").put("status","QUEUED");
@@ -199,6 +205,16 @@ class LearningWorkflowTest extends WorkspaceRequests {
         login();
         request(get("/api/evidence/"+str(ev,"evidenceId")),404);
         request(get("/api/extractions/"+ext),404);
+    }
+
+    @Test void acceptedTaskPreservesWorkerError() throws Exception {
+        var sid=str(create("submissions",free().put("source","busy-test")),"submissionId");
+        var task=request(write("submissions/"+sid+"/runs",body("{\"scope\":\"COMPILE\"}"),key()),202);
+        var failed=awaitTerminal(task);
+        assertThat(failed.path("state").asText()).isEqualTo("FAILED");
+        assertThat(failed.at("/error/code").asText()).isEqualTo("QUEUE_FULL");
+        assertThat(failed.at("/error/retryable").asBoolean()).isTrue();
+        assertThat(failed.toString()).doesNotContain("private");
     }
 
     @Test void cancelRunningTaskAndRejectLateResults() throws Exception {

@@ -105,11 +105,16 @@ public class TaskEngine {
             String code = ex instanceof ApiException api ? api.code() : "SERVICE_UNAVAILABLE";
             String message = ex instanceof ApiException api ? api.getMessage() : "任务未完成，请稍后重试";
             boolean cleaned = run.work().cleanup();
-            store.locked(user,() -> finish(user,key,null,"FAILED",code,message,cleaned ? "CLEANED" : "FAILED"));
+            boolean retryable = !(ex instanceof ApiException api) || api.retryable();
+            store.locked(user,() -> finish(user,key,null,"FAILED",code,message,cleaned ? "CLEANED" : "FAILED",retryable));
         }
     }
 
     private boolean finish(String user, String key, Product result, String state, String code, String message, String cleanup) {
+        return finish(user,key,result,state,code,message,cleanup,true);
+    }
+    private boolean finish(String user, String key, Product result, String state, String code, String message,
+                           String cleanup, boolean retryable) {
         var t = store.get(user,"task",key);
         if (!t.path("finishedAt").isNull()) return false;
         if (result!=null) {
@@ -120,7 +125,7 @@ public class TaskEngine {
             t.putObject("resultRef").put("kind",result.kind()).put("id",result.id());
         }
         if (code!=null) t.putObject("error").put("code",code).put("message",message)
-                .put("retryable",!Set.of("MODEL_OUTPUT_INVALID","TOOL_BUDGET_EXCEEDED").contains(code));
+                .put("retryable",retryable);
         t.put("state",state).put("finishedAt",store.now().toString()).put("cleanupState",cleanup);
         t.putObject("progress").put("stage","FINISHED").put("completed",result==null ? 0 : 1).put("total",1);
         store.update(user,"task",key,t);
