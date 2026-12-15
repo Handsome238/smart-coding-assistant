@@ -413,3 +413,19 @@ textarea:not(.inputarea),
     font-size: 13px;
   }
 }
+
+@media (max-width: 420px) {
+  .entry-nav a {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+  .entry-nav {
+    padding: 3px;
+  }
+}
+@media (max-width: 340px) {
+  .entry-nav {
+    flex-wrap: wrap;
+    border-radius: 17px;
+  }
+}

@@ -8,6 +8,7 @@ export const router = createRouter({
     { path: '/curated', component: () => import('./views/CuratedView.vue') },
     { path: '/custom', component: WorkspaceView, props: { sourceType: 'CUSTOM' } },
     { path: '/custom/:id', component: () => import('./views/ExerciseView.vue'), props: true },
+    { path: '/learning', component: () => import('./views/LearningView.vue') },
     { path: '/free', component: WorkspaceView, props: { sourceType: 'FREE_CODE' } },
     { path: '/:pathMatch(.*)*', redirect: '/custom' },
   ],

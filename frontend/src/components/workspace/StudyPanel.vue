@@ -2,6 +2,8 @@
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import {
   activities,
+  verifySearch,
+  type Reference,
   labels,
   scopes,
   check,
@@ -13,7 +15,7 @@ import {
   type Evidence,
   type Reply,
 } from '../../api/activities'
-import { sameContext, type Submission } from '../../api/code'
+import { codeApi, sameContext, type Submission } from '../../api/code'
 import { capabilities } from '../../state/session'
 import { active } from '../../state/watchTask'
 import TracePlayer from './TracePlayer.vue'
@@ -68,6 +70,50 @@ const manifest = computed(() => {
   const x = evidence.value?.data
   return x && 'traceId' in x ? x : null
 })
+const searchEnabled = computed(
+  () =>
+    s.sourceType === 'CURATED' &&
+    !!capabilities.value?.features.counterexample &&
+    p.ability?.counterexample === true,
+)
+const found = computed(() => {
+  const x = evidence.value?.data
+  return x && 'found' in x ? x : null
+})
+const reference = ref<Reference>()
+async function reveal() {
+  if (
+    busy.value ||
+    !p.ready ||
+    !window.confirm(
+      '查看审核参考解会登记第 4 级提示，此题后续完成方式会标记为查看参考解后完成。确认查看？',
+    )
+  )
+    return
+  busy.value = true
+  error.value = ''
+  try {
+    reference.value = await api.reference(s, true)
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    busy.value = false
+  }
+}
+function replay() {
+  const key = found.value?.inputRef
+  if (!key) return
+  return start(
+    'TRACE',
+    async () => {
+      const record = await codeApi.input(p.token, s, key)
+      check(record.origin === 'COUNTEREXAMPLE' && alive && p.ready && found.value?.inputRef === key)
+      return api.trace(s, key)
+    },
+    undefined,
+    key,
+  )
+}
 const inputs = new Map<string, string>(),
   requested = new Map<string, Scope>()
 const cycle = ref(0)
@@ -95,7 +141,7 @@ async function history(more = false) {
     const page = await api.tasks(s, more ? (next.value ?? undefined) : undefined)
     if (!alive) return
     page.items.forEach(validate)
-    const items = page.items.filter((t) => t.type !== 'COUNTEREXAMPLE')
+    const items = page.items
     tasks.value = more
       ? [...tasks.value, ...items.filter((x) => !tasks.value.some((y) => x.taskId === y.taskId))]
       : items
@@ -119,13 +165,18 @@ async function history(more = false) {
   }
 }
 onMounted(() => history())
-async function start(kind: Task['type'], post: () => Promise<Task>, scope?: Scope) {
+async function start(
+  kind: Task['type'],
+  post: () => Promise<Task>,
+  scope?: Scope,
+  input = p.input,
+) {
   if (busy.value || !p.ready) return
   if (tasks.value.filter(active).length >= (capabilities.value?.limits.concurrentTasks ?? 2)) {
     error.value = '当前提交已有任务处理中，请等待完成或取消任务。'
     return
   }
-  const input = p.input
+
   busy.value = true
   error.value = ''
   try {
@@ -165,8 +216,9 @@ async function result(t: Task) {
       bound(s, e)
       check(e.taskId === t.taskId && e.evidenceId === ref.id)
       const d = e.data
-      if (d) {
-        check(sameContext(s, d))
+      if (t.type === 'COUNTEREXAMPLE' && d) verifySearch(s, e)
+      else if (d) {
+        check(('scope' in d || 'traceId' in d) && sameContext(s, d))
         if (t.type === 'RUN') {
           check(
             'scope' in d &&
@@ -228,6 +280,24 @@ async function result(t: Task) {
       </p>
     </template>
     <p v-else class="hint">讲解片段仅支持辅导。</p>
+    <div class="actions" v-if="sub.sourceType === 'CURATED'">
+      <button
+        v-if="searchEnabled"
+        class="secondary-button"
+        :disabled="busy || !ready"
+        @click="start('COUNTEREXAMPLE', () => api.search(sub, searchEnabled))"
+      >
+        寻找反例
+      </button>
+      <button v-if="!reference" class="secondary-button" :disabled="busy || !ready" @click="reveal">
+        查看审核参考解
+      </button>
+    </div>
+    <details v-if="reference" open>
+      <summary>已查看参考解 · 提示等级 4 · 题库 v{{ reference.problemVersion }}</summary>
+      <p class="statement-text">{{ reference.explanation }}</p>
+      <pre>{{ reference.source }}</pre>
+    </details>
     <p v-if="error" class="issue" role="alert">{{ error }}</p>
     <div class="row">
       <b>任务记录</b
@@ -297,6 +367,53 @@ async function result(t: Task) {
         <pre v-if="run.stderr">错误输出　{{ run.stderr }}</pre>
       </template>
     </template>
+    <div v-if="found" class="stack entry-note">
+      <b>{{
+        found.found
+          ? '已确认反例 · ' + found.failureVerdict
+          : '本次搜索未发现反例，不能据此判定通过'
+      }}</b>
+      <p>
+        尝试 {{ found.candidatesTried }} 个候选 · 种子 {{ found.seed }} ·
+        {{
+          found.stopReason === 'BUDGET_REACHED'
+            ? '预算已用完'
+            : found.stopReason === 'FOUND'
+              ? '已找到'
+              : '候选已耗尽'
+        }}
+      </p>
+      <template v-if="found.found">
+        <p>
+          重复确认 {{ found.confirmations }} 次 · 缩减 {{ found.shrink.beforeSize }} →
+          {{ found.shrink.afterSize }}（{{ found.shrink.metric }}），尝试
+          {{ found.shrink.attempts }} 次
+        </p>
+        <pre>
+输入 {{ JSON.stringify(found.input) }}
+期望 {{ JSON.stringify(found.expected) }}
+实际 {{ JSON.stringify(found.actual) }}</pre>
+        <p>输入编号 {{ found.inputRef }}</p>
+        <button
+          class="secondary-button"
+          :disabled="busy || !ready || !java?.trace || !ability?.trace"
+          @click="replay"
+        >
+          回放此反例
+        </button>
+      </template>
+      <details>
+        <summary>审核依据与输入范围</summary>
+        <pre>{{ found.oracle }}</pre>
+        <pre>{{ found.inputDomain }}</pre>
+      </details>
+    </div>
+    <div v-if="!run && evidence?.data && 'diagnostics' in evidence.data" class="issue">
+      编译失败，未生成反例。
+      <p v-for="(d, i) in evidence.data.diagnostics" :key="i">
+        {{ d.source }} · {{ d.line }} 行 {{ d.column }} 列　{{ d.message }}
+      </p>
+    </div>
     <TracePlayer
       v-if="manifest"
       :key="manifest.traceId"

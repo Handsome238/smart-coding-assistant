@@ -49,7 +49,9 @@ tests/                      请求契约、草稿隔离与异常恢复测试
 
 Monaco 编辑器单独按需加载，生产构建会提示编辑器块超过 500 kB；页面主入口不包含该大块。`package.json` 将 Monaco 的间接依赖 DOMPurify 固定为已修复版本，更新 Monaco 时应同时检查该 override 是否还需要。
 
-## 后续接入位置
+- C12 支持精选题反例搜索、确认查看参考解和学习记录。C13 详见 [回归与交付记录](C-delivery.md)。
+
+## 维护约定
 
 1. 在 `api/types.ts` 增加完整 DTO，并与 `docs/api.md` 对照。
 2. 在 `api/` 按业务资源增添调用；不要在组件里散落 `fetch`。

@@ -32,6 +32,7 @@ async function connect() {
         >自定义练习</RouterLink
       >
       <RouterLink to="/free">自由代码</RouterLink>
+      <RouterLink to="/learning">学习记录</RouterLink>
     </nav>
     <div class="session-area">
       <template v-if="session">

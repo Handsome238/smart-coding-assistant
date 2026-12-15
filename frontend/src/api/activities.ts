@@ -6,6 +6,7 @@ export type Scope = 'COMPILE' | 'CUSTOM' | 'SAMPLE' | 'ALL' | 'USER_TESTS'
 export type Ability = {
   run: boolean
   compile?: boolean
+  counterexample?: boolean | { enabled: boolean }
   judge?: boolean
   userTests?: boolean
   trace: boolean
@@ -103,15 +104,39 @@ export interface Frame {
   exception: { type: string; message: string; caught: boolean } | null
   truncated: boolean
 }
+export interface Counterexample {
+  found: boolean
+  inputRef: string | null
+  input: unknown
+  expected: unknown
+  actual: unknown
+  failureVerdict: string | null
+  failureSignature: string | null
+  confirmations: number
+  seed: string
+  candidatesTried: number
+  stopReason: 'FOUND' | 'EXHAUSTED' | 'BUDGET_REACHED'
+  shrink: { beforeSize: number | null; afterSize: number | null; attempts: number; metric: string }
+  oracle: unknown
+  inputDomain: unknown
+}
+export type Reference = {
+  problemId: string
+  problemVersion: number
+  language: 'java'
+  source: string
+  explanation: string
+  learningEventId: string
+}
 export type Evidence = Bound & {
   evidenceId: string
   taskId: string
-  runnerVersion: string
+  runnerVersion: string | null
   toolStatus: string
   verdict: string
   truncated: boolean
   error: { message: string } | null
-  data: Run | Manifest | null
+  data: Run | Manifest | Counterexample | Pick<Run, 'diagnostics'> | null
 }
 export interface Suggestion {
   baseSubmissionId: string
@@ -156,6 +181,35 @@ export function check(ok: unknown): asserts ok {
 function id(v: string) {
   check(typeof v === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(v))
   return v
+}
+export function verifySearch(s: Submission, e: Evidence) {
+  const d = e.data
+  check(s.sourceType === 'CURATED' && d)
+  if (e.verdict === 'COMPILE_ERROR') {
+    check('diagnostics' in d && !('scope' in d))
+    return
+  }
+  check('found' in d && typeof d.found === 'boolean')
+  if (d.found) {
+    check(
+      d.inputRef &&
+        id(d.inputRef) &&
+        d.confirmations >= 2 &&
+        d.input != null &&
+        d.expected != null &&
+        d.failureVerdict === e.verdict &&
+        ['WRONG_ANSWER', 'TIME_LIMIT', 'RUNTIME_ERROR', 'OUTPUT_LIMIT', 'MEMORY_LIMIT'].includes(
+          e.verdict,
+        ) &&
+        ['FOUND', 'BUDGET_REACHED'].includes(d.stopReason),
+    )
+  } else
+    check(
+      e.verdict === 'INCOMPLETE' &&
+        d.inputRef === null &&
+        d.confirmations === 0 &&
+        ['EXHAUSTED', 'BUDGET_REACHED'].includes(d.stopReason),
+    )
 }
 export function context(c: ContextRef) {
   const { sourceType, problemId, exerciseId, problemVersion, exerciseVersion, testVersion } = c
@@ -236,6 +290,26 @@ export function activities(token: string, owner: string) {
         'submissions/' + id(s.submissionId) + '/runs',
         scope === 'CUSTOM' ? { scope, inputRef: id(input ?? '') } : { scope },
       )
+    },
+    search(s: Submission, enabled: boolean) {
+      check(enabled && s.sourceType === 'CURATED')
+      return post<Task>('submissions/' + id(s.submissionId) + '/counterexamples', {})
+    },
+    async reference(s: Submission, confirmed: boolean) {
+      check(confirmed && s.sourceType === 'CURATED')
+      const v = await post<Reference>(
+        'submissions/' + id(s.submissionId) + '/reference-view',
+        { confirmed: true },
+        200,
+      )
+      check(
+        v.problemId === s.problemId &&
+          v.problemVersion === s.problemVersion &&
+          v.language === s.language &&
+          v.learningEventId &&
+          typeof v.source === 'string',
+      )
+      return v
     },
     trace(s: Submission, input: string) {
       check(scopes(s).length)
