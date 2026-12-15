@@ -137,6 +137,7 @@ public class TutorService {
                     audit.put("status","CANCELLED");
                     throw interrupted;
                 } catch (Exception failure) {
+                    if (failure instanceof RunnerClient.RejectedJob) job=null;
                     audit.put("status","FAILED").put("cleaned",cleanup());
                     var tool=select(sub,CONTEXT+" submissionId codeHash").put("toolStatus","FAILED").put("verdict","INCOMPLETE")
                             .putNull("evidenceId").putNull("runnerVersion").putNull("data")

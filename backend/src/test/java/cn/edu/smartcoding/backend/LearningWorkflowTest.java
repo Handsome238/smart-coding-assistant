@@ -275,6 +275,7 @@ class LearningWorkflowTest extends WorkspaceRequests {
         var failed=awaitTerminal(task);
         assertThat(failed.path("state").asText()).isEqualTo("FAILED");
         assertThat(failed.at("/error/code").asText()).isEqualTo("QUEUE_FULL");
+        assertThat(failed.path("cleanupState").asText()).isEqualTo("CLEANED");
         assertThat(failed.at("/error/retryable").asBoolean()).isTrue();
         assertThat(failed.toString()).doesNotContain("private");
     }

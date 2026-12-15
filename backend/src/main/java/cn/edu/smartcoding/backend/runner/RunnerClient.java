@@ -46,6 +46,12 @@ public class RunnerClient {
             default -> unavailable();
         };
     }
+    /** A definitive rejection means there is no owned job to cancel, even on an ID conflict. */
+    public static final class RejectedJob extends ApiException {
+        private RejectedJob(ApiException error) {
+            super(error.status(),error.code(),error.getMessage(),error.retryable(),error.details());
+        }
+    }
     private ObjectNode call(String path, ObjectNode body, Instant deadline) throws Exception {
         long ms = Duration.between(Instant.now(),deadline).toMillis();
         if (!available() || ms<=0) throw unavailable();
@@ -64,7 +70,11 @@ public class RunnerClient {
         try { result = mapper.readTree(response.body()); }
         catch (java.io.IOException invalid) { throw unavailable(); }
         if (result==null) throw unavailable();
-        if (response.statusCode()/100!=2) throw failure(response.statusCode(), result.path("code").asText());
+        if (response.statusCode()/100!=2) {
+            var error=failure(response.statusCode(),result.path("code").asText());
+            if (path.isEmpty() && response.statusCode()/100==4) throw new RejectedJob(error);
+            throw error;
+        }
         if (!"OK".equals(result.path("code").asText()) || !(result.get("data") instanceof ObjectNode data)) throw unavailable();
         return data;
     }

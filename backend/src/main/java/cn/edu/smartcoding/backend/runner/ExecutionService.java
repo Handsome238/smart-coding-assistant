@@ -75,11 +75,17 @@ public class ExecutionService {
     }
     public TaskEngine.Work work(String user, ObjectNode job) {
         return new TaskEngine.Work() {
+            private volatile boolean rejected;
             public TaskEngine.Product run(Instant deadline) throws Exception {
-                var output=execute(user,job,deadline);
+                Run output;
+                try { output=execute(user,job,deadline); }
+                catch (RunnerClient.RejectedJob failure) {
+                    rejected=true;
+                    throw failure;
+                }
                 return new TaskEngine.Product("EVIDENCE",str(output.evidence(),"evidenceId"),output.publish());
             }
-            public boolean cleanup() { return client.cancel(str(job,"jobId")); }
+            public boolean cleanup() { return rejected || client.cancel(str(job,"jobId")); }
         };
     }
 }
