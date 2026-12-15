@@ -8,6 +8,7 @@
 
 | 操作 | 请求 | 页面应做的事 |
 |---|---|---|
+| 找回提取 | GET /exercises/{exerciseId}/extractions?draftRevision=1 | 读取 task 和 latestExtractionId。没有缓存时先查询，避免重复调用模型 |
 | 发现草稿 | GET /drafts/lookup?sourceType=FREE_CODE&language=java | 尚未保存时返回稳定键、exists=false、revision=0，直接显示空编辑器 |
 | 保存、恢复 | PUT 或 GET /drafts/{draftKey} | PUT 包含完整上下文、language、entrySpec、source、baseRevision。409 时先读新版本，再由用户决定合并 |
 | 固定代码 | POST /submissions | 保存时去掉 baseRevision，可填同题的 parentSubmissionId。返回 201、submissionId、codeHash 与标准化源码 |
@@ -37,6 +38,10 @@
 
 ## 配置后联调
 
+- `MODEL_PROMPT_VERSION` 默认 v0，允许 v0 至 v3。打包前在 prompts/extraction 和 prompts/tutor 放入对应的同名非空 Markdown 文件。缺少所选版本会导致启动失败。
+- `MODEL_EVIDENCE_ENABLED=false` 供无证据对照使用，关闭历史对话、测试用例、证据注入及自动补测。默认 true。显式引用即使被排除也须通过权限检查。
+- 配置模型后可显式运行 `./scripts/workspace-smoke.ps1 -CheckModel`。脚本会调用配置的模型进行一次题意提取和三个等级的提示检查，可能产生费用。默认不发模型请求。
+
 环境变量见 [配置示例](../.env.example)。启动脚本不自动载入 .env。所有开关在后端进程启动前设置。保持默认值即可完成上述离线操作。
 
 - 模型需要 MODEL_ENABLED=true、MODEL_BASE_URL、MODEL_NAME、MODEL_API_KEY。基础地址不含 /v1/chat/completions。后端通过 Spring AI 调用兼容服务。模型开关表示已配置，网络失败时提取任务失败，辅导可降级。使用者的题面、源码和公开证据会随请求发给配置的模型。
@@ -57,7 +62,7 @@ V5 的 published_problem 表只接受离线审核后发布的内容。每个 pro
 | suite_json | 数组，每项含 caseId、visibility（PUBLIC 或 HIDDEN）、input、expected、comparator。PUBLIC 用于样例，ALL 取完整集合 |
 | reference_json | 经审核的 source 和 explanation，仅供显式查看 |
 
-目前实现的额外领域检查为 int 数组严格递增。其他语义条件需要增加受控规则并验证后再发布。可参考 [本地协议测试](../backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java) 的入库及隐藏值检查。测试夹具仅在内存数据库中使用。
+背包题在 metadata_json 写入 `"equalLength":[["weights","values"]]`。数组组中的名称须为不同的数组参数，每组至少两项。允许两个空数组，长度不符返回 400 INPUT_INVALID。其他语义条件需要增加受控规则并验证后再发布。可参考 [本地协议测试](../backend/src/test/java/cn/edu/smartcoding/backend/LearningWorkflowTest.java) 的入库及隐藏值检查。测试夹具仅在内存数据库中使用。
 
 ## 服务边界
 

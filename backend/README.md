@@ -39,7 +39,7 @@ macOS / Linux 将 `.\mvnw.cmd` 换成 `./mvnw`。默认监听 `127.0.0.1:8080`�
 
 只公开精确健康路径的 GET/HEAD 和规范路径的会话创建；其他请求先认证，再检查正文。编码或矩阵参数等路径别名直接拒绝，不能跳过过滤器；查询参数仍可正常 URL 编码。临时数据库连接或事务资源故障统一返回可重试的 `503 SERVICE_UNAVAILABLE`，SQL 或完整性错误保持 500。并发会话续期只延长到期时间，返回数据库实际保存值。
 
-Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示题意确认可用，`features.exerciseVersionManagement=true` 表示独立测试维护、历史列表与恢复可用。执行、追踪、提取和模型辅导由部署配置控制，默认关闭。前端尚未接入服务端个人练习流程，页面里的本机编辑内容不会自动上传。
+Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿接口可用，`features.exerciseConfirmation=true` 表示题意确认可用，`features.exerciseVersionManagement=true` 表示独立测试维护、历史列表与恢复可用。执行、追踪、提取和模型辅导由部署配置控制，默认关闭。前端已接入个人练习、代码和输入。提取任务可按草稿修订找回，见[工作台联调](../docs/workspace-api.md)。
 
 个人练习的请求字段、完整 JSON 和调用顺序见 [草稿接口联调说明](../docs/exercise-drafts.md)、[题意确认联调说明](../docs/exercise-confirmation.md) 和 [测试与历史联调说明](../docs/exercise-versions.md)。只需启动后端，即可从仓库根目录运行 `scripts/exercise-draft-smoke.ps1`、`scripts/exercise-confirmation-smoke.ps1`、`scripts/exercise-versions-smoke.ps1`。
 
@@ -69,8 +69,8 @@ Java 语言开关已声明；`features.customExerciseDrafts=true` 表示草稿�
 | `SPRING_PROFILES_ACTIVE` | `dev`；连接 PostgreSQL 时设为 `postgres` |
 | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | PostgreSQL 连接，默认库 `smart_coding`，密码必填 |
 | `SPRING_DATASOURCE_URL` / `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | Spring 标准配置，优先于 YAML，可供 Compose 注入 |
-| `RUNNER_BASE_URL` | `http://127.0.0.1:8081`，预留连接配置，尚不发执行请求 |
-| `RUNNER_SERVICE_TOKEN` | 预留内部服务凭证，不能传给浏览器 |
+| `RUNNER_BASE_URL` | `http://127.0.0.1:8081`，启用 RUNNER_ENABLED 并提供凭据后使用 |
+| `RUNNER_SERVICE_TOKEN` | 内部服务凭证，不能传给浏览器 |
 | `CURSOR_SIGNING_KEY` | 可选，至少 32 个 UTF-8 字节的高随机字符串；不配置时使用进程内随机密钥，重启后旧分页游标失效 |
 
 PostgreSQL 的迁移脚本与 H2 共用。V1 创建会话和会话创建请求表；V2 新增 `exercise`、`exercise_draft`、`exercise_creation_requests`，分别保存资源归属与摘要、可变题意草稿、创建幂等记录；V3 新增 `exercise_version`、`personal_test_version`、`test_case`、`exercise_confirmation_requests`，保存不可变题意、测试集合、用例和确认幂等记录；V4 新增 `exercise_history`、`exercise_restore_requests`，保存历史事件与恢复幂等响应，并为已有 V3 确认快照补记原创建时间的历史。后续按模块增加递增迁移，不修改已在团队数据库运行的迁移。完整数据设计见 `../docs/api.md` 和 `../docs/project-plan.md`。

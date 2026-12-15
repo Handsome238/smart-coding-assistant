@@ -217,7 +217,7 @@ JAVA_METHOD按具名parameters生成输入schema；JAVA_MAIN固定stdin输入对
 | 一维数组 | type:string、items:object；minItems/maxItems:int可选 | type固定array；items只能是对应int、long或String的标量schema，不能再套array/object；0≤minItems≤maxItems；未写范围仍受全局输入大小约束 |
 | JAVA_METHOD输出 | 对应returnType的标量或一维数组schema | 不接受object或null返回；类型必须与EntrySpec一致 |
 
-type与items在其适用结构中必填，其他限制关键词可省略；不存在的可选边界按Java类型与全局限额处理。禁止$ref、$defs、oneOf、anyOf、allOf、not、任意format/enum、额外properties、嵌套对象与任意正则。pattern只允许long的上述固定形式；字符串长度与字节数是两个独立限制。允许关键词放错类型位置同样拒绝。排序、等长关系等精选领域规则由题目受控配置执行；CUSTOM只保存constraints文字，constraintSchema固定null，不据此自动搜索反例。精选字段constraintsText是旧题库的文字约束名称，读取时映射为显示用constraints，不与私人写入字段混用。
+type与items在其适用结构中必填，其他限制关键词可省略；不存在的可选边界按Java类型与全局限额处理。禁止$ref、$defs、oneOf、anyOf、allOf、not、任意format/enum、额外properties、嵌套对象与任意正则。pattern只允许long的上述固定形式；字符串长度与字节数是两个独立限制。允许关键词放错类型位置同样拒绝。排序、等长关系等精选领域规则由题目受控配置执行；CUSTOM只保存constraints文字，constraintSchema固定null，不据此自动搜索反例。精选题详情直接返回 constraintsText，页面使用该字段展示约束。个人题意读写使用 constraints。精选发布配置可用 equalLength 指定等长数组组，例如 `[["weights","values"]]`，输入登记和测试快照均检查该规则。
 
 ### 四种结果不能混用
 
@@ -289,7 +289,7 @@ PracticeStatus=NOT_STARTED/IN_PROGRESS/USER_TESTS_MATCHED/NEEDS_ATTENTION。Sour
 
 每个对象列出的字段默认必有；明确“或null”才允许null。异常任务未执行时executionStatus=NOT_RUN，业务结果字段不凭空补0值。代码相关Task/Evidence/Trace都必须关联同一ContextRef与submissionId/codeHash；EXERCISE_EXTRACT的上下文例外只用于提取任务，不允许用未确认题意创建CUSTOM执行提交。未确认题面下的片段讲解可切换FREE_CODE，不产生正式练习结果。
 
-自然语言统一存constraints:string[]，CUSTOM的constraintSchema首轮固定null。inputSchema负责允许范围内的数据形状与简单界限；排序、连通性等语义保留文字，不声称可自动验证。精选题的此类校验由已发布题目对应的受控配置提供。用户确认文字不等于系统已完成语义证明。
+个人题意的自然语言约束存为 constraints:string[]，精选详情返回 constraintsText。CUSTOM的constraintSchema首轮固定null。inputSchema负责允许范围内的数据形状与简单界限；排序、连通性等语义保留文字，不声称可自动验证。精选题的此类校验由已发布题目对应的受控配置提供。用户确认文字不等于系统已完成语义证明。
 
 ## 3 三个入口与自定义练习管理
 
@@ -1006,6 +1006,25 @@ GET无请求体。PUT仅编辑可变草稿，不能改已确认题意；entrySpe
 ```
 
 错误码：VERSION_CONFLICT、MODEL_UNAVAILABLE、QUEUE_FULL；同时适用第 2 章通用身份、幂等、限流错误。
+
+#### 刷新后找回提取任务
+
+`GET /api/exercises/{exerciseId}/extractions?draftRevision=1`
+
+必填路径参数 `exerciseId` 为本人练习编号，查询参数 `draftRevision` 为当前草稿正整数修订号。使用 Bearer 身份，无请求体，不会重新调用模型。HTTP 200 返回当前修订最近发起的完整 Task 或 null，以及该修订最近一次成功的提取编号或 null。两者可以来自不同尝试。首次打开且尚未提取时，data 如下。
+
+```json
+{
+  "exerciseId": "ex-101",
+  "draftRevision": 1,
+  "task": null,
+  "latestExtractionId": null
+}
+```
+
+有进行中的任务时，用 `task.taskId` 轮询第 5 章的任务接口。有成功结果时，用 `latestExtractionId` 按 3.10 读取，核对来源修订及 READY 状态再允许应用。400 VALIDATION_ERROR 表示参数错误，401 表示身份无效，404 RESOURCE_NOT_FOUND 表示不存在或无权读取，409 VERSION_CONFLICT 时重读草稿。
+
+应用建议后，若下一次 PUT 只把 `constraintsConfirmed` 从 false 改为 true，仍按手动保存传 `extractionId=null`。后端返回保留的 extractionId，并允许新修订使用原 suggestionId。修改题面、入口或其他定义字段后不再沿用该关联。已经应用的提取显示 STALE，禁止重复应用。模型用例仍须按 3.11 显式确认。
 
 ### 3.10 读取题意提取结果
 
@@ -1753,7 +1772,42 @@ GET无请求体，先经4.0获取草稿键。代码草稿与3.8题意草稿分�
 返回：单条 HTTP 200 返回完整 Submission，字段和 source 见 4.2；列表 HTTP 200 返回 Page<SubmissionSummary>，Summary 为 Submission 去掉 source，可另含 latestTaskId:string或null。
 
 
-成功响应的 data 示例。
+单条查询 `GET /api/submissions/s-101` 的 data 如下。源码包含末尾换行。
+
+```json
+{
+  "submissionId": "s-101",
+  "codeHash": "0aed26e876bbb6ba552bfbd9d868ca4a5cea21e6a1ebc77fef7dfda7d2854746",
+  "problemId": "binary-search-01",
+  "problemVersion": 1,
+  "language": "java",
+  "parentSubmissionId": null,
+  "createdAt": "2026-12-05T08:00:00Z",
+  "sourceType": "CURATED",
+  "exerciseId": null,
+  "exerciseVersion": null,
+  "testVersion": 1,
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "search",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int search(int[] nums, int target) {\n        int left = 0, right = nums.length - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[mid] < target) {\n                left = mid;\n            } else {\n                right = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n"
+}
+```
+
+列表返回的 data 如下。
 
 ```json
 {
@@ -3258,8 +3312,8 @@ JDI过滤包含Solution或Main及允许的学生辅助类，跳过JDK内部。�
 | 413 PAYLOAD_TOO_LARGE | 内部请求超过4 MiB | 外部仍遵守256 KiB；记录配置/构造问题，不截断套件 |
 | 422 INPUT_INVALID/TEST_SUITE_INVALID | 输入类型、快照数量/来源/可见性或版本关系非法 | 输入问题用INPUT_INVALID；快照构造错误作服务故障，不指责学生算法 |
 | 422 CAPABILITY_UNAVAILABLE | 入口、语言或追踪能力未启用 | CAPABILITY_UNSUPPORTED或FEATURE_DISABLED |
-| 429 RUNNER_BUSY | 队列或并发额度已满 | QUEUE_FULL并返回Retry-After |
-| 503 RUNNER_UNAVAILABLE | 执行器不可达 | RUNNER_UNAVAILABLE，允许查询/重发同job请求 |
+| 429 RUNNER_BUSY | 队列或并发额度已满 | 同步限流返回 QUEUE_FULL 与 Retry-After。异步任务记录 QUEUE_FULL，retryable=true |
+| 503 RUNNER_UNAVAILABLE | 执行器不可达 | 同步返回 502 RUNNER_UNAVAILABLE。已经返回 202 的请求保留原受理响应，失败写入任务的 error |
 | 500 RUNNER_INTERNAL_ERROR | 隔离、采集或执行器内部错误 | 任务FAILED，给可读说明，用户可新建任务重试 |
 
 错误外壳完整示例：
