@@ -1,0 +1,17 @@
+{
+  "jobId": "job-demo-output-limit-001",
+  "attemptId": "attempt-1",
+  "mode": "RUN",
+  "codeHash": "ab36da4094248d2e9557867c3a4802504147fee205f50c5e2f53dd7c5873dc4c",
+  "source": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 0; i < 20000; i++) {\n            System.out.println(\"line \" + i + \" padding padding padding\");\n        }\n    }\n}\n",
+  "entrySpec":
+  {
+    "mode": "JAVA_MAIN",
+    "className": "Main"
+  },
+  "resourceProfile":
+  {
+    "runTimeoutMillis": 8000,
+    "outputLimitBytes": 65536
+  }
+}

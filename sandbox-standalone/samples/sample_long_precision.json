@@ -1,0 +1,24 @@
+{
+        "jobId": "job-demo-long-001",
+        "attemptId": "attempt-1",
+        "mode": "RUN",
+        "codeHash": "ab1afcc363841a48494579b32f6912fcaa492fa8ea055cbb66d302e0845e998c",
+        "source": "public class Solution {\n    public static String echoId(long id) {\n        return \"id=\" + id;\n    }\n}\n",
+        "entrySpec":
+        {
+                "mode": "JAVA_METHOD",
+                "className": "Solution",
+                "methodName": "echoId",
+                "parameters": [
+                {
+                        "name": "id",
+                        "type": "long"
+                }
+                ],
+                "returnType": "String"
+        },
+        "input":
+        {
+                "id": "9007199254740995"
+        }
+}

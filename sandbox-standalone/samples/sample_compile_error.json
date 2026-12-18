@@ -1,0 +1,20 @@
+{
+  "jobId": "job-demo-compile-error-001",
+  "attemptId": "attempt-1",
+  "mode": "COMPILE",
+  "codeHash": "1acaf362668101b2d5b025b5d59d70c7e0bd8d29533aabf10e1efb6a0265ec0f",
+  "source": "public class Solution {\n    public static int sum(int[] nums) {\n        int total = 0\n        for (int x : nums) total += x;\n        return total;\n    }\n}\n",
+  "entrySpec":
+  {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "sum",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  }
+}

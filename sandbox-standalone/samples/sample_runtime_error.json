@@ -1,0 +1,29 @@
+{
+  "jobId": "job-demo-error-001",
+  "attemptId": "attempt-1",
+  "mode": "RUN",
+  "codeHash": "66ef7732bebd73161a9e04a8628d905dd557dd1f43f69837103674fcb80d62f6",
+  "source": "public class Solution {\n    public static int divide(int a, int b) {\n        return a / b;\n    }\n}\n",
+  "entrySpec":
+  {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "divide",
+    "parameters": [
+      {
+        "name": "a",
+        "type": "int"
+      },
+      {
+        "name": "b",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "input":
+  {
+    "a": 10,
+    "b": 0
+  }
+}

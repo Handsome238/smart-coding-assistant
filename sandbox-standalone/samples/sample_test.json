@@ -1,0 +1,75 @@
+{
+  "jobId": "job-demo-test-001",
+  "attemptId": "attempt-1",
+  "mode": "TEST",
+  "codeHash": "2a37e1a381700c535da5d95060ac28c5b3c55f03fc7c04b65ef8e3c798b58f1e",
+  "source": "public class Solution {\n    public static int maxValue(int[] nums) {\n        int best = 0;                       // bug: assumes an answer exists\n        for (int x : nums) if (x > best) best = x;\n        return best;\n    }\n}\n",
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "maxValue",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "testSuite": {
+    "suiteId": "suite-task4-maxvalue-001",
+    "suiteSource": "PERSONAL",
+    "suiteVersion": 3,
+    "contextRef": {
+      "exerciseId": "ex-array-max",
+      "version": 7
+    },
+    "cases": [
+      {
+        "caseId": "c1",
+        "visibility": "CURATED",
+        "source": "CURATED",
+        "comparator": "EXACT_JSON",
+        "input": {
+          "nums": [
+            3,
+            9,
+            1
+          ]
+        },
+        "expected": 9
+      },
+      {
+        "caseId": "c2",
+        "visibility": "HIDDEN",
+        "source": "HIDDEN_GENERATED",
+        "comparator": "EXACT_JSON",
+        "input": {
+          "nums": [
+            -5,
+            -2,
+            -9
+          ]
+        },
+        "expected": -2
+      },
+      {
+        "caseId": "c3",
+        "visibility": "PERSONAL",
+        "source": "PERSONAL",
+        "comparator": "EXACT_JSON",
+        "input": {
+          "nums": [
+            7,
+            0,
+            4
+          ]
+        },
+        "expected": 7
+      }
+    ]
+  },
+  "resourceProfile": {
+    "runTimeoutMillis": 3000
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "jobId": "job-demo-loop-001",
+  "attemptId": "attempt-1",
+  "mode": "RUN",
+  "codeHash": "ae8b7b11e84ba7cd0ce9c7edf5a58f7d947d665f6d073895c0b7ec597837d516",
+  "source": "public class Solution {\n    public static int spin(int n) {\n        int sum = 0;\n        while (true) { sum += n; }   // deliberate infinite loop, must be killed\n    }\n}\n",
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "spin",
+    "parameters": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "input": {
+    "n": 1
+  },
+  "resourceProfile": {
+    "runTimeoutMillis": 3000,
+    "studentHeap": "256m"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "jobId": "job-demo-main-001",
+  "attemptId": "attempt-1",
+  "mode": "RUN",
+  "codeHash": "aab15e853decb66afa006b62a8a450717e34aad591962dde8517706500682c07",
+  "source": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int total = 0;\n        while (sc.hasNextInt()) total += sc.nextInt();\n        System.out.println(total);\n    }\n}\n",
+  "entrySpec":
+  {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "stdin": "2 3 4\n"
+  }
+}
