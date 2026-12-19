@@ -1,0 +1,145 @@
+{
+  "problemId": "P004",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P004-T01",
+      "description": "目标值位于数组中间",
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "target": 5
+      },
+      "expected": 2
+    },
+    {
+      "caseId": "P004-T02",
+      "description": "目标值位于数组首位",
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "target": 2
+      },
+      "expected": 0
+    },
+    {
+      "caseId": "P004-T03",
+      "description": "目标值位于数组末位",
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "target": 8
+      },
+      "expected": 3
+    },
+    {
+      "caseId": "P004-T04",
+      "description": "目标值不存在且小于所有元素",
+      "input": {
+        "nums": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "target": 1
+      },
+      "expected": -1
+    },
+    {
+      "caseId": "P004-T05",
+      "description": "目标值不存在且大于所有元素",
+      "input": {
+        "nums": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "target": 11
+      },
+      "expected": -1
+    },
+    {
+      "caseId": "P004-T06",
+      "description": "只有一个元素且查找成功",
+      "input": {
+        "nums": [
+          6
+        ],
+        "target": 6
+      },
+      "expected": 0
+    },
+    {
+      "caseId": "P004-T07",
+      "description": "只有一个元素且查找失败",
+      "input": {
+        "nums": [
+          6
+        ],
+        "target": 4
+      },
+      "expected": -1
+    },
+    {
+      "caseId": "P004-T08",
+      "description": "存在重复目标值返回第一次出现位置",
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          2,
+          4,
+          5
+        ],
+        "target": 2
+      },
+      "expected": 1
+    },
+    {
+      "caseId": "P004-T09",
+      "description": "数组包含负数和零",
+      "input": {
+        "nums": [
+          -9,
+          -5,
+          -1,
+          0,
+          4,
+          8
+        ],
+        "target": -1
+      },
+      "expected": 2
+    },
+    {
+      "caseId": "P004-T10",
+      "description": "包含整数边界值",
+      "input": {
+        "nums": [
+          -2147483648,
+          -1,
+          0,
+          2147483647
+        ],
+        "target": 2147483647
+      },
+      "expected": 3
+    }
+  ]
+}
