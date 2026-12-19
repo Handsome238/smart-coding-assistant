@@ -1,0 +1,132 @@
+{
+  "problemId": "P002",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P002-T01",
+      "description": "普通整数数组",
+      "input": {
+        "nums": [
+          1,
+          -2,
+          3,
+          0,
+          5
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "caseId": "P002-T02",
+      "description": "全部为正数",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "caseId": "P002-T03",
+      "description": "全部为负数",
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "caseId": "P002-T04",
+      "description": "全部为零",
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "caseId": "P002-T05",
+      "description": "只有一个正数",
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "caseId": "P002-T06",
+      "description": "只有一个负数",
+      "input": {
+        "nums": [
+          -5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "caseId": "P002-T07",
+      "description": "正数位于数组首尾",
+      "input": {
+        "nums": [
+          8,
+          -1,
+          0,
+          -3,
+          6
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "caseId": "P002-T08",
+      "description": "包含整数最大值和最小值",
+      "input": {
+        "nums": [
+          -2147483648,
+          2147483647,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "caseId": "P002-T09",
+      "description": "包含重复正数",
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          -2,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "caseId": "P002-T10",
+      "description": "正数与非正数交替出现",
+      "input": {
+        "nums": [
+          1,
+          -1,
+          2,
+          -2,
+          3,
+          -3
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}
