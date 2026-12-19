@@ -1,0 +1,86 @@
+{
+  "problemId": "P003",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P003-T01",
+      "description": "奇数长度回文串",
+      "input": {
+        "s": "level"
+      },
+      "expected": true
+    },
+    {
+      "caseId": "P003-T02",
+      "description": "偶数长度回文串",
+      "input": {
+        "s": "abba"
+      },
+      "expected": true
+    },
+    {
+      "caseId": "P003-T03",
+      "description": "普通非回文串",
+      "input": {
+        "s": "hello"
+      },
+      "expected": false
+    },
+    {
+      "caseId": "P003-T04",
+      "description": "只有一个字符",
+      "input": {
+        "s": "a"
+      },
+      "expected": true
+    },
+    {
+      "caseId": "P003-T05",
+      "description": "两个相同字符",
+      "input": {
+        "s": "aa"
+      },
+      "expected": true
+    },
+    {
+      "caseId": "P003-T06",
+      "description": "两个不同字符",
+      "input": {
+        "s": "ab"
+      },
+      "expected": false
+    },
+    {
+      "caseId": "P003-T07",
+      "description": "所有字符相同",
+      "input": {
+        "s": "aaaaaa"
+      },
+      "expected": true
+    },
+    {
+      "caseId": "P003-T08",
+      "description": "首尾字符不同",
+      "input": {
+        "s": "abcda"
+      },
+      "expected": false
+    },
+    {
+      "caseId": "P003-T09",
+      "description": "较长回文串",
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba"
+      },
+      "expected": true
+    },
+    {
+      "caseId": "P003-T10",
+      "description": "较长非回文串",
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbx"
+      },
+      "expected": false
+    }
+  ]
+}
