@@ -1,0 +1,105 @@
+{
+  "problemId": "P007",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P007-T01",
+      "description": "普通正整数数组",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "caseId": "P007-T02",
+      "description": "包含负数和正数",
+      "input": {
+        "nums": [
+          -3,
+          5,
+          -2,
+          8
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "caseId": "P007-T03",
+      "description": "全部为负数",
+      "input": {
+        "nums": [
+          -2,
+          -4,
+          -6
+        ]
+      },
+      "expected": -12
+    },
+    {
+      "caseId": "P007-T04",
+      "description": "只有一个元素",
+      "input": {
+        "nums": [
+          9
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "caseId": "P007-T05",
+      "description": "所有元素均为零",
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "caseId": "P007-T06",
+      "description": "包含重复元素",
+      "input": {
+        "nums": [
+          4,
+          4,
+          2,
+          2
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "caseId": "P007-T07",
+      "description": "包含较大正负数",
+      "input": {
+        "nums": [
+          1000000,
+          -1000000,
+          999999
+        ]
+      },
+      "expected": 999999
+    },
+    {
+      "caseId": "P007-T08",
+      "description": "数组长度较大时逐项累加",
+      "input": {
+        "nums": [
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ]
+      },
+      "expected": 4000000
+    }
+  ]
+}

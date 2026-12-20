@@ -1,0 +1,38 @@
+{
+  "id": "P007",
+  "title": "数组元素求和",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定一个整数数组 nums，请返回数组中所有元素的总和。",
+  "constraints": [
+    "1 <= nums.length <= 100000",
+    "-1000000 <= nums[i] <= 1000000",
+    "保证所有元素之和在 long 类型的取值范围内"
+  ],
+  "topics": [
+    "数组",
+    "循环遍历",
+    "累加"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "long"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}
