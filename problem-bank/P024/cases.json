@@ -1,0 +1,38 @@
+{
+  "problemId": "P024",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P024-T01",
+      "description": "候选测试场景1",
+      "input": {
+        "s": "Hello"
+      },
+      "expected": "HELLO"
+    },
+    {
+      "caseId": "P024-T02",
+      "description": "候选测试场景2",
+      "input": {
+        "s": "abc123"
+      },
+      "expected": "ABC123"
+    },
+    {
+      "caseId": "P024-T03",
+      "description": "候选测试场景3",
+      "input": {
+        "s": ""
+      },
+      "expected": ""
+    },
+    {
+      "caseId": "P024-T04",
+      "description": "候选测试场景4",
+      "input": {
+        "s": "JAVA"
+      },
+      "expected": "JAVA"
+    }
+  ]
+}

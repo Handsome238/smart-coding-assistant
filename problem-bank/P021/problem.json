@@ -1,0 +1,36 @@
+{
+  "id": "P021",
+  "title": "统计字符串长度",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定字符串 s，返回其字符序列长度（Java String.length() 的结果）。",
+  "constraints": [
+    "输入满足题目描述中的合法范围。",
+    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+  ],
+  "topics": [
+    "字符串",
+    "字符串基础操作"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "length",
+    "parameters": [
+      {
+        "name": "s",
+        "type": "String"
+      }
+    ],
+    "returnType": "int"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}

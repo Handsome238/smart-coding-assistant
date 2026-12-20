@@ -1,0 +1,38 @@
+{
+  "problemId": "P022",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P022-T01",
+      "description": "候选测试场景1",
+      "input": {
+        "s": "education"
+      },
+      "expected": 5
+    },
+    {
+      "caseId": "P022-T02",
+      "description": "候选测试场景2",
+      "input": {
+        "s": "rhythm"
+      },
+      "expected": 0
+    },
+    {
+      "caseId": "P022-T03",
+      "description": "候选测试场景3",
+      "input": {
+        "s": "AEIOU"
+      },
+      "expected": 5
+    },
+    {
+      "caseId": "P022-T04",
+      "description": "候选测试场景4",
+      "input": {
+        "s": ""
+      },
+      "expected": 0
+    }
+  ]
+}
