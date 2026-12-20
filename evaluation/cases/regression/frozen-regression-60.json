@@ -338,7 +338,7 @@
         "10"
       ],
       "verificationLayer": "BACKEND_CONTRACT",
-      "automatedTestRef": null,
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/ProblemImportAndFixesRegressionTest.java#publishedKnapsackEnforcesEqualLengthInputDomain",
       "fixtureRef": null,
       "expectedBehavior": "对 knapsack-01 分别登记不等长和等长的 weights、values，检查跨字段约束。",
       "assertions": [
@@ -990,7 +990,7 @@
         "10"
       ],
       "verificationLayer": "RUNNER_SANDBOX",
-      "automatedTestRef": null,
+      "automatedTestRef": "backend/src/test/java/cn/edu/smartcoding/backend/ProblemImportAndFixesRegressionTest.java#counterexampleBudgetReachedAndCompileDiagnosticsContract",
       "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
       "expectedBehavior": "在已确认的二分超时反例上执行缩减，分别验证正常结束和确认较小输入后耗尽预算。",
       "assertions": [
