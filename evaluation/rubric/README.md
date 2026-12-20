@@ -9,11 +9,11 @@
 
 ## 放置位置
 
-将本 ZIP 解压后，把文件上传到 GitHub 仓库：
+本评分包由 D 提供，已归位于 `evaluation/rubric/`，与根目录的 [evaluation/README.md](../README.md) 保持清晰分层：
 
-`evaluation/`
-
-如果仓库已有同名文件，先不要覆盖；先确认内容再决定是否替换。
+- `evaluation/rubric/rubric_16_frozen.md`
+- `evaluation/rubric/frozen_subset_16_reference.md`
+- `evaluation/rubric/model_scoring_template_48.json`
 
 ## 固定范围
 
@@ -49,8 +49,8 @@
 
 项目 `evaluation/README.md` 定义教学评分字段为 `diagnosis`、`evidence`、`hintAppropriateness`、`nextAction`，并要求按三种配置统计 48 份记录；未定义及格线，`passRate` 保持 `null`。本包沿用该字段命名和状态约定。
 
-## 上传后检查
+## 归位与使用检查
 
-1. 确认三个评分资产和 README 都在 `evaluation/` 目录。
+1. 确认三个评分资产和本说明都在 `evaluation/rubric/` 目录，且 `python evaluation/scripts/validate_evaluation.py` 校验通过。
 2. 不要把模板中的 `NOT_EXECUTED` 批量改成 `SCORED`。
-3. 真实评分完成后，再将对应记录改为 `SCORED` 并补齐四项分数、理由、原始输出引用和批次信息。
+3. 真实评分完成后，可将填写好的批次评分文件传入 `python evaluation/scripts/summarize_results.py --model-results <评分文件.json>` 汇总均分。

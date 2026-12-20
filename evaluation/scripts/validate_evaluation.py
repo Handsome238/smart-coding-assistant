@@ -15,7 +15,10 @@ DEV = EVALUATION / "cases/dev/dev-cases.json"
 FROZEN = EVALUATION / "cases/regression/frozen-regression-60.json"
 JAVA = EVALUATION / "fixtures/java"
 MANIFEST = JAVA / "manifest.json"
+RUBRIC_TEMPLATE = EVALUATION / "rubric/model_scoring_template_48.json"
 API = ROOT / "docs/api.md"
+
+DIMENSIONS = ("diagnosis", "evidence", "hintAppropriateness", "nextAction")
 
 GROUPS = {
     "CURATED": 16, "CUSTOM": 20, "FREE_CODE": 8,
@@ -119,6 +122,32 @@ def validate_frozen():
         require(not {"status", "result", "actualResult", "passed", "scores"} & row.keys(),
                 f"{key} 冻结定义不得写入执行结果")
     require(subset == SUBSET, f"模型子集分布错误 {dict(subset)}，应为 {SUBSET}")
+    return rows
+
+
+def validate_rubric_template(frozen_rows):
+    rows = json.loads(RUBRIC_TEMPLATE.read_text(encoding="utf-8"))
+    subset = {row["caseId"] for row in frozen_rows if row["inModelEvalSubset"]}
+    expected_pairs = {(case_id, cfg) for case_id in subset for cfg in CONFIGS}
+    require(isinstance(rows, list) and len(rows) == len(expected_pairs),
+            f"评分模板应为 {len(expected_pairs)} 条记录的数组")
+    seen = set()
+    for index, row in enumerate(rows, 1):
+        require(isinstance(row, dict), f"评分模板第 {index} 条必须是对象")
+        case_id, cfg = row.get("caseId"), row.get("config")
+        require((case_id, cfg) in expected_pairs, f"评分模板第 {index} 条 caseId/config 非法 {(case_id, cfg)!r}")
+        require((case_id, cfg) not in seen, f"评分模板重复记录 {(case_id, cfg)!r}")
+        seen.add((case_id, cfg))
+        status = row.get("status")
+        require(status in ("NOT_EXECUTED", "SCORED", "SKIPPED", "BLOCKED"),
+                f"评分模板 {case_id}/{cfg} status 非法 {status!r}")
+        scores = row.get("scores")
+        require(isinstance(scores, dict) and set(scores) == set(DIMENSIONS),
+                f"评分模板 {case_id}/{cfg} scores 必须包含四项维度")
+        if status == "NOT_EXECUTED":
+            require(all(value is None for value in scores.values()),
+                    f"评分模板 {case_id}/{cfg} 未执行时四项分数应为 null")
+    require(seen == expected_pairs, "评分模板未完整覆盖 16×3 组合")
     return rows
 
 
@@ -308,6 +337,14 @@ def main():
     except (OSError, ValueError) as exc:
         print(f"[失败] {MANIFEST.name} {exc}", file=sys.stderr)
         failed = True
+    frozen_rows = [c for c in cases if "inModelEvalSubset" in c]
+    if frozen_rows:
+        try:
+            template_rows = validate_rubric_template(frozen_rows)
+            print(f"[通过] 评分模板 {len(template_rows)} 份（16×3），与冻结模型子集及四维量表一致")
+        except (OSError, ValueError) as exc:
+            print(f"[失败] {RUBRIC_TEMPLATE.name} {exc}", file=sys.stderr)
+            failed = True
     return int(failed or (args.strict_docs and not docs_ok))
 
 
