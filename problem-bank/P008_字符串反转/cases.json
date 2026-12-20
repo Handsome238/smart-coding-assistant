@@ -1,0 +1,70 @@
+{
+  "problemId": "P008",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P008-T01",
+      "description": "普通英文单词",
+      "input": {
+        "s": "hello"
+      },
+      "expected": "olleh"
+    },
+    {
+      "caseId": "P008-T02",
+      "description": "包含大写字母",
+      "input": {
+        "s": "AbCd"
+      },
+      "expected": "dCbA"
+    },
+    {
+      "caseId": "P008-T03",
+      "description": "包含数字字符",
+      "input": {
+        "s": "a1b2"
+      },
+      "expected": "2b1a"
+    },
+    {
+      "caseId": "P008-T04",
+      "description": "包含空格",
+      "input": {
+        "s": "hi there"
+      },
+      "expected": "ereht ih"
+    },
+    {
+      "caseId": "P008-T05",
+      "description": "单个字符",
+      "input": {
+        "s": "x"
+      },
+      "expected": "x"
+    },
+    {
+      "caseId": "P008-T06",
+      "description": "空字符串",
+      "input": {
+        "s": ""
+      },
+      "expected": ""
+    },
+    {
+      "caseId": "P008-T07",
+      "description": "所有字符相同",
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": "aaaa"
+    },
+    {
+      "caseId": "P008-T08",
+      "description": "含标点符号",
+      "input": {
+        "s": "a,b!"
+      },
+      "expected": "!b,a"
+    }
+  ]
+}

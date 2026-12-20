@@ -1,0 +1,37 @@
+{
+  "id": "P008",
+  "title": "字符串反转",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定一个字符串 s，请返回将字符串中字符顺序反转后得到的新字符串。",
+  "constraints": [
+    "0 <= s.length() <= 100000",
+    "字符串仅包含可见 ASCII 字符"
+  ],
+  "topics": [
+    "字符串",
+    "双指针",
+    "字符处理"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "s",
+        "type": "String"
+      }
+    ],
+    "returnType": "String"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}
