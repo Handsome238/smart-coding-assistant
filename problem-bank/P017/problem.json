@@ -1,0 +1,36 @@
+{
+  "id": "P017",
+  "title": "计算数组中偶数元素之和",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定整数数组 nums，返回所有偶数元素之和。",
+  "constraints": [
+    "输入满足题目描述中的合法范围。",
+    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+  ],
+  "topics": [
+    "数组",
+    "条件求和"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "sumEven",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "long"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}
