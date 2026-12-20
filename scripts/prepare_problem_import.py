@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Prepare problem-bank/Pxxx content for the published_problem table.
+
+This script DOES NOT connect to or modify the database. It:
+  1. reads problem.json, cases.json, Solution.java and verification.md;
+  2. validates and converts them to the four JSON columns expected by the backend;
+  3. writes one payload.json per problem and a review-only SQL file.
+
+Run from the repository root:
+    python scripts/prepare_problem_import.py
+    python scripts/prepare_problem_import.py --problem P004
+    python scripts/prepare_problem_import.py --public-count 3
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BANK_DIR = ROOT / "problem-bank"
+DEFAULT_OUTPUT_DIR = ROOT / "scripts" / "generated"
+
+JAVA_INT_MIN = -2147483648
+JAVA_INT_MAX = 2147483647
+
+
+class ImportPreparationError(Exception):
+    """Raised when source problem content cannot be converted safely."""
+
+
+def read_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError as exc:
+        raise ImportPreparationError(f"缺少文件：{path.relative_to(ROOT)}") from exc
+    except json.JSONDecodeError as exc:
+        raise ImportPreparationError(
+            f"JSON 格式错误：{path.relative_to(ROOT)}，"
+            f"第 {exc.lineno} 行第 {exc.colno} 列：{exc.msg}"
+        ) from exc
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8-sig").strip()
+    except FileNotFoundError as exc:
+        raise ImportPreparationError(f"缺少文件：{path.relative_to(ROOT)}") from exc
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ImportPreparationError(message)
+
+
+def java_type_to_schema(java_type: str) -> dict[str, Any]:
+    """Convert the Java types supported by the current exercise backend."""
+    if java_type == "int":
+        return {
+            "type": "integer",
+            "minimum": JAVA_INT_MIN,
+            "maximum": JAVA_INT_MAX,
+        }
+    if java_type == "int[]":
+        return {
+            "type": "array",
+            "items": {
+                "type": "integer",
+                "minimum": JAVA_INT_MIN,
+                "maximum": JAVA_INT_MAX,
+            },
+        }
+    if java_type == "long":
+        return {"type": "integer"}
+    if java_type == "long[]":
+        return {"type": "array", "items": {"type": "integer"}}
+    if java_type == "boolean":
+        return {"type": "boolean"}
+    if java_type == "String":
+        return {"type": "string"}
+    if java_type == "String[]":
+        return {"type": "array", "items": {"type": "string"}}
+    raise ImportPreparationError(
+        f"暂不支持 Java 类型：{java_type}。请先确认后端支持的类型，再扩展脚本。"
+    )
+
+
+def normalize_cases(raw: Any) -> list[dict[str, Any]]:
+    """
+    Accept either a bare array or an object containing `cases`.
+    The source files currently do not need to include visibility/comparator;
+    these are added according to the documented import contract.
+    """
+    if isinstance(raw, list):
+        cases = raw
+    elif isinstance(raw, dict) and isinstance(raw.get("cases"), list):
+        cases = raw["cases"]
+    else:
+        raise ImportPreparationError(
+            "cases.json 顶层必须是数组，或包含 cases 数组的对象。"
+        )
+
+    normalized: list[dict[str, Any]] = []
+    for index, case in enumerate(cases, start=1):
+        require(isinstance(case, dict), f"第 {index} 个测试用例不是 JSON 对象。")
+
+        case_id = case.get("caseId", case.get("id", f"T{index:02d}"))
+        require(isinstance(case_id, str) and case_id.strip(),
+                f"第 {index} 个测试用例缺少有效的 caseId/id。")
+
+        require("input" in case, f"测试用例 {case_id} 缺少 input。")
+        require("expected" in case, f"测试用例 {case_id} 缺少 expected。")
+
+        normalized.append({
+            "caseId": case_id,
+            "visibility": case.get("visibility"),  # assigned later if absent
+            "input": case["input"],
+            "expected": case["expected"],
+            "comparator": case.get("comparator"),
+        })
+    require(bool(normalized), "cases.json 中没有测试用例。")
+    return normalized
+
+
+def get_parameters(entry: dict[str, Any]) -> list[dict[str, Any]]:
+    params = entry.get("parameters")
+    require(isinstance(params, list) and params,
+            "entrySpec.parameters 必须是非空数组。")
+    for param in params:
+        require(isinstance(param, dict), "entrySpec.parameters 中存在非对象项。")
+        require(isinstance(param.get("name"), str) and param["name"],
+                "入口参数缺少 name。")
+        require(isinstance(param.get("type"), str) and param["type"],
+                f"入口参数 {param.get('name')} 缺少 type。")
+    return params
+
+
+def build_schemas(entry: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    params = get_parameters(entry)
+    properties: dict[str, Any] = {}
+    required: list[str] = []
+
+    for param in params:
+        name = param["name"]
+        require(name not in properties, f"入口参数名称重复：{name}")
+        properties[name] = java_type_to_schema(param["type"])
+        required.append(name)
+
+    input_schema = {
+        "type": "object",
+        "properties": properties,
+        "required": required,
+        "additionalProperties": False,
+    }
+    output_schema = java_type_to_schema(entry.get("returnType", ""))
+    return input_schema, output_schema
+
+
+def build_java_template(entry: dict[str, Any]) -> str:
+    params = get_parameters(entry)
+    return_type = entry.get("returnType")
+    method_name = entry.get("methodName")
+    require(isinstance(return_type, str) and return_type,
+            "entrySpec.returnType 缺失。")
+    require(isinstance(method_name, str) and re.fullmatch(r"[A-Za-z_$][\w$]*", method_name),
+            "entrySpec.methodName 不合法。")
+
+    parameter_text = ", ".join(
+        f"{param['type']} {param['name']}" for param in params
+    )
+    return (
+        "class Solution {\n"
+        f"    public static {return_type} {method_name}({parameter_text}) {{\n"
+        "        // TODO: 在此实现算法\n"
+        "        throw new UnsupportedOperationException(\"Not implemented\");\n"
+        "    }\n"
+        "}\n"
+    )
+
+
+def validate_reference_signature(source: str, entry: dict[str, Any], problem_id: str) -> None:
+    require("class Solution" in source,
+            f"{problem_id}/Solution.java 中没有找到 class Solution。")
+    method_name = entry.get("methodName")
+    require(isinstance(method_name, str) and method_name,
+            f"{problem_id} 的 entrySpec.methodName 缺失。")
+    # A lightweight presence check only; it is not a Java compiler.
+    signature_pattern = re.compile(
+        r"\b" + re.escape(method_name) + r"\s*\("
+    )
+    require(bool(signature_pattern.search(source)),
+            f"{problem_id}/Solution.java 中没有找到方法 {method_name}。")
+
+
+def sql_string(value: str) -> str:
+    """Escape a value as a portable SQL single-quoted string literal."""
+    return "'" + value.replace("'", "''") + "'"
+
+
+def compact_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def prepare_one(
+    problem_dir: Path,
+    public_count: int,
+    default_difficulty: str,
+    confirm_constraints: bool,
+) -> tuple[dict[str, Any], list[str]]:
+    problem_id = problem_dir.name
+    warnings: list[str] = []
+
+    problem = read_json(problem_dir / "problem.json")
+    raw_cases = read_json(problem_dir / "cases.json")
+    source = read_text(problem_dir / "Solution.java")
+    verification = read_text(problem_dir / "verification.md")
+
+    require(isinstance(problem, dict), f"{problem_id}/problem.json 顶层必须是对象。")
+    require(problem.get("id") == problem_id,
+            f"{problem_id}/problem.json 的 id 应为 {problem_id}，实际为 {problem.get('id')}。")
+
+    problem_version = problem.get("problemVersion", 1)
+    test_version = problem.get("testVersion", 1)
+    require(isinstance(problem_version, int) and problem_version > 0,
+            f"{problem_id} 的 problemVersion 必须是正整数。")
+    require(isinstance(test_version, int) and test_version > 0,
+            f"{problem_id} 的 testVersion 必须是正整数。")
+
+    entry = problem.get("entrySpec")
+    require(isinstance(entry, dict), f"{problem_id} 缺少 entrySpec。")
+    require(entry.get("mode") == "JAVA_METHOD",
+            f"{problem_id} 当前只处理 entrySpec.mode = JAVA_METHOD。")
+    require(entry.get("className") == "Solution",
+            f"{problem_id} 的 entrySpec.className 应为 Solution。")
+
+    input_schema, output_schema = build_schemas(entry)
+    constraints = problem.get("constraints", [])
+    if isinstance(constraints, dict):
+        # Convert key/value constraints into readable strings without inventing rules.
+        constraints = [f"{key}: {value}" for key, value in constraints.items()]
+    require(isinstance(constraints, list)
+            and all(isinstance(item, str) and item.strip() for item in constraints),
+            f"{problem_id} 的 constraints 必须是字符串数组（或键值对象）。")
+
+    title = problem.get("title")
+    statement = problem.get("statement")
+    require(isinstance(title, str) and title.strip(), f"{problem_id} 缺少 title。")
+    require(isinstance(statement, str) and statement.strip(), f"{problem_id} 缺少 statement。")
+
+    definition = {
+        "title": title,
+        "statement": statement,
+        "entrySpec": entry,
+        "inputSchema": input_schema,
+        "outputSchema": output_schema,
+        "constraints": constraints,
+        "constraintsConfirmed": bool(confirm_constraints),
+        "constraintSchema": None,
+    }
+
+    raw_metadata = problem.get("metadata", {})
+    require(isinstance(raw_metadata, dict), f"{problem_id} 的 metadata 必须是对象。")
+    difficulty = problem.get("difficulty", raw_metadata.get("difficulty", default_difficulty))
+    require(difficulty in {"BASIC", "CORE", "ADVANCED"},
+            f"{problem_id} 的 difficulty 必须是 BASIC、CORE 或 ADVANCED。")
+    topics = problem.get("topics", raw_metadata.get("topics", []))
+    require(isinstance(topics, list)
+            and all(isinstance(topic, str) for topic in topics),
+            f"{problem_id} 的 topics 必须是字符串数组。")
+
+    cases = normalize_cases(raw_cases)
+    # comparator 可能是字符串，也可能是对象，例如：
+    # {"type": "EXACT_JSON", "ignoreOneFinalNewline": false}
+    # 必须保留对象中的配置，不能只取 type，否则会丢失比较选项。
+    global_comparator = problem.get("comparator")
+    require(
+        isinstance(global_comparator, (str, dict)) and bool(global_comparator),
+        f"{problem_id}/problem.json 缺少有效的题目级 comparator。"
+    )
+
+    for index, case in enumerate(cases):
+        if case["visibility"] is None:
+            case["visibility"] = "PUBLIC" if index < public_count else "HIDDEN"
+
+        require(
+            case["visibility"] in {"PUBLIC", "HIDDEN"},
+            f"{problem_id}/{case['caseId']} 的 visibility 必须是 PUBLIC 或 HIDDEN。"
+        )
+
+        # 优先使用测试用例自己的 comparator；没有时继承 problem.json。
+        if case["comparator"] is None:
+            case["comparator"] = global_comparator
+
+        comparator = case["comparator"]
+        require(
+            (isinstance(comparator, str) and bool(comparator.strip()))
+            or (isinstance(comparator, dict) and bool(comparator)),
+            f"{problem_id}/{case['caseId']} 缺少有效 comparator。"
+        )
+
+    validate_reference_signature(source, entry, problem_id)
+
+    template = problem.get("template", raw_metadata.get("template"))
+    if not isinstance(template, str) or not template.strip():
+        template = build_java_template(entry)
+        warnings.append(f"{problem_id}: metadata.template 未提供，已根据 entrySpec 生成基础 Java 模板。")
+
+    metadata = {
+        "difficulty": difficulty,
+        "topics": topics,
+        "template": template,
+    }
+    # Preserve the supported optional metadata without inventing extra semantics.
+    if "equalLength" in raw_metadata:
+        metadata["equalLength"] = raw_metadata["equalLength"]
+    if "strictlyIncreasing" in raw_metadata:
+        metadata["strictlyIncreasing"] = raw_metadata["strictlyIncreasing"]
+
+    reference = {
+        "source": source,
+        "explanation": verification,
+    }
+
+    payload = {
+        "problemId": problem_id,
+        "problemVersion": problem_version,
+        "testVersion": test_version,
+        "definition_json": definition,
+        "metadata_json": metadata,
+        "suite_json": cases,
+        "reference_json": reference,
+    }
+
+    if not confirm_constraints:
+        warnings.append(
+            f"{problem_id}: constraintsConfirmed=false；完成约束复核后，"
+            "再使用 --confirm-constraints 重新生成正式候选数据。"
+        )
+
+    return payload, warnings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="将 problem-bank/Pxxx 转换为 published_problem 导入预览数据（不连接数据库）。"
+    )
+    parser.add_argument("--problem", help="只处理指定题目，例如 P004；默认处理 P001-P006。")
+    parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR),
+                        help="输出目录，默认 scripts/generated。")
+    parser.add_argument("--public-count", type=int, default=2,
+                        help="对未指定 visibility 的用例，前 N 个设为 PUBLIC，其余设为 HIDDEN（默认 2）。")
+    parser.add_argument("--difficulty", choices=["BASIC", "CORE", "ADVANCED"],
+                        default="BASIC",
+                        help="题目文件未填写 difficulty 时采用的临时默认值（默认 BASIC）。")
+    parser.add_argument("--confirm-constraints", action="store_true",
+                        help="确认题目约束已人工复核；否则 constraintsConfirmed=false。")
+    args = parser.parse_args()
+
+    if args.public_count < 0:
+        parser.error("--public-count 不能小于 0")
+
+    output_dir = Path(args.output_dir).resolve()
+    selected = [args.problem] if args.problem else [f"P{i:03d}" for i in range(1, 7)]
+
+    prepared: list[dict[str, Any]] = []
+    all_warnings: list[str] = []
+    errors: list[str] = []
+
+    for problem_id in selected:
+        problem_dir = BANK_DIR / problem_id
+        if not problem_dir.is_dir():
+            errors.append(f"{problem_id}: 目录不存在：{problem_dir}")
+            continue
+        try:
+            payload, warnings = prepare_one(
+                problem_dir=problem_dir,
+                public_count=args.public_count,
+                default_difficulty=args.difficulty,
+                confirm_constraints=args.confirm_constraints,
+            )
+            prepared.append(payload)
+            all_warnings.extend(warnings)
+            print(f"[OK] {problem_id}: 已完成转换，测试用例 {len(payload['suite_json'])} 个")
+        except ImportPreparationError as exc:
+            errors.append(f"{problem_id}: {exc}")
+            print(f"[ERROR] {problem_id}: {exc}", file=sys.stderr)
+
+    if errors:
+        print("\n存在错误，未生成完整 SQL。请先修复以上问题。", file=sys.stderr)
+        return 1
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    for payload in prepared:
+        problem_output = output_dir / payload["problemId"]
+        problem_output.mkdir(parents=True, exist_ok=True)
+        (problem_output / "payload.json").write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    sql_lines = [
+        "-- REVIEW ONLY: 本文件由 prepare_problem_import.py 生成。",
+        "-- 执行前请确认题目内容、难度、PUBLIC/HIDDEN 划分、参考答案和约束均已审核。",
+        "-- 使用普通 INSERT；若相同 (problem_id, problem_version) 已存在，数据库会报主键冲突。",
+        "",
+    ]
+    for payload in prepared:
+        values = [
+            sql_string(payload["problemId"]),
+            str(payload["problemVersion"]),
+            str(payload["testVersion"]),
+            sql_string(compact_json(payload["definition_json"])),
+            sql_string(compact_json(payload["metadata_json"])),
+            sql_string(compact_json(payload["suite_json"])),
+            sql_string(compact_json(payload["reference_json"])),
+        ]
+        sql_lines.append(
+            "INSERT INTO published_problem "
+            "(problem_id, problem_version, test_version, definition_json, "
+            "metadata_json, suite_json, reference_json)\nVALUES ("
+            + ", ".join(values)
+            + ");\n"
+        )
+
+    (output_dir / "import-problems.sql").write_text(
+        "\n".join(sql_lines), encoding="utf-8"
+    )
+
+    print(f"\n完成：{len(prepared)} 道题。")
+    print(f"输出目录：{output_dir}")
+    print(f"SQL 预览：{output_dir / 'import-problems.sql'}")
+
+    if all_warnings:
+        print("\n提醒：")
+        for warning in all_warnings:
+            print(f"- {warning}")
+
+    print("\n注意：本脚本只生成 payload 和 SQL，不会执行 SQL，也不会连接数据库。")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

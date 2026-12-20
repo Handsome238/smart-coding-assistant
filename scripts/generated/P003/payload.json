@@ -1,0 +1,177 @@
+{
+  "problemId": "P003",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "回文判断",
+    "statement": "给定一个仅由小写英文字母组成的非空字符串 s，请判断它是否为回文串。若字符串正读和反读完全相同，返回 true；否则返回 false。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "String"
+        }
+      ],
+      "returnType": "boolean"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "s"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "boolean"
+    },
+    "constraints": [
+      "1 <= s.length() <= 100000",
+      "s 仅包含小写英文字母 a-z"
+    ],
+    "constraintsConfirmed": true,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "BASIC",
+    "topics": [
+      "字符串",
+      "双指针",
+      "条件判断"
+    ],
+    "template": "class Solution {\n    public static boolean solve(String s) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P003-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "level"
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "abba"
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "hello"
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "a"
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "aa"
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "ab"
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "aaaaaa"
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "abcda"
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T09",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba"
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P003-T10",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbx"
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 判断字符串是否为回文串。\n     *\n     * @param s 仅包含小写英文字母的非空字符串\n     * @return 如果是回文串则返回true，否则返回false\n     */\n    public static boolean solve(String s) {\n        int left = 0;\n        int right = s.length() - 1;\n\n        while (left < right) {\n            if (s.charAt(left) != s.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n\n        return true;\n    }\n}",
+    "explanation": "# P003 回文判断——验证记录\n\n## 一、题目基本信息\n\n- 题目编号：P003\n- 题目名称：回文判断\n- 参考语言：Java\n- 参考类名：Solution\n- 方法名称：solve\n- 发布状态：DRAFT\n\n## 二、参考解说明\n\n程序使用双指针判断字符串是否为回文串。左指针从字符串开头出发，右指针从字符串末尾出发，逐一比较对应字符。\n\n如果发现两个字符不同，立即返回 false；如果指针相遇或交错仍未发现不同字符，则返回 true。\n\n时间复杂度：O(n)。\n\n空间复杂度：O(1)。\n\n## 三、测试用例设计\n\n本题设计了10个候选测试用例，覆盖：\n\n1. 奇数长度回文串。\n2. 偶数长度回文串。\n3. 普通非回文串。\n4. 只有一个字符。\n5. 两个相同字符。\n6. 两个不同字符。\n7. 所有字符相同。\n8. 首尾字符不同。\n9. 较长回文串。\n10. 较长非回文串。\n\n## 四、参考解检查记录\n\n检查方法：\n\n- 检查左右指针是否分别从字符串两端开始。\n- 检查每次比较的字符位置是否正确。\n- 检查发现不相等时是否返回 false。\n- 检查遍历完成后是否返回 true。\n\n目前已完成人工代码检查和测试用例设计。\n\n实际编译、测试用例批量运行及导入工具验证：待验证。\n\n## 五、边界情况分析\n\n- 字符串长度为1时，直接返回 true。\n- 字符串长度为2且字符相同时，返回 true。\n- 字符串长度为2且字符不同时，返回 false。\n- 奇数长度字符串的中间字符无需额外比较。\n- 较长字符串可通过双指针在线性时间内完成判断。\n\n## 六、错误程序检查\n\n目前尚未实际编写、编译和运行错误程序，因此不能认定测试用例已经成功发现错误。\n\n后续可针对以下错误设计检查：\n\n- 只比较部分字符，未完成全部必要比较。\n- 左右指针移动方向或位置错误。\n- 发现字符不相等后仍返回 true。\n\n错误程序检查结果：待验证。\n\n## 七、结论\n\nP003 已完成题目描述、输入约束、Java参考解和候选测试用例设计。\n\n当前仍处于草稿阶段，尚需结合项目导入工具完成格式兼容性检查、实际运行和测试验证，验证通过后再考虑发布。"
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "problemId": "P004",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "二分查找",
+    "statement": "给定一个按非递减顺序排列的整数数组 nums 和一个整数 target，请使用二分查找确定 target 在数组中第一次出现的位置。如果 target 不存在于数组中，返回 -1。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          }
+        },
+        "target": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "nums",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-2147483648 <= nums[i] <= 2147483647",
+      "-2147483648 <= target <= 2147483647",
+      "nums 按非递减顺序排列"
+    ],
+    "constraintsConfirmed": true,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "BASIC",
+    "topics": [
+      "数组",
+      "二分查找",
+      "循环"
+    ],
+    "template": "class Solution {\n    public static int solve(int[] nums, int target) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P004-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "target": 5
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "target": 2
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "target": 8
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "target": 1
+      },
+      "expected": -1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "target": 11
+      },
+      "expected": -1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          6
+        ],
+        "target": 6
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          6
+        ],
+        "target": 4
+      },
+      "expected": -1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          2,
+          4,
+          5
+        ],
+        "target": 2
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T09",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -9,
+          -5,
+          -1,
+          0,
+          4,
+          8
+        ],
+        "target": -1
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P004-T10",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2147483648,
+          -1,
+          0,
+          2147483647
+        ],
+        "target": 2147483647
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 使用二分查找返回 target 第一次出现的位置，不存在则返回 -1。\n     *\n     * @param nums 按非递减顺序排列的整数数组\n     * @param target 需要查找的目标值\n     * @return target 第一次出现的下标；不存在时返回 -1\n     */\n    public static int solve(int[] nums, int target) {\n        int left = 0;\n        int right = nums.length - 1;\n        int answer = -1;\n\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n\n            if (nums[mid] == target) {\n                answer = mid;\n                right = mid - 1;\n            } else if (nums[mid] < target) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n\n        return answer;\n    }\n}",
+    "explanation": "# P004 二分查找——验证记录\n\n## 一、题目基本信息\n\n- 题目编号：P004\n- 题目名称：二分查找\n- 参考语言：Java\n- 参考类名：Solution\n- 方法名称：solve\n- 发布状态：DRAFT\n\n## 二、参考解说明\n\n程序使用二分查找在按非递减顺序排列的数组中查找目标值。\n\n每次计算中间位置 mid：\n- 如果 nums[mid] 小于 target，则继续查找右半部分。\n- 如果 nums[mid] 大于 target，则继续查找左半部分。\n- 如果相等，记录当前位置，并继续向左查找，以确保返回第一次出现的位置。\n\n如果查找结束仍未找到目标值，则返回 -1。\n\n时间复杂度：O(log n)。\n\n空间复杂度：O(1)。\n\n## 三、测试用例设计\n\n本题设计了10个候选测试用例，覆盖：\n\n1. 目标值位于数组中间。\n2. 目标值位于数组首位。\n3. 目标值位于数组末位。\n4. 目标值小于数组所有元素。\n5. 目标值大于数组所有元素。\n6. 单元素数组查找成功。\n7. 单元素数组查找失败。\n8. 存在重复目标值，返回第一次出现的位置。\n9. 包含负数和零。\n10. 包含整数边界值。\n\n## 四、参考解检查记录\n\n检查方法：\n\n- 检查数组是否按非递减顺序作为输入前提。\n- 检查中间位置计算是否使用 left + (right - left) / 2。\n- 检查左右边界更新是否正确。\n- 检查找到目标值后是否继续向左查找第一次出现的位置。\n- 检查未找到时是否返回 -1。\n\n目前已完成人工代码检查和测试用例设计。\n\n实际编译、测试用例批量运行及导入工具验证：待验证。\n\n## 五、边界情况分析\n\n- 目标值位于数组首位或末位时，应正确返回对应下标。\n- 目标值不存在时，应返回 -1。\n- 数组只有一个元素时，应正确处理查找成功和失败两种情况。\n- 数组存在多个相同目标值时，应返回第一次出现的位置。\n- 使用整数边界值时，中间位置计算避免了 left + right 可能产生的溢出。\n\n## 六、错误程序检查\n\n目前尚未实际编写、编译和运行错误程序，因此不能认定测试用例已经成功发现错误。\n\n后续可针对以下错误设计检查：\n\n- 将 left <= right 错误写成 left < right。\n- 更新左右边界时遗漏加一或减一，导致死循环或漏查。\n- 找到目标值后直接返回，未保证返回第一次出现的位置。\n- 将未找到的返回值错误设置为0。\n\n错误程序检查结果：待验证。\n\n## 七、结论\n\nP004 已完成题目描述、输入约束、Java参考解和候选测试用例设计。\n\n当前仍处于草稿阶段，尚需结合项目导入工具完成格式兼容性检查、实际运行和测试验证，验证通过后再考虑发布。"
+  }
+}
