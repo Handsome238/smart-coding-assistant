@@ -15,7 +15,7 @@
 | [backend/.../ProblemImportAndFixesRegressionTest.java](../backend/src/test/java/cn/edu/smartcoding/backend/ProblemImportAndFixesRegressionTest.java) | E 复验与题包测试，核对 `E-01`/`E-02`/`E-06` 修复、无证据对照模式、真实 `import-problems.sql` 防泄露，以及 `P001`–`P030` 全量 30 题 172 条用例实编批跑 |
 | [runner-java/.../RunnerContractBoundaryTest.java](../runner-java/src/test/java/cn/edu/smartcoding/runner/RunnerContractBoundaryTest.java) | E 执行器契约测试，通过随机端口 HTTP 请求核对四条内部路由、错误响应、请求编号和 4 MiB 上限 |
 | `scripts/` | 案例、样本、评分模板与文档校验（`validate_evaluation.py`），30 题题库契约与实编巡检（`audit_problem_bank.py`），16×3 模型对照采集（`run_model_eval.py`），以及四口径统计汇总（`summarize_results.py`） |
-| [E-handoff.md](E-handoff.md) | E 部分跨模块交接文档，含三轮交付清单、实测基线、`E-01`–`E-16` 缺陷状态、分成员指引与一键复现命令 |
+| [E-handoff.md](E-handoff.md) | E 部分跨模块交接文档（问题优先速查表、分成员待修清单、实测基线与一键复现命令） |
 | [defects.md](defects.md) | 源码缺陷、跨模块契约差异和复验状态 |
 | [results/](results/README.md) | 本地原始记录与脱敏汇总，生成文件默认由 Git 忽略 |
 
