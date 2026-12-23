@@ -53,4 +53,5 @@
 
 1. 确认三个评分资产和本说明都在 `evaluation/rubric/` 目录，且 `python evaluation/scripts/validate_evaluation.py` 校验通过。
 2. 不要把模板中的 `NOT_EXECUTED` 批量改成 `SCORED`。
-3. 真实评分完成后，可将填写好的批次评分文件传入 `python evaluation/scripts/summarize_results.py --model-results <评分文件.json>` 汇总均分。
+3. 严禁将模拟评分混入这 48 条正式记录；如需演练评分流程，须另存到明确标注 `SIMULATED` 的独立文件（已由原 `evaluation/simulation/` 合并归口，避免双份相同模板并存）。
+4. 真实评分完成后，可将填写好的批次评分文件传入 `python evaluation/scripts/summarize_results.py --model-results <评分文件.json>` 汇总均分。

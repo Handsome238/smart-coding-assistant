@@ -417,6 +417,71 @@ class ProblemImportAndFixesRegressionTest extends WorkspaceRequests {
         assertThat(totalVerified).isEqualTo(58);
     }
 
+    // D/F full-bank verification — compile all 30 problem-bank P001-P030 solutions with JDK 21 and verify all 172 fixed cases.
+    @Test
+    void allThirtyProblemBankSolutionsCompileAndPassAllFixedCases(@TempDir Path tempDir) throws Exception {
+        var compiler = Objects.requireNonNull(ToolProvider.getSystemJavaCompiler(), "JDK 21 javac required");
+        Path bank = repoRoot().resolve("problem-bank").normalize();
+        List<Path> problemDirs;
+        try (var stream = Files.list(bank)) {
+            problemDirs = stream.filter(Files::isDirectory)
+                    .filter(p -> p.getFileName().toString().matches("^P\\d+.*"))
+                    .sorted()
+                    .toList();
+        }
+        assertThat(problemDirs).hasSize(30);
+
+        int totalVerified = 0;
+        for (Path dir : problemDirs) {
+            Path source = dir.resolve("Solution.java");
+            JsonNode problem = JSON.readTree(Files.readString(dir.resolve("problem.json"), StandardCharsets.UTF_8));
+            JsonNode casesDoc = JSON.readTree(Files.readString(dir.resolve("cases.json"), StandardCharsets.UTF_8));
+            String id = problem.path("id").asText();
+            ArrayNode cases = (ArrayNode) casesDoc.path("cases");
+            assertThat(cases).as("%s cases", id).isNotEmpty();
+
+            Path outDir = Files.createDirectories(tempDir.resolve(id));
+            int rc = compiler.run(null, null, null, "-encoding", "UTF-8", "-g", "-proc:none",
+                    "-d", outDir.toString(), source.toString());
+            assertThat(rc).as("%s Solution.java compile exit code", id).isZero();
+
+            JsonNode spec = problem.path("entrySpec");
+            String returnType = spec.path("returnType").asText();
+            ArrayNode params = (ArrayNode) spec.path("parameters");
+            Class<?>[] paramTypes = new Class<?>[params.size()];
+            for (int i = 0; i < params.size(); i++) {
+                paramTypes[i] = javaType(params.get(i).path("type").asText());
+            }
+
+            try (var loader = new URLClassLoader(new URL[]{outDir.toUri().toURL()}, null)) {
+                Class<?> cls = loader.loadClass(spec.path("className").asText());
+                Method method = cls.getMethod(spec.path("methodName").asText(), paramTypes);
+                for (JsonNode row : cases) {
+                    Object[] args = new Object[params.size()];
+                    for (int i = 0; i < params.size(); i++) {
+                        String name = params.get(i).path("name").asText();
+                        String type = params.get(i).path("type").asText();
+                        args[i] = decodeArg(type, row.path("input").get(name));
+                    }
+                    Object actual = method.invoke(null, args);
+                    JsonNode expected = row.path("expected");
+                    String caseId = row.path("caseId").asText();
+                    if ("long".equals(returnType)) {
+                        assertThat(((Number) actual).longValue()).as("%s %s", id, caseId).isEqualTo(expected.asLong());
+                    } else if ("double".equals(returnType)) {
+                        assertThat(((Number) actual).doubleValue()).as("%s %s", id, caseId)
+                                .isCloseTo(expected.asDouble(), org.assertj.core.data.Offset.offset(1e-9));
+                    } else {
+                        JsonNode actualNode = JSON.valueToTree(actual);
+                        assertThat(actualNode).as("%s %s", id, caseId).isEqualTo(expected);
+                    }
+                    totalVerified++;
+                }
+            }
+        }
+        assertThat(totalVerified).isEqualTo(172);
+    }
+
     // E handoff — MODEL_EVIDENCE_ENABLED=false excludes prior turns, evidence and userCases end-to-end.
     @Test
     void noEvidenceModeExcludesHistoryAndStillReturnsStructuredModelReply() throws Exception {
