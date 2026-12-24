@@ -42,6 +42,19 @@ import java.util.regex.Pattern;
  */
 public final class Runner {
 
+    // ---- 执行器对外结论：字段与取值一律对齐后端 RunResults.java ----
+    // 后端 FAILURES 白名单（api.md 第2章 ExecutionStatus）：命中即按该状态判负。
+    static final java.util.Set<String> FAILURES = new java.util.HashSet<String>(
+        java.util.Arrays.asList("RUNTIME_ERROR", "TIME_LIMIT", "OUTPUT_LIMIT", "MEMORY_LIMIT"));
+    static final String STATUS_OUTPUT_LIMIT = "OUTPUT_LIMIT";
+    // 判定值不再有 PASS/FAIL；后端用每例 matched 布尔 + 聚合 verdict 表达。
+    static final String V_NOT_APPLICABLE = "NOT_APPLICABLE";
+    static final String V_WRONG_ANSWER = "WRONG_ANSWER";
+    static final String V_EXPECTED_MISMATCH = "EXPECTED_MISMATCH";
+    static final String V_PASSED_TESTS = "PASSED_TESTS";
+    static final String V_PASSED_USER_TESTS = "PASSED_USER_TESTS";
+    static final String V_INCOMPLETE = "INCOMPLETE";
+
     private static final int PORT_DEFAULT = 8091;
     private static final int QUEUE_CAPACITY = 16;
     private static final int OUTPUT_LIMIT_DEFAULT = 64 * 1024;
@@ -49,7 +62,7 @@ public final class Runner {
     private static final long RUN_TIMEOUT_DEFAULT_MS = 3000L;
     private static final long COMPILE_TIMEOUT_DEFAULT_MS = 10000L;
     private static final Pattern PUBLIC_CLASS =
-            Pattern.compile("public\\s+(?:final\\s+|abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)");
+        Pattern.compile("public\\s+(?:final\\s+|abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)");
 
     private final Path workRoot;
     private final ThreadPoolExecutor pool;
@@ -60,14 +73,14 @@ public final class Runner {
     public Runner(Path workRoot) {
         this.workRoot = workRoot;
         this.pool = new ThreadPoolExecutor(2, 2, 60L, TimeUnit.SECONDS,
-                new LinkedBlockingQueue<Runnable>(QUEUE_CAPACITY),
-                new java.util.concurrent.ThreadFactory() {
-                    public Thread newThread(Runnable r) {
-                        Thread t = new Thread(r, "runner-worker-" + threadSeq.incrementAndGet());
-                        t.setDaemon(true);
-                        return t;
-                    }
-                });
+            new LinkedBlockingQueue<Runnable>(QUEUE_CAPACITY),
+            new java.util.concurrent.ThreadFactory() {
+                public Thread newThread(Runnable r) {
+                    Thread t = new Thread(r, "runner-worker-" + threadSeq.incrementAndGet());
+                    t.setDaemon(true);
+                    return t;
+                }
+            });
         this.pool.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
     }
 
@@ -76,7 +89,7 @@ public final class Runner {
     public static void main(String[] args) throws Exception {
         String mode = args.length > 0 ? args[0] : "--serve";
         Path workRoot = Paths.get(System.getProperty("runner.work",
-                System.getProperty("java.io.tmpdir") + "/runner-work"));
+            System.getProperty("java.io.tmpdir") + "/runner-work"));
         Files.createDirectories(workRoot);
         Runner runner = new Runner(workRoot);
 
@@ -109,9 +122,9 @@ public final class Runner {
         server.createContext("/internal/runner/health", new Handler(runner) {
             @Override void handle0(HttpExchange ex, String body, int[] status) throws Exception {
                 respond(ex, 200, Json.write(Json.map("ok", Boolean.TRUE,
-                        "service", "runner-java",
-                        "busy", Integer.valueOf(runner.pool.getActiveCount()),
-                        "queued", Integer.valueOf(runner.pool.getQueue().size()))));
+                    "service", "runner-java",
+                    "busy", Integer.valueOf(runner.pool.getActiveCount()),
+                    "queued", Integer.valueOf(runner.pool.getQueue().size()))));
             }
         });
         server.createContext("/internal/runner/jobs", new Handler(runner) {
@@ -190,7 +203,7 @@ public final class Runner {
         if ("TRACE".equals(mode) || "REFUTE".equals(mode)) {
             status[0] = 422;
             return error("CAPABILITY_UNSUPPORTED",
-                    mode + " is not implemented in this build; see README roadmap step 5/6");
+                mode + " is not implemented in this build; see README roadmap step 5/6");
         }
         if (!"COMPILE".equals(mode) && !"RUN".equals(mode) && !"TEST".equals(mode)) {
             status[0] = 400;
@@ -214,7 +227,7 @@ public final class Runner {
         if (!actualHash.equalsIgnoreCase(codeHash)) {
             status[0] = 409;
             return error("HASH_MISMATCH", "codeHash does not match the submitted source"
-                    + " (expected " + actualHash + ")");
+                + " (expected " + actualHash + ")");
         }
 
         Map<String, Object> entrySpec;
@@ -251,24 +264,26 @@ public final class Runner {
             }
             status[0] = 409;
             return error("IDEMPOTENCY_CONFLICT",
-                    "jobId " + jobId + " was already accepted with a different body");
+                "jobId " + jobId + " was already accepted with a different body");
         }
 
         if (cases != null) {
             Map<String, Object> suiteMeta = Json.object(req.get("testSuite"));
             jobSuiteSource = Json.getString(suiteMeta, "suiteSource",
-                    Json.getString(suiteMeta, "suiteId", "UNTAGGED"));
+                Json.getString(suiteMeta, "suiteId", "UNTAGGED"));
             jobSuiteVersion = Json.getLong(suiteMeta, "suiteVersion", 0L);
         }
 
         Map<String, Object> profile = req.get("resourceProfile") instanceof Map<?, ?>
-                ? Json.object(req.get("resourceProfile")) : new LinkedHashMap<String, Object>();
+            ? Json.object(req.get("resourceProfile")) : new LinkedHashMap<String, Object>();
         long deadlineAt = Json.getLong(req, "deadlineAt", 0L);
 
         Map<String, Object> snapshot = new LinkedHashMap<String, Object>();
         snapshot.put("jobId", jobId);
         snapshot.put("attemptId", attemptId);
         snapshot.put("mode", mode);
+        snapshot.put("testScope", Json.getString(req, "testScope", null));
+        snapshot.put("inputRef", req.get("inputRef"));
         snapshot.put("status", "QUEUED");
         snapshot.put("codeHash", actualHash);
         snapshot.put("acceptedAt", Long.valueOf(System.currentTimeMillis()));
@@ -282,7 +297,7 @@ public final class Runner {
 
         if (deadlineAt > 0 && System.currentTimeMillis() > deadlineAt) {
             finish(snapshot, "REJECTED", "DEADLINE_EXCEEDED",
-                    "deadlineAt is already in the past", null);
+                "deadlineAt is already in the past", null);
             status[0] = 202;
             return acceptedBody(jobId, attemptId, "QUEUED");
         }
@@ -321,7 +336,7 @@ public final class Runner {
 
     private String acceptedBody(String jobId, String attemptId, String status) {
         return Json.write(Json.map("jobId", jobId, "attemptId", attemptId,
-                "status", status, "pollUrl", "/internal/runner/jobs/" + jobId));
+            "status", status, "pollUrl", "/internal/runner/jobs/" + jobId));
     }
 
     // ------------------------------------------------------------- execute
@@ -348,140 +363,202 @@ public final class Runner {
 
             Map<String, Object> profile = Json.object(job.get("resourceProfile"));
             long compileTimeout = Json.getLong(profile, "compileTimeoutMillis",
-                    COMPILE_TIMEOUT_DEFAULT_MS);
+                COMPILE_TIMEOUT_DEFAULT_MS);
             long runTimeout = Json.getLong(profile, "runTimeoutMillis", RUN_TIMEOUT_DEFAULT_MS);
             int outputLimit = (int) Json.getLong(profile, "outputLimitBytes", OUTPUT_LIMIT_DEFAULT);
             String heap = Json.getString(profile, "studentHeap", "256m");
 
             CompileResult cr = compile(files, classes, compileTimeout);
             if (!cr.ok) {
-                Map<String, Object> extra = Json.map(
-                        "compileDiagnostics", cr.diagnostics,
-                        "elapsedMillis", Long.valueOf(System.currentTimeMillis() - started));
+                Map<String, Object> result = new LinkedHashMap<String, Object>();
+                result.put("diagnostics", parseDiagnostics(cr.diagnostics, dir));
+                Map<String, Object> extra = new LinkedHashMap<String, Object>();
+                extra.put("executionStatus", "COMPILE_ERROR");
+                extra.put("verdict", "COMPILE_ERROR");
+                extra.put("result", result);
+                extra.put("elapsedMillis", Long.valueOf(System.currentTimeMillis() - started));
                 finish(job, "SUCCEEDED", "COMPILE_ERROR", null, extra);
-                synchronized (job) {
-                    job.put("executionStatus", "COMPILE_ERROR");
-                    if ("TEST".equals(mode)) {
-                        job.put("verdict", "COMPILE_ERROR");
-                    }
-                }
                 return;
             }
 
             if ("COMPILE".equals(mode)) {
-                Map<String, Object> extra = Json.map(
-                        "compiledFiles", Integer.valueOf(files.size()),
-                        "elapsedMillis", Long.valueOf(System.currentTimeMillis() - started));
+                Map<String, Object> result = new LinkedHashMap<String, Object>();
+                result.put("diagnostics", new ArrayList<Object>());
+                Map<String, Object> extra = new LinkedHashMap<String, Object>();
+                extra.put("executionStatus", "COMPLETED");
+                extra.put("verdict", V_NOT_APPLICABLE);
+                extra.put("result", result);
+                extra.put("compiledFiles", Integer.valueOf(files.size()));
+                extra.put("elapsedMillis", Long.valueOf(System.currentTimeMillis() - started));
                 finish(job, "SUCCEEDED", "COMPILED", null, extra);
                 return;
             }
 
             if ("RUN".equals(mode)) {
                 Map<String, Object> spec = Json.map(
-                        "mode", Json.getString(entrySpec, "mode", "JAVA_METHOD"),
-                        "className", Json.getString(entrySpec, "className", "Solution"),
-                        "methodName", entrySpec.get("methodName"),
-                        "parameters", entrySpec.get("parameters"),
-                        "returnType", entrySpec.getOrDefault("returnType", "void"),
-                        "input", inputText == null ? Json.map() : Json.parseObject(inputText),
-                        "stdin", Json.getString(entrySpec, "stdin", ""),
-                        "args", entrySpec.getOrDefault("args", Json.list()),
-                        "outputLimitBytes", Integer.valueOf(outputLimit));
+                    "mode", Json.getString(entrySpec, "mode", "JAVA_METHOD"),
+                    "className", Json.getString(entrySpec, "className", "Solution"),
+                    "methodName", entrySpec.get("methodName"),
+                    "parameters", entrySpec.get("parameters"),
+                    "returnType", entrySpec.getOrDefault("returnType", "void"),
+                    "input", inputText == null ? Json.map() : Json.parseObject(inputText),
+                    "stdin", Json.getString(entrySpec, "stdin", ""),
+                    "args", entrySpec.getOrDefault("args", Json.list()),
+                    "outputLimitBytes", Integer.valueOf(outputLimit));
                 RunOutcome out = invoke(dir, classes, spec, heap, runTimeout, outputLimit);
+                // 按 api.md 8.3：响应为 {executionStatus, verdict, result:{diagnostics, run}}。
+                Map<String, Object> run = new LinkedHashMap<String, Object>();
+                run.put("inputRef", job.get("inputRef"));
+                run.put("stdout", out.stdout == null ? "" : out.stdout);
+                run.put("stderr", out.message == null ? "" : out.message);
+                run.put("durationMs", Long.valueOf(out.elapsedMillis));
+                run.put("outputTruncated", Boolean.valueOf(out.truncated));
+                if ("COMPLETED".equals(out.executionStatus)) {
+                    run.put("returnValue", out.value);
+                }
+                Map<String, Object> result = new LinkedHashMap<String, Object>();
+                result.put("diagnostics", new ArrayList<Object>());
+                result.put("run", run);
+                String runVerdict = "COMPLETED".equals(out.executionStatus)
+                    ? V_NOT_APPLICABLE : out.executionStatus;
                 Map<String, Object> extra = new LinkedHashMap<String, Object>();
                 extra.put("executionStatus", out.executionStatus);
+                extra.put("verdict", runVerdict);
+                extra.put("result", result);
                 extra.put("elapsedMillis", Long.valueOf(System.currentTimeMillis() - started));
-                if (out.value != null) {
-                    extra.put("value", out.value);
-                }
-                if (out.stdout != null) {
-                    extra.put("stdout", out.stdout);
-                }
-                if (out.exceptionClass != null) {
-                    extra.put("exceptionClass", out.exceptionClass);
-                    extra.put("exceptionMessage", out.message);
-                }
-                if (out.truncated) {
-                    extra.put("outputTruncated", Boolean.TRUE);
-                }
-                finish(job, "SUCCEEDED", out.executionStatus.equals("TIME_LIMIT")
-                        ? "TIME_LIMIT" : null, null, extra);
-                synchronized (job) {
-                    job.put("executionStatus", out.executionStatus);
-                }
+                finish(job, "SUCCEEDED",
+                    "TIME_LIMIT".equals(out.executionStatus) ? "TIME_LIMIT" : null, null, extra);
                 return;
             }
 
             // TEST mode: one isolated process per case, exact compare only.
+            // 响应结构严格对齐后端 RunResults.map()：{executionStatus, verdict,
+            // result:{diagnostics, tests:{scope, caseResults[], total/executed/compared/
+            // matched/passed/comparisonTotal/observationTotal/complete, stdout, stderr,
+            // durationMs, outputTruncated}}}. 每例回显计划用例的身份字段 + matched 布尔，
+            // 聚合计数须与后端逐条核对，否则后端 throw unavailable()。
             String entryMode = Json.getString(entrySpec, "mode", "JAVA_METHOD");
-            String suiteSource = Json.getString(job, "suiteSource", "UNKNOWN");
-            List<Object> caseResults = new ArrayList<Object>();
-            int matched = 0;
-            String firstFailure = null;
+            String testScope = Json.getString(job, "testScope", "ALL");
+            boolean custom = "USER_TESTS".equals(testScope);
+            List<Object> rows = new ArrayList<Object>();
+            String overallStatus = "COMPLETED";
+            String verdict = V_NOT_APPLICABLE;
+            int executed = 0, compared = 0, matchedN = 0, eligible = 0;
+            int totalCases = suite.size();
+            String aggStdout = "", aggStderr = "";
+            boolean anyTruncated = false, anyHidden = false;
+            long durationMs = 0L;
             for (Map<String, Object> c : suite) {
                 String caseId = Json.getString(c, "caseId", "case");
-                String visibility = Json.getString(c, "visibility", "PERSONAL");
+                String visibility = Json.getString(c, "visibility", "PUBLIC");
+                boolean visible = "PUBLIC".equals(visibility);
+                if (!visible) {
+                    anyHidden = true;
+                }
                 String comparator = Json.getString(c, "comparator", "EXACT_JSON");
+                boolean compareEligible = Json.getBoolean(c, "comparisonEligible", true);
+                if (compareEligible) {
+                    eligible++;
+                }
                 Map<String, Object> spec = Json.map(
-                        "mode", entryMode,
-                        "className", Json.getString(entrySpec, "className", "Solution"),
-                        "methodName", entrySpec.get("methodName"),
-                        "parameters", entrySpec.get("parameters"),
-                        "returnType", entrySpec.getOrDefault("returnType", "void"),
-                        "input", c.get("input"),
-                        "stdin", c.get("stdin"),
-                        "args", entrySpec.getOrDefault("args", Json.list()),
-                        "outputLimitBytes", Integer.valueOf(outputLimit));
+                    "mode", entryMode,
+                    "className", Json.getString(entrySpec, "className", "Solution"),
+                    "methodName", entrySpec.get("methodName"),
+                    "parameters", entrySpec.get("parameters"),
+                    "returnType", entrySpec.getOrDefault("returnType", "void"),
+                    "input", c.get("input"),
+                    "stdin", c.get("stdin"),
+                    "args", entrySpec.getOrDefault("args", Json.list()),
+                    "outputLimitBytes", Integer.valueOf(outputLimit));
                 RunOutcome out = invoke(dir, classes, spec, heap, runTimeout, outputLimit);
-                String outcome;
-                Object actual = null;
-                if ("TIME_LIMIT".equals(out.executionStatus)) {
-                    outcome = "TIME_LIMIT";
-                } else if ("RUNTIME_ERROR".equals(out.executionStatus)) {
-                    outcome = "RUNTIME_ERROR";
-                } else if ("OUTPUT_LIMIT_EXCEEDED".equals(out.executionStatus)) {
-                    outcome = "OUTPUT_LIMIT_EXCEEDED";
-                } else {
-                    actual = out.value != null ? out.value : out.stdout;
-                    outcome = exactMatch(actual, c.get("expected"), comparator) ? "MATCH" : "MISMATCH";
+                durationMs += out.elapsedMillis;
+                if (out.truncated) {
+                    anyTruncated = true;
                 }
-                if ("MATCH".equals(outcome)) {
-                    matched++;
-                } else if (firstFailure == null) {
-                    firstFailure = outcome;
+                String caseStatus = out.executionStatus;
+                if ("COMPLETED".equals(overallStatus) && !"COMPLETED".equals(caseStatus)) {
+                    overallStatus = caseStatus;
                 }
-                boolean hidden = "HIDDEN".equals(visibility);
+                if (visible && out.stdout != null && aggStdout.isEmpty()) {
+                    aggStdout = out.stdout;
+                }
+                Object actualValue = out.value != null ? out.value : out.stdout;
+                Object matched = null;
+                Map<String, Object> actualObj = null;
+                if ("COMPLETED".equals(caseStatus) && compareEligible) {
+                    boolean m = exactMatch(actualValue, c.get("expected"), comparator);
+                    matched = Boolean.valueOf(m);
+                    compared++;
+                    if (m) {
+                        matchedN++;
+                    }
+                }
+                String itemVerdict = V_NOT_APPLICABLE;
+                if (FAILURES.contains(caseStatus)) {
+                    itemVerdict = caseStatus;
+                } else if (!"COMPLETED".equals(caseStatus)) {
+                    itemVerdict = caseStatus;
+                } else if (compareEligible && matched instanceof Boolean
+                    && !((Boolean) matched).booleanValue()) {
+                    itemVerdict = custom ? V_EXPECTED_MISMATCH : V_WRONG_ANSWER;
+                }
+                if (V_NOT_APPLICABLE.equals(verdict)) {
+                    verdict = itemVerdict;
+                }
+                Object expectedProvided = c.get("expectedProvided") != null
+                    ? c.get("expectedProvided") : Boolean.valueOf(c.containsKey("expected"));
                 Map<String, Object> row = new LinkedHashMap<String, Object>();
                 row.put("caseId", caseId);
                 row.put("visibility", visibility);
-                row.put("comparator", comparator);
-                row.put("outcome", outcome);
-                row.put("expected", hidden ? null : c.get("expected"));
-                row.put("actual", hidden ? null : actual);
-                row.put("elapsedMillis", Long.valueOf(out.elapsedMillis));
-                caseResults.add(row);
+                row.put("inputRef", c.get("inputRef"));
+                row.put("comparisonEligible", Boolean.valueOf(compareEligible));
+                row.put("expectedProvided", expectedProvided);
+                row.put("expectedSource", c.get("expectedSource"));
+                row.put("verificationStatus", c.getOrDefault("verificationStatus", "UNVERIFIED"));
+                row.put("executionStatus", caseStatus);
+                row.put("matched", matched);
+                if (visible && actualObj == null && "COMPLETED".equals(caseStatus) && compareEligible) {
+                    actualObj = Json.map("executionStatus", "COMPLETED",
+                        "value", actualValue, "stderr", "");
+                }
+                row.put("actual", actualObj);
+                rows.add(row);
+                executed++;
             }
-
-            String verdict;
-            if (matched == suite.size()) {
-                verdict = "PASSED_TESTS";
-            } else if ("TIME_LIMIT".equals(firstFailure)) {
-                verdict = "TIME_LIMIT";
-            } else if ("RUNTIME_ERROR".equals(firstFailure)) {
-                verdict = "RUNTIME_ERROR";
-            } else if ("OUTPUT_LIMIT_EXCEEDED".equals(firstFailure)) {
-                verdict = "OUTPUT_LIMIT_EXCEEDED";
-            } else {
-                verdict = curatedSource(suite) ? "WRONG_ANSWER" : "EXPECTED_MISMATCH";
+            boolean complete = executed == totalCases;
+            if (!complete && (custom || V_NOT_APPLICABLE.equals(verdict))) {
+                verdict = V_INCOMPLETE;
+            } else if (V_NOT_APPLICABLE.equals(verdict) && eligible > 0
+                && matchedN == eligible && complete) {
+                if (custom) {
+                    verdict = V_PASSED_USER_TESTS;
+                } else if ("ALL".equals(testScope)) {
+                    verdict = V_PASSED_TESTS;
+                }
             }
-            Map<String, Object> extra = Json.map(
-                    "executionStatus", "COMPLETED",
-                    "verdict", verdict,
-                    "suiteSource", suiteSource,
-                    "passedCases", Integer.valueOf(matched),
-                    "totalCases", Integer.valueOf(suite.size()),
-                    "cases", caseResults,
-                    "elapsedMillis", Long.valueOf(System.currentTimeMillis() - started));
+            Map<String, Object> tests = new LinkedHashMap<String, Object>();
+            tests.put("scope", testScope);
+            tests.put("stdout", anyHidden ? "" : aggStdout);
+            tests.put("stderr", anyHidden ? "" : aggStderr);
+            tests.put("durationMs", Long.valueOf(durationMs));
+            tests.put("outputTruncated", Boolean.valueOf(anyTruncated));
+            tests.put("total", Integer.valueOf(totalCases));
+            tests.put("executed", Integer.valueOf(executed));
+            tests.put("compared", Integer.valueOf(compared));
+            tests.put("matched", Integer.valueOf(matchedN));
+            tests.put("passed", Integer.valueOf(matchedN));
+            tests.put("comparisonTotal", Integer.valueOf(eligible));
+            tests.put("observationTotal", Integer.valueOf(totalCases - eligible));
+            tests.put("complete", Boolean.valueOf(complete));
+            tests.put("caseResults", rows);
+            Map<String, Object> result = new LinkedHashMap<String, Object>();
+            result.put("diagnostics", new ArrayList<Object>());
+            result.put("tests", tests);
+            Map<String, Object> extra = new LinkedHashMap<String, Object>();
+            extra.put("executionStatus", overallStatus);
+            extra.put("verdict", verdict);
+            extra.put("result", result);
+            extra.put("elapsedMillis", Long.valueOf(System.currentTimeMillis() - started));
             finish(job, "SUCCEEDED", null, null, extra);
         } finally {
             deleteTree(dir);
@@ -509,6 +586,9 @@ public final class Runner {
         List<String> cmd = new ArrayList<String>();
         cmd.add(toolBin("javac"));
         cmd.add("-g");
+        cmd.add("-J-Duser.language=en");
+        cmd.add("-J-Duser.country=US");
+        cmd.add("-J-Dfile.encoding=UTF-8");
         cmd.add("-proc:none");
         cmd.add("-encoding");
         cmd.add("UTF-8");
@@ -526,20 +606,86 @@ public final class Runner {
         return cr;
     }
 
-    /** Keep the student-facing file name and real line numbers, drop temp paths. */
+    /**
+     * Keep the student-facing file name and real line numbers, drop temp paths.
+     * The old version only stripped a forward-slash prefix, so on Windows the
+     * back-slash temp path (C:\Users\...) leaked straight through. Both
+     * separators and any leftover ANSI colour are removed here.
+     */
     private static String scrubDiagnostics(String text, String workDir) {
+        String fwd = workDir.replace('\\', '/') + "/";
+        String back = workDir + java.io.File.separator;
         StringBuilder sb = new StringBuilder();
-        for (String line : text.split("\n")) {
+        for (String line : stripAnsi(text).split("\n")) {
             String trimmed = line.trim();
             if (trimmed.isEmpty()) {
                 continue;
             }
-            if (trimmed.startsWith("注:")) {
+            if (trimmed.startsWith("\u6ce8:")) {   // legacy Chinese javac note line
                 continue;
             }
-            sb.append(trimmed.replace(workDir + "/", "")).append('\n');
+            String clean = trimmed.replace(fwd, "").replace(back, "");
+            // absolute temp path may still appear with the opposite separator form
+            clean = stripAbsTempPath(clean);
+            sb.append(clean).append('\n');
         }
         return sb.toString().trim();
+    }
+
+    /** Remove an ANSI ESC[...m sequence anywhere in the line. */
+    private static String stripAnsi(String text) {
+        if (text == null || text.indexOf(0x1b) < 0) {
+            return text == null ? "" : text;
+        }
+        return text.replaceAll("\u001b\\[[0-9;?]*[a-zA-Z]", "");
+    }
+
+    /** Drop any remaining absolute-ish prefix up to the last path separator. */
+    private static String stripAbsTempPath(String line) {
+        // javac prints "<abs path>File.java:LINE:COL: level: msg"; keep from the file name
+        int colonFile = line.indexOf(".java");
+        if (colonFile > 0) {
+            int sep = Math.max(line.lastIndexOf('/', colonFile), line.lastIndexOf('\\', colonFile));
+            if (sep >= 0) {
+                line = line.substring(sep + 1);
+            }
+        }
+        return line;
+    }
+
+    /**
+     * Turn sanitised javac text into the structured diagnostics[] the backend
+     * expects. Each entry keeps only the bare file name, the real line/column
+     * and the level, never a host path.
+     */
+    static java.util.List<Object> parseDiagnostics(String scrubbed, Path jobDir) {
+        java.util.List<Object> out = new java.util.ArrayList<Object>();
+        Pattern diag = Pattern.compile("^(.*\\.java):(\\d+)(?::(\\d+))?:\\s*(error|warning|note):\\s*(.*)$");
+        for (String line : scrubbed.split("\n")) {
+            Matcher m = diag.matcher(line.trim());
+            if (!m.matches()) {
+                continue;
+            }
+            String file = m.group(1);
+            int dot = Math.max(file.lastIndexOf('/'), file.lastIndexOf('\\'));
+            if (dot >= 0) {
+                file = file.substring(dot + 1);
+            }
+            // 后端只接受 Solution.java / Main.java 两个学生入口文件，
+            // 且字段名为 severity/code/message/source/line/column。
+            if (!"Solution.java".equals(file) && !"Main.java".equals(file)) {
+                continue;
+            }
+            String col = m.group(3);
+            out.add(Json.map(
+                "severity", "error".equals(m.group(4)) ? "ERROR" : "WARNING",
+                "code", null,
+                "message", m.group(5).trim(),
+                "source", file,
+                "line", Integer.valueOf(Integer.parseInt(m.group(2))),
+                "column", col == null ? null : Integer.valueOf(Integer.parseInt(col))));
+        }
+        return out;
     }
 
     // -------------------------------------------------------------- invoke
@@ -589,15 +735,15 @@ public final class Runner {
             return out;
         }
         if (Files.size(resultFile) > 4L * 1024L * 1024L) {
-            out.executionStatus = "OUTPUT_LIMIT_EXCEEDED";
+            out.executionStatus = "OUTPUT_LIMIT";
             out.truncated = true;
             return out;
         }
         Map<String, Object> result = Json.parseObject(
-                new String(Files.readAllBytes(resultFile), StandardCharsets.UTF_8));
+            new String(Files.readAllBytes(resultFile), StandardCharsets.UTF_8));
         String status = Json.getString(result, "status", "SPEC_ERROR");
         if ("SPEC_ERROR".equals(status) || "NO_SUCH_METHOD".equals(status)
-                || "CAPABILITY_UNSUPPORTED".equals(status)) {
+            || "CAPABILITY_UNSUPPORTED".equals(status)) {
             out.executionStatus = "VALIDATION_ERROR";
             out.message = Json.getString(result, "message", status);
             return out;
@@ -610,7 +756,7 @@ public final class Runner {
             return out;
         }
         if (pr.truncated) {
-            out.executionStatus = "OUTPUT_LIMIT_EXCEEDED";
+            out.executionStatus = "OUTPUT_LIMIT";
             return out;
         }
         // the child stopped collecting once the byte budget was reached, so the
@@ -618,7 +764,7 @@ public final class Runner {
         if (Json.getBoolean(result, "outputTruncated", false)) {
             out.stdout = Json.getString(result, "value", "");
             out.value = out.stdout;
-            out.executionStatus = "OUTPUT_LIMIT_EXCEEDED";
+            out.executionStatus = "OUTPUT_LIMIT";
             out.truncated = true;
             return out;
         }
@@ -821,7 +967,7 @@ public final class Runner {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             for (Map<String, Object> s : sources) {
                 String content = Json.getString(s, "content", "")
-                        .replace("\r\n", "\n").replace('\r', '\n');
+                    .replace("\r\n", "\n").replace('\r', '\n');
                 digest.update(Json.getString(s, "name", "Solution.java").getBytes(StandardCharsets.UTF_8));
                 digest.update((byte) 0);
                 digest.update(content.getBytes(StandardCharsets.UTF_8));
@@ -845,7 +991,7 @@ public final class Runner {
         List<Map<String, Object>> fingerprintSource = new ArrayList<Map<String, Object>>();
         fingerprintSource.add(Json.map("name", "body.json", "content", Json.write(trimmed)));
         return jobId + "|" + attemptId + "|" + mode + "|" + codeHash + "|"
-                + hashOfSources(fingerprintSource);
+            + hashOfSources(fingerprintSource);
     }
 
     /** The executor never trusts the backend: the suite is revalidated here. */
@@ -887,13 +1033,12 @@ public final class Runner {
             String comparator = Json.getString(c, "comparator", "EXACT_JSON");
             if (!"EXACT_JSON".equals(comparator) && !"EXACT_TEXT".equals(comparator)) {
                 throw new IllegalArgumentException("case " + caseId + " uses unknown comparator "
-                        + comparator);
+                    + comparator);
             }
-            String visibility = Json.getString(c, "visibility", "PERSONAL");
-            if (!"CURATED".equals(visibility) && !"PERSONAL".equals(visibility)
-                    && !"HIDDEN".equals(visibility)) {
+            String visibility = Json.getString(c, "visibility", "PUBLIC");
+            if (!"PUBLIC".equals(visibility) && !"HIDDEN".equals(visibility)) {
                 throw new IllegalArgumentException("case " + caseId + " has illegal visibility "
-                        + visibility);
+                    + visibility);
             }
             bytes += Json.write(c).length();
             if (!c.containsKey("expected") && !"HIDDEN".equals(visibility)) {
@@ -922,7 +1067,7 @@ public final class Runner {
     }
 
     private ProcessResult launch(List<String> cmd, Path cwd, long timeoutMs, int outputLimit)
-            throws Exception {
+        throws Exception {
         ProcessBuilder pb = new ProcessBuilder(cmd);
         pb.directory(cwd.toFile());
         pb.redirectErrorStream(false);
@@ -944,7 +1089,7 @@ public final class Runner {
             while (System.currentTimeMillis() < deadline) {
                 try {
                     result.exitCode = process.waitFor(200L, TimeUnit.MILLISECONDS)
-                            ? process.exitValue() : result.exitCode;
+                        ? process.exitValue() : result.exitCode;
                     if (!process.isAlive()) {
                         break;
                     }
@@ -1033,7 +1178,7 @@ public final class Runner {
     private static String toolBin(String tool) {
         String home = System.getProperty("java.home");
         java.io.File direct = new java.io.File(home + java.io.File.separator + "bin"
-                + java.io.File.separator + tool);
+            + java.io.File.separator + tool);
         if (direct.exists()) {
             return direct.getAbsolutePath();
         }
@@ -1101,7 +1246,7 @@ public final class Runner {
          */
         static String classpath() {
             String location = Runner.class.getProtectionDomain().getCodeSource()
-                    .getLocation().getPath();
+                .getLocation().getPath();
             while (location.length() > 1 && location.endsWith("/")) {
                 location = location.substring(0, location.length() - 1);
             }
