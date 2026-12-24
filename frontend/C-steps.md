@@ -65,7 +65,7 @@ npm.cmd run dev
 
 1. 检查“整理题意”中的标题和说明。必要时点“从原题面填入”。选 Solution 静态方法，方法名填 `count`，返回类型选 `int`。依次添加 `nums: int[]`、`k: int`。约束每行一条，例如“允许负数”。
 2. 展开输入输出格式，核对参数名。勾选核对框，依次点击“保存题意定义”和“确认题意并创建版本”。此时题意 v1、测试 v1，用例数为零。
-3. 另可新建 Main 程序题，输入固定为 stdin、输出为 stdout。重新确认时需选择空测试集或明确重新确认全部当前用例，新入口必须兼容所选测试。
+3. 另可新建 Main 程序题，输入固定为 stdin、输出为 stdout。重新确认时需选择不保留原用例或明确重新确认全部当前用例，新入口必须兼容所选测试。
 
 ### C04 编辑与恢复测试
 
@@ -135,6 +135,8 @@ npm.cmd test -- tests/submissions.test.ts
 
 ### C10 题意提取和分级辅导
 
+刷新恢复、采纳模型用例与版本来源的复测步骤见 [E-18 交接](C-handoff.md)。
+
 1. 保存个人题原文，再点“提取题意建议”。核对来源、歧义和未核验用例。修改原文后应用按钮应禁用。仅 READY 且修订号一致的建议可显式写入候选草稿，原文保留，约束仍需人工确认。
 2. 在提交下选择概念、定位或局部改法，输入问题后发送。关闭模型时应显示事实回复和证据来源。刷新后通过“本版本对话历史”检查消息。旧提交的回复有独立标记。
 3. 有三级局部建议时，指定起止行并比较完整文件。确认后先保存草稿，再以旧提交为修改来源创建新提交。代码变化或草稿冲突时不自动提交。
@@ -186,7 +188,7 @@ npm.cmd test -- tests/activities.test.ts -t C11
 | C06      | `GET /problems`、`GET /problems/{problemId}`。自由入口没有题目编号。                                                                                                                        |
 | C07–C08  | `GET /drafts/lookup`、`GET/PUT /drafts/{draftKey}`、`POST/GET /submissions`、`GET /submissions/{submissionId}`、`POST /submissions/{submissionId}/inputs`、`GET /inputs/{inputRef}`。       |
 | C09      | `POST /submissions/{submissionId}/runs`、`GET /tasks/{taskId}`、`GET /tasks`、`POST /tasks/{taskId}/cancel`（正文为 `{}`）、`GET /evidence/{evidenceId}`。                                  |
-| C10 提取 | `POST /exercises/{exerciseId}/extractions` 带 draftRevision，轮询任务后 `GET /extractions/{extractionId}`。                                                                                 |
+| C10 提取 | `POST /exercises/{exerciseId}/extractions` 带 draftRevision，刷新用 `GET /exercises/{exerciseId}/extractions?draftRevision=N`，按任务轮询，成功结果用 `GET /extractions/{extractionId}`。   |
 | C10 辅导 | `GET/POST /tutor/conversations`、`POST /tutor/messages`、`GET /tutor/replies/{replyId}`、`GET /tutor/conversations/{conversationId}/messages`。                                             |
 | C11      | `POST /submissions/{submissionId}/traces`、`GET /traces/{traceId}`、`GET /traces/{traceId}/events`。事件按 afterEventId 翻页。                                                              |
 | C12      | `POST /submissions/{submissionId}/counterexamples`、`POST /submissions/{submissionId}/reference-view`、`GET /learning/profile`、`GET /learning/mistakes`。                                  |

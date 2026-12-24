@@ -4,7 +4,10 @@ import { postAction } from '../../state/postAction'
 import { definitionFor, emptyEntry, entryIssue, writableCase } from '../../state/entry'
 import { readDraft, exerciseModeKey } from '../../state/storage'
 import ExtractionPanel from './ExtractionPanel.vue'
-import type { Extraction } from '../../api/activities'
+import CaseFields from './CaseFields.vue'
+import { rowFor, caseWrites, type CaseRow } from '../../state/cases'
+import { capabilities } from '../../state/session'
+import { activities, check, type Extraction } from '../../api/activities'
 import EntryFields from './EntryFields.vue'
 import { ApiError } from '../../api/client'
 import { exerciseApi, exerciseError } from '../../api/exercises'
@@ -69,15 +72,45 @@ const constraints = computed({
 const checked = ref(false)
 const startTests = ref<'' | 'empty' | 'reuse'>('')
 const key = postAction()
-const candidate = computed(() => ({
-  ...definitionFor(
-    { title: form.value.title, rawStatement: form.value.statement },
-    form.value.entrySpec,
-    base.value.definition,
-  ),
-  constraints: form.value.constraints.map((x) => x.trim()).filter(Boolean),
-  constraintsConfirmed: checked.value,
-}))
+const api = activities(props.token, props.view.ownerLearnerId)
+const applied = ref<Extraction>()
+const choices = ref(new Map<string, CaseRow>())
+const selected = computed(() => Array.from(choices.value.values()))
+const loadingSuggestions = ref(false)
+const suggestionError = ref('')
+async function readSuggestions() {
+  const draft = base.value
+  choices.value.clear()
+  applied.value = undefined
+  suggestionError.value = ''
+  loadingSuggestions.value = false
+  if (!draft.extractionId || !draft.definition?.constraintsConfirmed) return
+  loadingSuggestions.value = true
+  try {
+    // 应用定义和仅确认约束各递增一次。原提取只能用于核对用例，不能重复应用。
+    const x = await api.extraction(draft.extractionId, draft.exerciseId, draft.draftRevision - 2)
+    check(x.status === 'STALE')
+    if (base.value === draft) applied.value = x
+  } catch (e) {
+    if (base.value === draft) suggestionError.value = exerciseError(e)
+  } finally {
+    if (base.value === draft) loadingSuggestions.value = false
+  }
+}
+watch(base, readSuggestions, { immediate: true })
+const candidate = computed(() =>
+  base.value.definition && !edited.value
+    ? { ...base.value.definition, constraintsConfirmed: checked.value }
+    : {
+        ...definitionFor(
+          { title: form.value.title, rawStatement: form.value.statement },
+          form.value.entrySpec,
+          base.value.definition,
+        ),
+        constraints: form.value.constraints.map((x) => x.trim()).filter(Boolean),
+        constraintsConfirmed: checked.value,
+      },
+)
 const complete = computed(
   () =>
     form.value.title.trim() &&
@@ -89,6 +122,7 @@ const complete = computed(
 const canPublish = computed(
   () =>
     base.value.definition?.constraintsConfirmed &&
+    !loadingSuggestions.value &&
     checked.value &&
     !edited.value &&
     !modified.value &&
@@ -101,7 +135,7 @@ function resetReview() {
 watch([title, raw, form], resetReview, { deep: true, flush: 'sync' })
 watch(() => props.view.currentTestVersion, resetReview)
 watch(
-  () => modified.value || edited.value,
+  () => modified.value || edited.value || selected.value.length > 0,
   (v) => emit('dirty', v),
 )
 function setForm(source: ExerciseDraft) {
@@ -150,6 +184,30 @@ async function publish() {
     const { view } = props
     const initial =
       startTests.value === 'reuse' && view.testSet ? view.testSet.cases.map(writableCase) : []
+    if (selected.value.length) {
+      const limits = capabilities.value?.limits
+      const definition = base.value.definition
+      check(
+        limits &&
+          definition &&
+          applied.value &&
+          applied.value.extractionId === base.value.extractionId,
+      )
+      if (initial.length + selected.value.length > Math.min(30, limits.userCases))
+        throw new Error('测试用例数量超过限制。')
+      initial.push(
+        ...caseWrites(
+          selected.value,
+          definition,
+          limits,
+          {
+            exerciseVersion: view.currentExerciseVersion ?? 0,
+            testVersion: view.currentTestVersion ?? 0,
+          },
+          applied.value.testSuggestions,
+        ),
+      )
+    }
     const revision = base.value.draftRevision
     const result = await exerciseApi.confirm(
       props.token,
@@ -159,6 +217,7 @@ async function publish() {
       key([revision, view.currentExerciseVersion, view.currentTestVersion, initial]),
     )
     if (result.exerciseId !== view.exerciseId) throw new Error('确认结果与本题不一致。')
+    choices.value.clear()
     checked.value = false
     startTests.value = ''
     window.scrollTo(0, 0)
@@ -194,7 +253,7 @@ function useLatest(server: ExerciseDraft, keepText: boolean) {
 
 async function failure(e: unknown) {
   window.scrollTo(0, 0)
-  issue.value = exerciseError(e)
+  issue.value = e instanceof Error && !(e instanceof ApiError) ? e.message : exerciseError(e)
   if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') {
     try {
       latest.value = await exerciseApi.draft(props.token, props.view.exerciseId)
@@ -294,6 +353,7 @@ async function save(structured = false) {
         :owner="view.ownerLearnerId"
         :modified="modified"
         @apply="applyExtraction"
+        @conflict="failure"
       />
       <label>题意标题<input v-model="form.title" /></label>
       <label>题意说明<textarea v-model="form.statement" rows="4" /></label>
@@ -317,7 +377,12 @@ async function save(structured = false) {
         <button
           class="secondary-button"
           @click="save(true)"
-          :disabled="!complete || !valid || !checked"
+          :disabled="
+            !complete ||
+            !valid ||
+            !checked ||
+            (!!base.definition?.constraintsConfirmed && !modified && !edited)
+          "
         >
           保存题意定义
         </button>
@@ -333,12 +398,54 @@ async function save(structured = false) {
           >新版本的测试集
           <select v-model="startTests">
             <option value="">请选择</option>
-            <option value="empty">从空测试集开始</option>
+            <option value="empty">不保留原用例</option>
             <option value="reuse">我已核对并重新确认全部当前用例</option>
           </select>
         </label>
       </template>
-      <p v-else class="hint">首次确认将创建空测试集。之后可添加测试用例。</p>
+      <p v-if="loadingSuggestions" class="hint">正在读取已关联的测试建议…</p>
+      <p v-if="suggestionError" class="issue">
+        测试建议读取失败，仍可手动创建版本。{{ suggestionError }}
+        <button class="plain-button" @click="readSuggestions">重试</button>
+      </p>
+      <section v-if="applied?.testSuggestions.length && base.definition" class="stack">
+        <h3>模型测试建议 · 已采纳 {{ selected.length }} 条</h3>
+        <p class="hint">
+          只将采纳的用例追加到本次版本。请逐条确认期望，实质修改输入或期望后按用户填写保存。未创建版本前刷新会清除选择。
+        </p>
+        <fieldset :disabled="edited || modified" class="stack">
+          <div
+            v-for="(item, i) in applied.testSuggestions"
+            :key="item.suggestionId"
+            class="panel card"
+          >
+            <b>建议 {{ i + 1 }} · 未核验</b>
+            <pre>{{ item.input }}</pre>
+            <p>期望输出</p>
+            <pre>{{ item.expectedProvided ? JSON.stringify(item.expected) : '无，仅观察' }}</pre>
+            <button
+              class="secondary-button"
+              v-if="!choices.has(item.suggestionId)"
+              @click="choices.set(item.suggestionId, rowFor(base.definition.entrySpec, item))"
+            >
+              采纳建议 {{ i + 1 }}
+            </button>
+            <template v-else>
+              <p>已采纳用例 {{ selected.indexOf(choices.get(item.suggestionId)!) + 1 }}</p>
+              <CaseFields
+                :row="choices.get(item.suggestionId)!"
+                :entry="base.definition.entrySpec"
+              />
+              <button class="plain-button" @click="choices.delete(item.suggestionId)">
+                撤销采纳
+              </button>
+            </template>
+          </div>
+        </fieldset>
+      </section>
+      <p v-if="!view.testSet && !selected.length" class="hint">
+        未采纳用例时首次确认将创建空测试集。之后可添加测试用例。
+      </p>
       <button class="primary-button" :disabled="!canPublish" @click="publish">
         确认题意并创建版本
       </button>

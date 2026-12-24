@@ -201,6 +201,12 @@ export interface TestCase extends Omit<TestCaseWrite, 'userConfirmed' | 'suggest
   comparisonEligible: boolean
   suggestionId: string | null
 }
+export interface TestSuggestion extends Omit<TestCase, 'caseId' | 'suggestionId'> {
+  suggestionId: string
+  verificationStatus: 'UNVERIFIED'
+  expectedSource: 'MODEL_SUGGESTED' | null
+  comparisonEligible: false
+}
 export interface TestSet extends Versions {
   cases: TestCase[]
   createdAt: string
