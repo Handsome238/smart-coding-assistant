@@ -1,0 +1,108 @@
+{
+  "problemId": "P010",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P010-T01",
+      "description": "普通整数数组",
+      "input": {
+        "nums": [
+          3,
+          8,
+          2,
+          10,
+          5
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "caseId": "P010-T02",
+      "description": "数组中全部为负数",
+      "input": {
+        "nums": [
+          -5,
+          -2,
+          -9,
+          -12
+        ]
+      },
+      "expected": -12
+    },
+    {
+      "caseId": "P010-T03",
+      "description": "只有一个元素",
+      "input": {
+        "nums": [
+          7
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "caseId": "P010-T04",
+      "description": "所有元素相同",
+      "input": {
+        "nums": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "caseId": "P010-T05",
+      "description": "最小值位于数组首位",
+      "input": {
+        "nums": [
+          -99,
+          3,
+          8,
+          2
+        ]
+      },
+      "expected": -99
+    },
+    {
+      "caseId": "P010-T06",
+      "description": "最小值位于数组末位",
+      "input": {
+        "nums": [
+          8,
+          0,
+          -6,
+          -12
+        ]
+      },
+      "expected": -12
+    },
+    {
+      "caseId": "P010-T07",
+      "description": "包含 int 最小值和最大值",
+      "input": {
+        "nums": [
+          -2147483648,
+          0,
+          2147483647
+        ]
+      },
+      "expected": -2147483648
+    },
+    {
+      "caseId": "P010-T08",
+      "description": "包含重复最小值",
+      "input": {
+        "nums": [
+          1,
+          -9,
+          3,
+          -9,
+          2
+        ]
+      },
+      "expected": -9
+    }
+  ]
+}

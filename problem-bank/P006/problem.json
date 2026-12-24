@@ -1,0 +1,37 @@
+{
+  "id": "P006",
+  "title": "爬楼梯",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "假设你每次可以爬 1 级或 2 级台阶。给定楼梯的总级数 n，请计算并返回爬到楼顶的不同方法数。不同方法指每次爬的台阶数顺序不同也视为不同方法。",
+  "constraints": [
+    "1 <= n <= 45",
+    "每次只能爬 1 级或 2 级台阶"
+  ],
+  "topics": [
+    "动态规划",
+    "递推",
+    "循环"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}

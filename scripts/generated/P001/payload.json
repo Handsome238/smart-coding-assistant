@@ -1,0 +1,198 @@
+{
+  "problemId": "P001",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "数组最大值",
+    "statement": "给定一个非空整数数组 nums，请返回数组中的最大元素。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-2147483648 <= nums[i] <= 2147483647"
+    ],
+    "constraintsConfirmed": true,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "BASIC",
+    "topics": [
+      "数组",
+      "循环遍历",
+      "条件判断"
+    ],
+    "template": "class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P001-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          3,
+          8,
+          2,
+          10,
+          5
+        ]
+      },
+      "expected": 10,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P001-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          -5,
+          -2,
+          -9,
+          -12
+        ]
+      },
+      "expected": -2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P001-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          7
+        ]
+      },
+      "expected": 7,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P001-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P001-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          99,
+          3,
+          8,
+          2
+        ]
+      },
+      "expected": 99,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P001-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -8,
+          0,
+          6,
+          12
+        ]
+      },
+      "expected": 12,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P001-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2147483648,
+          0,
+          2147483647
+        ]
+      },
+      "expected": 2147483647,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P001-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          9,
+          3,
+          9,
+          2
+        ]
+      },
+      "expected": 9,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 返回非空整数数组中的最大值。\n     *\n     * @param nums 非空整数数组\n     * @return 数组中的最大元素\n     */\n    public static int solve(int[] nums) {\n        int max = nums[0];\n\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[i] > max) {\n                max = nums[i];\n            }\n        }\n\n        return max;\n    }\n}",
+    "explanation": "# P001 数组最大值——参考解验证记录\n\n## 1. 基本信息\n\n- 题号：P001\n- 题目名称：数组最大值\n- 参考文件：`Solution.java`\n- 测试文件：`cases.json`\n- 题目版本：1\n- 测试版本：1\n- 发布状态：`DRAFT`\n- 反例生成：关闭（`counterexampleEnabled=false`）\n\n## 2. 题意与输入域检查\n\n题目要求返回非空整数数组中的最大元素。\n\n输入约束：\n\n- `1 <= nums.length <= 100000`\n- `-2147483648 <= nums[i] <= 2147483647`\n\n由于数组保证非空，参考解可以使用 `nums[0]` 初始化最大值，不需要为 `null` 或空数组定义额外返回行为。输入合法性校验由题目调用层或执行器按项目约定处理；本参考方法不额外改变题目语义。\n\n## 3. 参考解检查方法\n\n参考算法：\n\n1. 将数组第一个元素设为当前最大值。\n2. 从第二个元素开始遍历数组。\n3. 若当前元素大于最大值，则更新最大值。\n4. 遍历结束后返回最大值。\n\n复杂度分析：\n\n- 时间复杂度：`O(n)`，每个数组元素最多比较一次。\n- 空间复杂度：`O(1)`，只使用固定数量的辅助变量。\n\n静态检查要点：\n\n- 不将最大值初始化为 `0`，因此能够正确处理全负数数组。\n- 单元素数组无需进入循环，直接返回该元素。\n- 使用 `int` 与题目元素类型及返回类型一致。\n- 使用严格大于比较，重复最大值不会影响结果。\n\n## 4. 固定测试用例覆盖\n\n`cases.json` 当前设计了 8 条候选固定用例：\n\n| 用例 | 覆盖目的 | 预期输出 |\n|---|---|---:|\n| P001-T01 | 普通整数数组 | 10 |\n| P001-T02 | 全负数数组 | -2 |\n| P001-T03 | 单元素数组 | 7 |\n| P001-T04 | 所有元素相同 | 4 |\n| P001-T05 | 最大值位于首位 | 99 |\n| P001-T06 | 最大值位于末位 | 12 |\n| P001-T07 | int 最小值与最大值边界 | 2147483647 |\n| P001-T08 | 最大值重复出现 | 9 |\n\n以上为人工设计的测试数据及预期结果，尚未由项目导入工具或 runner 批量执行确认。\n\n## 5. 已知错误程序检查设计\n\n以下错误类型可用于后续人工构造错误程序并检查测试集是否能够识别：\n\n| 错误类型 | 典型错误 | 预期可识别用例 |\n|---|---|---|\n| 最大值初始化为 0 | 全负数时错误返回 0 | P001-T02 |\n| 循环从错误位置开始或遗漏末尾元素 | 未检查部分数组元素 | P001-T06 |\n| 使用 `>=` 以外的错误逻辑或错误更新条件 | 最大值更新条件不正确 | 需结合具体错误实现补充用例 |\n| 假设数组长度至少为 2 | 单元素数组处理异常 | P001-T03 |\n\n本节是错误类型与测试覆盖设计，尚未实际编写、编译和运行错误程序；不能据此认定错误程序已被测试集成功杀死。\n\n## 6. 当前验证状态\n\n| 检查项目 | 状态 | 说明 |\n|---|---|---|\n| 题意与输入约束整理 | 已完成（文档层面） | 需与组内题库规范最终核对 |\n| Java 参考解编写 | 已完成（源码层面） | 尚未实际编译运行 |\n| 固定测试数据设计 | 已完成（候选数据） | `cases.json` 格式需由 F / 导入工具维护者确认 |\n| 正常与边界用例执行 | 待验证 | 等待 F 批跑参考解 |\n| 已知错误程序编译与检查 | 待验证 | 尚未构造并执行错误程序 |\n| 导入工具兼容性 | 待验证 | 当前未确认 `cases.json` 的正式 schema |\n| 发布审核 | 未进行 | 保持 `DRAFT`，不得发布 |\n\n## 7. 交接说明\n\n交给 F 之前，请先确认 `cases.json` 的字段结构与导入工具要求一致。若导入工具使用不同字段名或包装结构，应按工具 schema 调整，不要直接将本文件视为已通过导入验证。\n\nF 批跑后，请将实际执行命令、运行环境、各用例实际输出及通过情况补充到本文件。只有在参考解、固定测试和错误程序检查均有真实证据后，才能更新相应验证状态。"
+  }
+}

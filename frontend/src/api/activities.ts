@@ -1,6 +1,6 @@
 import { request } from './client'
 import { sameContext, type Submission } from './code'
-import type { ContextRef, Page, ExerciseDefinition } from './types'
+import type { ContextRef, Page, ExerciseDefinition, TestSuggestion } from './types'
 import { pendingPost } from '../state/submission'
 export type Scope = 'COMPILE' | 'CUSTOM' | 'SAMPLE' | 'ALL' | 'USER_TESTS'
 export type Ability = {
@@ -11,7 +11,16 @@ export type Ability = {
   userTests?: boolean
   trace: boolean
 }
-export type Task = ContextRef & {
+type DraftContext = {
+  sourceType: 'CUSTOM'
+  exerciseId: string
+  problemId: null
+  problemVersion: null
+  testVersion: null
+  exerciseVersion: null
+  sourceDraftRevision: number
+}
+export type Task = (ContextRef | DraftContext) & {
   taskId: string
   type: 'RUN' | 'TRACE' | 'TUTOR' | 'EXERCISE_EXTRACT' | 'COUNTEREXAMPLE'
   state: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'TIMED_OUT' | 'CANCELLED'
@@ -165,6 +174,27 @@ export interface Message {
   text: string | null
   createdAt: string
 }
+interface ExtractionState {
+  exerciseId: string
+  draftRevision: number
+  task: Task | null
+  latestExtractionId: string | null
+}
+export function checkExtractionTask(t: Task, exerciseId: string, revision: number) {
+  check(
+    t.type === 'EXERCISE_EXTRACT' &&
+      t.sourceType === 'CUSTOM' &&
+      t.exerciseId === exerciseId &&
+      t.sourceDraftRevision === revision &&
+      t.exerciseVersion === null &&
+      t.testVersion === null &&
+      t.problemId === null &&
+      t.problemVersion === null &&
+      t.submissionId === null &&
+      t.codeHash === null,
+  )
+  id(t.taskId)
+}
 export interface Extraction {
   extractionId: string
   exerciseId: string
@@ -172,7 +202,7 @@ export interface Extraction {
   proposedDefinition: ExerciseDefinition
   fieldSources: { field: string; origin: string; quote: string | null }[]
   ambiguities: { field: string; question: string }[]
-  testSuggestions: unknown[]
+  testSuggestions: TestSuggestion[]
   status: 'READY' | 'STALE'
 }
 export function check(ok: unknown): asserts ok {
@@ -216,7 +246,12 @@ export function context(c: ContextRef) {
   return { sourceType, problemId, problemVersion, exerciseId, exerciseVersion, testVersion }
 }
 export function bound(s: Submission, x: Task | Bound) {
-  check(sameContext(s, x) && x.submissionId === s.submissionId && x.codeHash === s.codeHash)
+  check(
+    !(x.sourceType === 'CUSTOM' && x.exerciseVersion === null) &&
+      sameContext(s, x) &&
+      x.submissionId === s.submissionId &&
+      x.codeHash === s.codeHash,
+  )
 }
 export function scopes(s: Submission): Scope[] {
   if (s.entrySpec.mode === 'EXPLAIN_ONLY') return []
@@ -347,7 +382,26 @@ export function activities(token: string, owner: string) {
     },
     extract: (key: string, draftRevision: number) =>
       post<Task>('exercises/' + id(key) + '/extractions', { draftRevision }),
-    extraction: (key: string) => get<Extraction>('extractions/' + id(key)),
+    async extractionState(key: string, revision: number) {
+      check(Number.isSafeInteger(revision) && revision > 0)
+      const state = await get<ExtractionState>(
+        'exercises/' + id(key) + '/extractions?draftRevision=' + revision,
+      )
+      check(state.exerciseId === key && state.draftRevision === revision)
+      if (state.task !== null) checkExtractionTask(state.task, key, revision)
+      if (state.latestExtractionId !== null) id(state.latestExtractionId)
+      return state
+    },
+    async extraction(key: string, exercise: string, revision: number) {
+      const x = await get<Extraction>('extractions/' + id(key))
+      check(
+        x.extractionId === key &&
+          x.exerciseId === exercise &&
+          x.sourceDraftRevision === revision &&
+          Array.isArray(x.testSuggestions),
+      )
+      return x
+    },
     async conversations(s: Submission, cursor?: string) {
       const q = new URLSearchParams()
       for (const [k, v] of Object.entries(context(s))) if (v !== null) q.set(k, String(v))

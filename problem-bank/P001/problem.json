@@ -1,0 +1,37 @@
+{
+  "id": "P001",
+  "title": "数组最大值",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定一个非空整数数组 nums，请返回数组中的最大元素。",
+  "constraints": [
+    "1 <= nums.length <= 100000",
+    "-2147483648 <= nums[i] <= 2147483647"
+  ],
+  "topics": [
+    "数组",
+    "循环遍历",
+    "条件判断"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}

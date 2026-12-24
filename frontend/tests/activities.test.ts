@@ -155,8 +155,13 @@ it('C10 提取绑定草稿修订号，应用保留原文与编号', async () => 
   let verify = mock(task, 202)
   await api.extract('ex', 3)
   verify('exercises/ex/extractions', { draftRevision: 3 })
-  verify = mock({})
-  await api.extraction('ext')
+  verify = mock({
+    extractionId: 'ext',
+    exerciseId: 'ex',
+    sourceDraftRevision: 3,
+    testSuggestions: [],
+  })
+  await api.extraction('ext', 'ex', 3)
   verify('extractions/ext')
   const send = vi.fn().mockResolvedValue(
     new Response(
@@ -234,4 +239,65 @@ it('C09 个人期望不符不判为精选题错误，错配范围不报告通过
   const r = { scope: 'USER_TESTS', sourceType: 'CUSTOM', verdict: 'EXPECTED_MISMATCH' } as Run
   expect(verdict(r)).toContain('与所填期望不符')
   expect(verdict({ ...r, verdict: 'PASSED_TESTS' })).not.toContain('通过')
+})
+
+const state = { exerciseId: 'ex', draftRevision: 3, task: null, latestExtractionId: null }
+const extractionTask = {
+  ...task,
+  sourceType: 'CUSTOM',
+  type: 'EXERCISE_EXTRACT',
+  exerciseId: 'ex',
+  sourceDraftRevision: 3,
+  submissionId: null,
+  codeHash: null,
+}
+it('E-18 无缓存时按草稿修订查询，空状态不创建新任务', async () => {
+  const verify = mock(state)
+  expect(await api.extractionState('ex', 3)).toEqual(state)
+  verify('exercises/ex/extractions?draftRevision=3')
+})
+it('E-18 最新任务与最近成功结果独立，失败或排队时仍可读较早成功建议', async () => {
+  for (const status of ['QUEUED', 'FAILED']) {
+    const data = {
+      ...state,
+      task: { ...extractionTask, state: status },
+      latestExtractionId: 'ext1',
+    }
+    mock(data)
+    expect(await api.extractionState('ex', 3)).toEqual(data)
+  }
+})
+it('E-18 阻止跨练习、跨修订或提交任务混用，并向上层传递版本冲突', async () => {
+  for (const data of [
+    { ...state, exerciseId: 'other' },
+    { ...state, draftRevision: 1 },
+    { ...state, task: { ...extractionTask, sourceDraftRevision: 2 } },
+    { ...state, task },
+  ]) {
+    mock(data)
+    await expect(api.extractionState('ex', 3)).rejects.toThrow('不一致')
+  }
+  mock({
+    exerciseId: 'ex',
+    extractionId: 'ext1',
+    sourceDraftRevision: 2,
+    testSuggestions: [],
+    status: 'READY',
+  })
+  await expect(api.extraction('ext1', 'ex', 3)).rejects.toThrow('不一致')
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ code: 'VERSION_CONFLICT', message: '重读草稿', requestId: 'r' }),
+          { status: 409 },
+        ),
+      ),
+  )
+  await expect(api.extractionState('ex', 3)).rejects.toMatchObject({
+    code: 'VERSION_CONFLICT',
+    status: 409,
+  })
 })

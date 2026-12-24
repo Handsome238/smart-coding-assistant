@@ -1,3 +1,4 @@
+import type { TestSuggestion } from '../src/api/types'
 import { it, expect, vi, afterEach } from 'vitest'
 import {
   caseKey,
@@ -132,4 +133,70 @@ it('C04 测试草稿按用户、题号和版本隔离，退出仅清除当前档
   clearOwnerDrafts(storage, 'a')
   expect(localCases(storage, casesPrefix('a', 'x'))).toHaveLength(0)
   expect(localCases(storage, casesPrefix('b', 'x'))).toHaveLength(2)
+})
+
+const suggestion: TestSuggestion = {
+  suggestionId: 'sug1',
+  input: { stdin: 'a\n' },
+  expectedProvided: true,
+  expected: 'a\n',
+  expectedSource: 'MODEL_SUGGESTED',
+  verificationStatus: 'UNVERIFIED',
+  comparisonEligible: false,
+  comparator: { type: 'EXACT_TEXT', ignoreOneFinalNewline: true },
+}
+it('E-18 显式确认后才写入建议编号，禁止回传服务端判定字段', () => {
+  const row = rowFor(main.entrySpec, suggestion)
+  const write = () => caseWrites([row], main, limits, base, [suggestion])[0]
+  expect(() => write()).toThrow('确认')
+  row.confirmed = true
+  expect(write()).toEqual({
+    suggestionId: 'sug1',
+    input: suggestion.input,
+    expectedProvided: true,
+    expected: 'a\n',
+    userConfirmed: true,
+    comparator: suggestion.comparator,
+  })
+  row.inputs[0] = 'a'
+  expect(write()).not.toHaveProperty('suggestionId')
+  row.inputs[0] = 'a\n'
+  row.expected = 'changed'
+  expect(write()).not.toHaveProperty('suggestionId')
+  row.expectedProvided = false
+  expect(write()).not.toHaveProperty('suggestionId')
+})
+it('E-18 无期望的建议只作观察，缺少同版快照不能转发编号', () => {
+  const item = { ...suggestion, expectedProvided: false, expected: null, expectedSource: null }
+  const row = rowFor(main.entrySpec, item)
+  expect(caseWrites([row], main, limits, base, [item])[0]).toMatchObject({
+    suggestionId: 'sug1',
+    expected: null,
+    userConfirmed: false,
+  })
+  expect(caseWrites([row], main, limits, base, [])[0]).not.toHaveProperty('suggestionId')
+})
+it('E-18 数组排版和参数键顺序不改变来源，long 保持十进制字符串', () => {
+  const entry = methodEntry()
+  entry.parameters = [
+    { name: 'a', type: 'long[]' },
+    { name: 'b', type: 'int' },
+  ]
+  const definition = definitionFor(raw, entry)
+  const item: TestSuggestion = {
+    ...suggestion,
+    input: { b: 0, a: ['9223372036854775807'] },
+    expected: 0,
+    comparator: { type: 'EXACT_JSON', ignoreOneFinalNewline: false },
+  }
+  const row = rowFor(entry, item)
+  row.confirmed = true
+  row.inputs[0] = '[ "9223372036854775807" ]'
+  expect(caseWrites([row], definition, limits, base, [item])[0]).toMatchObject({
+    suggestionId: 'sug1',
+    input: item.input,
+    expected: 0,
+  })
+  row.inputs[0] = '["9223372036854775806"]'
+  expect(caseWrites([row], definition, limits, base, [item])[0]).not.toHaveProperty('suggestionId')
 })

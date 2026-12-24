@@ -1,0 +1,340 @@
+{
+  "problemId": "P005",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "有序数组去重计数",
+    "statement": "给定一个按非递减顺序排列的非空整数数组 nums，请统计数组中不同元素的个数并返回。相同的元素只计数一次。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-2147483648 <= nums[i] <= 2147483647",
+      "nums 按非递减顺序排列"
+    ],
+    "constraintsConfirmed": true,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "BASIC",
+    "topics": [
+      "数组",
+      "双指针",
+      "去重"
+    ],
+    "template": "class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P005-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 5,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          9
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -3,
+          -3,
+          -1,
+          0,
+          0,
+          2
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2,
+          -2,
+          0,
+          0,
+          0,
+          5,
+          5
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T09",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2147483648,
+          -2147483648,
+          0,
+          2147483647,
+          2147483647
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P005-T10",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 统计按非递减顺序排列的数组中不同元素的个数。\n     *\n     * @param nums 非空且按非递减顺序排列的整数数组\n     * @return 不同元素的个数\n     */\n    public static int solve(int[] nums) {\n        if (nums.length == 0) {\n            return 0;\n        }\n\n        int count = 1;\n\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[i] != nums[i - 1]) {\n                count++;\n            }\n        }\n\n        return count;\n    }\n}",
+    "explanation": "# P005 有序数组去重计数——验证记录\n\n## 一、题目基本信息\n\n- 题目编号：P005\n- 题目名称：有序数组去重计数\n- 参考语言：Java\n- 参考类名：Solution\n- 方法名称：solve\n- 发布状态：DRAFT\n\n## 二、参考解说明\n\n由于数组已经按非递减顺序排列，相同元素会连续出现。程序将第一个元素计为一种不同元素，然后从第二个元素开始遍历。\n\n每当当前元素与前一个元素不相同时，不同元素计数加1。遍历结束后返回计数。\n\n时间复杂度：O(n)。\n\n空间复杂度：O(1)。\n\n## 三、测试用例设计\n\n本题设计了10个候选测试用例，覆盖：\n\n1. 普通有序数组含重复元素。\n2. 所有元素均不重复。\n3. 所有元素均相同。\n4. 只有一个元素。\n5. 负数及零含重复元素。\n6. 重复元素集中在数组开头。\n7. 重复元素集中在数组末尾。\n8. 每个元素连续重复多次。\n9. 包含整数最小值和最大值。\n10. 较长数组由两种值组成。\n\n## 四、参考解检查记录\n\n检查方法：\n\n- 检查输入数组按非递减顺序排列的前提。\n- 检查首个元素是否计为一种不同元素。\n- 检查当前元素是否与前一个元素比较。\n- 检查只有元素发生变化时计数器才增加。\n- 检查返回值是否为不同元素总数。\n\n目前已完成人工代码检查和测试用例设计。\n\n实际编译、测试用例批量运行及导入工具验证：待验证。\n\n## 五、边界情况分析\n\n- 数组只有一个元素时，返回1。\n- 所有元素相同时，返回1。\n- 所有元素均不相同时，返回数组长度。\n- 重复元素位于数组开头或末尾时，均只计数一次。\n- 包含整数最小值和最大值时，直接比较元素，不进行算术运算。\n\n题目约束规定数组非空；参考代码中的空数组保护仅作为额外防护，不属于合法输入范围要求。\n\n## 六、错误程序检查\n\n目前尚未实际编写、编译和运行错误程序，因此不能认定测试用例已经成功发现错误。\n\n后续可针对以下错误设计检查：\n\n- 将不同元素判断错误写成 nums[i] == nums[i - 1]。\n- 初始计数器错误设置为0。\n- 遍历时从错误的位置开始，漏掉元素变化。\n- 未利用数组有序条件，错误处理重复元素。\n\n错误程序检查结果：待验证。\n\n## 七、结论\n\nP005 已完成题目描述、输入约束、Java参考解和候选测试用例设计。\n\n当前仍处于草稿阶段，尚需结合项目导入工具完成格式兼容性检查、实际运行和测试验证，验证通过后再考虑发布。"
+  }
+}

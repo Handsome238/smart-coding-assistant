@@ -13,7 +13,8 @@ import {
   type CaseDraft,
   type CaseRow,
 } from '../../state/cases'
-import { parameters, signature } from '../../state/entry'
+import CaseFields from './CaseFields.vue'
+import { signature } from '../../state/entry'
 const props = defineProps<{
   token: string
   owner: string
@@ -26,7 +27,7 @@ const props = defineProps<{
 const emit = defineEmits<{ changed: [message: string]; refresh: [] }>()
 const entry = props.definition.entrySpec
 const main = entry.mode === 'JAVA_MAIN'
-const params = parameters(entry)
+
 const max = Math.min(30, props.limits.userCases)
 const prefix = casesPrefix(props.owner, props.id)
 const key = caseKey(prefix, props.base)
@@ -142,7 +143,7 @@ async function save() {
       '已保存测试 v' + result.testVersion + '，共 ' + result.cases.length + ' 条。尚未运行。',
     )
   } catch (e) {
-    error.value = exerciseError(e)
+    error.value = e instanceof Error && !(e instanceof ApiError) ? e.message : exerciseError(e)
     if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') {
       cache()
       error.value = '测试版本已变化，已保留本机编辑。'
@@ -212,42 +213,7 @@ async function save() {
           已保存期望来源 · {{ sources[baseline(row)!.expectedSource!] }} ·
           {{ baseline(row)?.verificationStatus === 'USER_CONFIRMED' ? '用户已确认' : '待核对' }}
         </p>
-        <label v-for="(p, j) in params" :key="p.name"
-          >{{ p.name }} · {{ p.type }}
-          <textarea
-            v-model="row.inputs[j]"
-            :rows="main ? 3 : 1"
-            spellcheck="false"
-            @input="row.confirmed = false"
-          />
-        </label>
-        <label class="check"
-          ><input
-            type="checkbox"
-            v-model="row.expectedProvided"
-            @change="row.confirmed = false"
-          />填写期望值</label
-        >
-        <template v-if="row.expectedProvided">
-          <label
-            >期望输出 · {{ main ? 'stdout' : entry.returnType
-            }}<textarea
-              v-model="row.expected"
-              :rows="main ? 3 : 1"
-              @input="row.confirmed = false"
-            />
-          </label>
-          <label v-if="main" class="check"
-            ><input
-              type="checkbox"
-              v-model="row.ignoreNewline"
-              @change="row.confirmed = false"
-            />忽略一个末尾换行</label
-          >
-          <label class="check"
-            ><input type="checkbox" v-model="row.confirmed" />我已核对本例的输入与期望输出</label
-          >
-        </template>
+        <CaseFields :row="row" :entry="entry" />
       </section>
       <p v-if="!rows.length && ready" class="entry-note">
         还没有用例。添加输入后可以选择是否填写期望值。

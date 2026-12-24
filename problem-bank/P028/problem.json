@@ -1,0 +1,40 @@
+{
+  "id": "P028",
+  "title": "计算最大公约数",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定两个非负整数 a、b（不同时为 0），返回它们的最大公约数。",
+  "constraints": [
+    "输入满足题目描述中的合法范围。",
+    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+  ],
+  "topics": [
+    "数学",
+    "辗转相除法"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "gcd",
+    "parameters": [
+      {
+        "name": "a",
+        "type": "int"
+      },
+      {
+        "name": "b",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}

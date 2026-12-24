@@ -1,0 +1,40 @@
+{
+  "id": "P030",
+  "title": "两数之和是否等于目标值",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定整数数组 nums 和整数 target，判断是否存在两个不同下标 i、j，使 nums[i] + nums[j] 等于 target。",
+  "constraints": [
+    "输入满足题目描述中的合法范围。",
+    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+  ],
+  "topics": [
+    "数组",
+    "双重循环枚举"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "hasTwoSum",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returnType": "boolean"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}

@@ -9,11 +9,14 @@
 | [cases/dev/dev-cases.json](cases/dev/dev-cases.json) | 20 条开发案例，供 D 迭代 V0–V3 题意提取和三级辅导，状态保持 `NOT_EXECUTED` |
 | [cases/regression/frozen-regression-60.json](cases/regression/frozen-regression-60.json) | 60 条冻结回归定义及断言。其中 `inModelEvalSubset=true` 的 16 条固定用于评分，冻结集不参与调参 |
 | [cases/case-template.json](cases/case-template.json) | 案例记录模板。`fixtureRef` 使用样本源码的仓库相对路径，无直接对应样本时为 null。`automatedTestRef` 指向相关测试，实际结论须有独立运行记录 |
+| [rubric/](rubric/README.md) | D 提供的 16 条冻结子集四维量表（`rubric_16_frozen.md`）、评分参照（`frozen_subset_16_reference.md`）与 48 份待评分模板（`model_scoring_template_48.json`） |
 | [fixtures/java/](fixtures/java/manifest.json) | B 与 E 共用的 25 份单文件样本，含 7 份 Main、9 份反例与参考解、4 份算法案例、5 份 JDI 回放样本 |
 | [backend/.../EvaluationContractRegressionTest.java](../backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java) | E 后端契约测试，使用独立 H2 库和本机 HTTP 桩核对版本、判题、错题、反例、辅导和档案隔离 |
+| [backend/.../ProblemImportAndFixesRegressionTest.java](../backend/src/test/java/cn/edu/smartcoding/backend/ProblemImportAndFixesRegressionTest.java) | E 复验与题包测试，核对 `E-01`/`E-02`/`E-06` 修复、无证据对照模式、真实 `import-problems.sql` 防泄露，以及 `P001`–`P030` 全量 30 题 172 条用例实编批跑 |
 | [runner-java/.../RunnerContractBoundaryTest.java](../runner-java/src/test/java/cn/edu/smartcoding/runner/RunnerContractBoundaryTest.java) | E 执行器契约测试，通过随机端口 HTTP 请求核对四条内部路由、错误响应、请求编号和 4 MiB 上限 |
-| `scripts/` | 案例、样本与文档校验、统计汇总 |
-| [defects.md](defects.md) | 源码缺陷、契约差异和核对状态 |
+| `scripts/` | 案例、样本、评分模板与文档校验（`validate_evaluation.py`），30 题题库契约与实编巡检（`audit_problem_bank.py`），16×3 模型对照采集（`run_model_eval.py`），以及四口径统计汇总（`summarize_results.py`） |
+| [E-handoff.md](E-handoff.md) | E 部分跨模块交接文档（问题优先速查表、分成员待修清单、实测基线与一键复现命令） |
+| [defects.md](defects.md) | 源码缺陷、跨模块契约差异和复验状态 |
 | [results/](results/README.md) | 本地原始记录与脱敏汇总，生成文件默认由 Git 忽略 |
 
 每份 Java 样本独立编译到单独的临时目录，使用 JDK 21 的 `javac -g -proc:none`。仅 `main/compile-error/Main.java` 预期编译失败。按清单的 `entrySpec` 和 `sampleInput` 调用，`expectedOutcome` 与 `expectedNote` 描述该输入的预期执行结果、比较结论或回放核对点。资源限制样本只在启用限额的执行器中运行。
@@ -23,11 +26,32 @@
 在仓库根目录使用 Python 3 标准库执行。
 
 ```powershell
-python evaluation/scripts/validate_evaluation.py
+# 1. 校验 20 开发 / 60 回归 / 16 子集 / 25 份 Java 样本 / 48 份评分模板与 docs/api.md
+python evaluation/scripts/validate_evaluation.py --strict-docs
+
+# 2. 全量巡检 problem-bank/ 30 题 API 契约并用 JDK 21 真实编译执行全部固定用例（加 --strict 作门禁）
+python evaluation/scripts/audit_problem_bank.py --compile-and-run
+
+# 3. 离线校验 16 条模型对照场景与提问隔离性
+python evaluation/scripts/run_model_eval.py --dry-run
+
+# 4. 汇总工程单测与各独立评测记录（可按需传 --model-results evaluation/rubric/model_scoring_template_48.json）
 python evaluation/scripts/summarize_results.py --output-dir evaluation/results
 ```
 
-校验脚本检查案例引用、样本清单和源码的 UTF-8 LF SHA-256，并与 API 的三份提交示例交叉核对。案例、样本或哈希错误返回非零。其他文档问题默认提示，追加 `--strict-docs` 可让这些问题也返回非零。当前 `s-101` 使用第 10 章 Java 源码跨块核验，详见 E-07。
+按三组冻结配置执行真实模型对照采集时（每组须按 `docs/A-后端交接.md` 切换 `MODEL_PROMPT_VERSION` 与 `MODEL_EVIDENCE_ENABLED` 并重启后端）：
+
+```powershell
+# 分别在对应配置启动后端后采集三组原始输出
+python evaluation/scripts/run_model_eval.py --run --config BASELINE_PROMPT --batch-id batch-01
+python evaluation/scripts/run_model_eval.py --run --config IMPROVED_PROMPT --batch-id batch-01
+python evaluation/scripts/run_model_eval.py --run --config IMPROVED_PROMPT_WITH_EVIDENCE --batch-id batch-01
+
+# 合并三组采集结果为待 D 人工打分的 48 份评分表（不预填分数）
+python evaluation/scripts/run_model_eval.py --merge-template evaluation/results/model-eval/batch-01
+```
+
+校验脚本检查案例引用、样本清单、源码 UTF-8 LF SHA-256、48 份评分模板结构，并与 API 的三份提交示例交叉核对。案例、样本、模板或哈希错误返回非零；追加 `--strict-docs` 可让文档问题也返回非零。
 
 汇总默认写入 `evaluation/results/summary.json` 与 `summary.md`。脚本读取已有报告和显式传入的运行记录，不启动 Maven、执行器或模型。
 

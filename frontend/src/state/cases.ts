@@ -5,6 +5,7 @@ import type {
   JavaType,
   TestCase,
   TestCaseWrite,
+  TestSuggestion,
   ValueSchema,
   Versions,
 } from '../api/types'
@@ -24,9 +25,9 @@ type Limits = Pick<
   'userCases' | 'inputBytes' | 'outputBytes' | 'requestBytes'
 >
 const text = (v: CaseValue) => (typeof v === 'string' ? v : JSON.stringify(v))
-export function rowFor(entry: Entry, c?: TestCase): CaseRow {
+export function rowFor(entry: Entry, c?: TestCase | TestSuggestion): CaseRow {
   return {
-    caseId: c?.caseId,
+    caseId: c && 'caseId' in c ? c.caseId : undefined,
     suggestionId: c?.suggestionId,
     inputs: parameters(entry).map((p) => (c ? text(c.input[p.name]) : '')),
     expectedProvided: c?.expectedProvided ?? false,
@@ -96,6 +97,7 @@ export function caseWrites(
   definition: ExerciseDefinition,
   limits: Limits,
   base: Versions,
+  suggestions: TestSuggestion[] = [],
 ): TestCaseWrite[] {
   if (rows.length > Math.min(limits.userCases, 30)) throw new Error('测试用例数量超过限制。')
   const { entrySpec: entry } = definition
@@ -137,6 +139,22 @@ export function caseWrites(
           ignoreOneFinalNewline: main && row.ignoreNewline,
         },
         userConfirmed: row.expectedProvided && row.confirmed,
+      }
+      // 只比较解析后的值，忽略数组排版及对象键顺序，保留文本空白和 long 字符串。
+      const original =
+        !row.caseId &&
+        row.suggestionId &&
+        suggestions.find((s) => s.suggestionId === row.suggestionId)
+      if (
+        original &&
+        original.expectedProvided === write.expectedProvided &&
+        JSON.stringify(original.expected) === JSON.stringify(expected) &&
+        Object.keys(original.input).length === Object.keys(input).length &&
+        Object.entries(input).every(
+          ([name, v]) => JSON.stringify(original.input[name]) === JSON.stringify(v),
+        )
+      ) {
+        write.suggestionId = original.suggestionId
       }
       return write
     } catch (e) {

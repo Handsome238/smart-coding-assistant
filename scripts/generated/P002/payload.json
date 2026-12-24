@@ -1,0 +1,230 @@
+{
+  "problemId": "P002",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "正数计数",
+    "statement": "给定一个整数数组 nums，请统计并返回数组中大于 0 的元素个数。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "1 <= nums.length <= 100000",
+      "-2147483648 <= nums[i] <= 2147483647"
+    ],
+    "constraintsConfirmed": true,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "BASIC",
+    "topics": [
+      "数组",
+      "循环遍历",
+      "条件判断"
+    ],
+    "template": "class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P002-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          -2,
+          3,
+          0,
+          5
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -5
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          8,
+          -1,
+          0,
+          -3,
+          6
+        ]
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2147483648,
+          2147483647,
+          0
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T09",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          -2,
+          0
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P002-T10",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          -1,
+          2,
+          -2,
+          3,
+          -3
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 统计数组中大于0的元素个数。\n     *\n     * @param nums 整数数组\n     * @return 正数的个数\n     */\n    public static int solve(int[] nums) {\n        int count = 0;\n\n        for (int i = 0; i < nums.length; i++) {\n            if (nums[i] > 0) {\n                count++;\n            }\n        }\n\n        return count;\n    }\n}",
+    "explanation": "# P002 正数计数——验证记录\n\n## 一、题目基本信息\n\n- 题目编号：P002\n- 题目名称：正数计数\n- 参考语言：Java\n- 参考类名：Solution\n- 方法名称：solve\n- 发布状态：DRAFT\n\n## 二、参考解说明\n\n程序通过循环遍历整数数组，判断每个元素是否大于0。\n\n如果元素大于0，则计数器加1。遍历结束后返回计数器的值。\n\n时间复杂度：O(n)。\n\n空间复杂度：O(1)。\n\n## 三、测试用例设计\n\n本题设计了10个候选测试用例，主要覆盖：\n\n1. 普通整数数组。\n2. 全部为正数。\n3. 全部为负数。\n4. 全部为零。\n5. 只有一个正数。\n6. 只有一个负数。\n7. 正数位于数组首尾。\n8. 包含整数最大值和最小值。\n9. 包含重复正数。\n10. 正数与非正数交替出现。\n\n## 四、参考解检查记录\n\n检查方法：\n\n- 检查循环是否遍历数组全部元素。\n- 检查判断条件是否为 nums[i] > 0。\n- 检查计数器是否只在正数出现时增加。\n- 检查返回值是否为正数总个数。\n\n目前已完成人工代码检查和测试用例设计。\n\n实际编译、测试用例批量运行及导入工具验证：待验证。\n\n## 五、边界情况分析\n\n- 数组全部为正数时，返回数组长度。\n- 数组全部为负数或零时，返回0。\n- 数组只有一个元素时，正确判断该元素是否大于0。\n- 整数最大值和最小值均可通过直接比较处理。\n\n## 六、错误程序检查\n\n目前尚未实际编写、编译和运行错误程序，因此不能认定测试用例已经成功发现错误。\n\n后续可针对以下错误设计检查：\n\n- 将大于0错误写成大于等于0。\n- 漏掉数组最后一个元素。\n- 只统计正数而没有正确初始化计数器。\n\n错误程序检查结果：待验证。\n\n## 七、结论\n\nP002 已完成题目描述、输入约束、Java参考解和候选测试用例设计。\n\n当前仍处于草稿阶段，尚需结合项目导入工具完成格式兼容性检查、实际运行和测试验证，验证通过后再考虑发布。"
+  }
+}

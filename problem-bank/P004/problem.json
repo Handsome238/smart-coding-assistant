@@ -1,0 +1,43 @@
+{
+  "id": "P004",
+  "title": "二分查找",
+  "publicationStatus": "DRAFT",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "statement": "给定一个按非递减顺序排列的整数数组 nums 和一个整数 target，请使用二分查找确定 target 在数组中第一次出现的位置。如果 target 不存在于数组中，返回 -1。",
+  "constraints": [
+    "1 <= nums.length <= 100000",
+    "-2147483648 <= nums[i] <= 2147483647",
+    "-2147483648 <= target <= 2147483647",
+    "nums 按非递减顺序排列"
+  ],
+  "topics": [
+    "数组",
+    "二分查找",
+    "循环"
+  ],
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "comparator": {
+    "type": "EXACT_JSON",
+    "ignoreOneFinalNewline": false
+  },
+  "referenceFile": "Solution.java",
+  "testFile": "cases.json",
+  "verificationFile": "verification.md",
+  "counterexampleEnabled": false
+}

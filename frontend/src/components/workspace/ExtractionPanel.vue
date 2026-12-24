@@ -1,79 +1,82 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { activities, check, type Task, type Extraction } from '../../api/activities'
+import {
+  activities,
+  check,
+  checkExtractionTask,
+  type Task,
+  type Extraction,
+} from '../../api/activities'
+import { ApiError } from '../../api/client'
 import { active } from '../../state/watchTask'
 import TaskCard from './TaskCard.vue'
 import type { ExerciseDraft } from '../../api/types'
 import { capabilities } from '../../state/session'
 const p = defineProps<{ owner: string; token: string; base: ExerciseDraft; modified: boolean }>()
-const emit = defineEmits<{ apply: [x: Extraction] }>()
+const emit = defineEmits<{ apply: [x: Extraction]; conflict: [e: ApiError] }>()
 const api = activities(p.token, p.owner),
   id = p.base.exerciseId,
   revision = p.base.draftRevision
-const key =
-  'coding-assistant:v1:practice:' + encodeURIComponent(p.owner) + ':extract:' + id + ':' + revision
 const task = ref<Task>(),
   value = ref<Extraction>(),
   busy = ref(false),
   error = ref('')
 function validate(t: Task) {
-  check(
-    t.type === 'EXERCISE_EXTRACT' &&
-      t.sourceType === 'CUSTOM' &&
-      t.exerciseId === id &&
-      t.sourceDraftRevision === revision &&
-      t.submissionId === null &&
-      t.codeHash === null,
-  )
+  checkExtractionTask(t, id, revision)
 }
-async function start(previous?: string) {
+function report(e: unknown) {
+  if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') emit('conflict', e)
+  else error.value = (e as Error).message
+}
+async function loadResult(key: string) {
+  const x = await api.extraction(key, id, revision)
+  value.value = x
+}
+async function restore() {
   busy.value = true
   error.value = ''
   try {
-    const t = previous ? await api.task(previous) : await api.extract(id, revision)
-    validate(t)
-    check(!previous || t.taskId === previous)
-    task.value = t
-    value.value = undefined
+    const state = await api.extractionState(id, revision)
+    // 最近一次任务可能失败或仍在执行，成功记录需独立恢复。
     try {
-      localStorage.setItem(key, t.taskId)
-    } catch {
-      /* 本页仍可继续 */
+      if (state.latestExtractionId) await loadResult(state.latestExtractionId)
+    } finally {
+      task.value = state.task ?? undefined
     }
   } catch (e) {
-    error.value = (e as Error).message
+    report(e)
+  } finally {
+    busy.value = false
+  }
+}
+async function start() {
+  busy.value = true
+  error.value = ''
+  try {
+    const t = await api.extract(id, revision)
+    validate(t)
+    task.value = t
+  } catch (e) {
+    report(e)
   } finally {
     busy.value = false
   }
 }
 async function done(t: Task) {
   task.value = t
-  if (!t.resultRef || t.state !== 'SUCCEEDED') return
+  if (t.state !== 'SUCCEEDED') return
   busy.value = true
-  error.value = ''
   try {
-    check(t.resultRef.kind === 'EXERCISE_EXTRACTION')
-    const x = await api.extraction(t.resultRef.id)
-    check(
-      x.extractionId === t.resultRef.id &&
-        x.exerciseId === id &&
-        x.sourceDraftRevision === revision,
-    )
-    value.value = x
+    check(t.resultRef?.kind === 'EXERCISE_EXTRACTION')
+    if (value.value?.extractionId !== t.resultRef.id) await loadResult(t.resultRef.id)
+    error.value = ''
   } catch (e) {
-    error.value = (e as Error).message
+    report(e)
   } finally {
     busy.value = false
   }
 }
-onMounted(() => {
-  try {
-    const old = localStorage.getItem(key)
-    if (old) void start(old)
-  } catch {
-    /* 可手动提取 */
-  }
-})
+onMounted(restore)
 </script>
 <template>
   <div class="stack">
@@ -100,9 +103,10 @@ onMounted(() => {
     />
     <p class="issue" v-if="error">
       {{ error }}
-      <button v-if="task?.resultRef" class="plain-button" @click="done(task)">重新读取</button>
+      <button :disabled="busy" class="plain-button" @click="restore">重新读取</button>
     </p>
     <template v-if="value">
+      <p class="hint">本修订最近一次成功的建议 · {{ value.extractionId }}</p>
       <p class="issue" v-if="value.status !== 'READY' || modified">
         建议已过期或题面有修改，不能应用。
       </p>
@@ -119,7 +123,7 @@ onMounted(() => {
       </details>
       <button
         class="secondary-button"
-        :disabled="busy || modified || value.status !== 'READY'"
+        :disabled="busy || modified || !!(task && active(task)) || value.status !== 'READY'"
         @click="emit('apply', value)"
       >
         应用到候选定义

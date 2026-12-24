@@ -1,0 +1,86 @@
+{
+  "problemId": "P006",
+  "testVersion": 1,
+  "cases": [
+    {
+      "caseId": "P006-T01",
+      "description": "只有一级台阶",
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "caseId": "P006-T02",
+      "description": "两级台阶",
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "caseId": "P006-T03",
+      "description": "三级台阶",
+      "input": {
+        "n": 3
+      },
+      "expected": 3
+    },
+    {
+      "caseId": "P006-T04",
+      "description": "四级台阶",
+      "input": {
+        "n": 4
+      },
+      "expected": 5
+    },
+    {
+      "caseId": "P006-T05",
+      "description": "五级台阶",
+      "input": {
+        "n": 5
+      },
+      "expected": 8
+    },
+    {
+      "caseId": "P006-T06",
+      "description": "六级台阶",
+      "input": {
+        "n": 6
+      },
+      "expected": 13
+    },
+    {
+      "caseId": "P006-T07",
+      "description": "十级台阶",
+      "input": {
+        "n": 10
+      },
+      "expected": 89
+    },
+    {
+      "caseId": "P006-T08",
+      "description": "二十级台阶",
+      "input": {
+        "n": 20
+      },
+      "expected": 10946
+    },
+    {
+      "caseId": "P006-T09",
+      "description": "四十四级台阶",
+      "input": {
+        "n": 44
+      },
+      "expected": 1134903170
+    },
+    {
+      "caseId": "P006-T10",
+      "description": "最大约束四十五级台阶",
+      "input": {
+        "n": 45
+      },
+      "expected": 1836311903
+    }
+  ]
+}
