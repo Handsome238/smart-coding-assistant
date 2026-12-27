@@ -30,6 +30,10 @@ DEFAULT_OUTPUT_DIR = ROOT / "scripts" / "generated"
 
 JAVA_INT_MIN = -2147483648
 JAVA_INT_MAX = 2147483647
+JAVA_LONG_MIN = -9223372036854775808
+JAVA_LONG_MAX = 9223372036854775807
+LONG_PATTERN = "^-?(0|[1-9][0-9]*)$"
+LONG_SCHEMA = {"type": "string", "pattern": LONG_PATTERN}
 
 
 class ImportPreparationError(Exception):
@@ -78,9 +82,9 @@ def java_type_to_schema(java_type: str) -> dict[str, Any]:
             },
         }
     if java_type == "long":
-        return {"type": "integer"}
+        return dict(LONG_SCHEMA)
     if java_type == "long[]":
-        return {"type": "array", "items": {"type": "integer"}}
+        return {"type": "array", "items": dict(LONG_SCHEMA)}
     if java_type == "boolean":
         return {"type": "boolean"}
     if java_type == "String":
@@ -127,6 +131,111 @@ def normalize_cases(raw: Any) -> list[dict[str, Any]]:
         })
     require(bool(normalized), "cases.json 中没有测试用例。")
     return normalized
+
+
+def describe_value(value: Any) -> str:
+    try:
+        rendered = json.dumps(value, ensure_ascii=False)
+    except (TypeError, ValueError):
+        rendered = repr(value)
+    if len(rendered) > 80:
+        rendered = rendered[:77] + "..."
+    return f"{type(value).__name__} 值 {rendered}"
+
+
+def check_value_type(value: Any, java_type: str, location: str) -> None:
+    """Strictly validate a JSON value against a supported Java type without converting it."""
+    if java_type.endswith("[]"):
+        base_type = java_type[: -len("[]")]
+        if not isinstance(value, list):
+            raise ImportPreparationError(
+                f"{location}: 期望 {java_type}（JSON 数组），实际为 {describe_value(value)}。"
+            )
+        for index, item in enumerate(value):
+            check_value_type(item, base_type, f"{location}[{index}]")
+        return
+
+    if java_type == "int":
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ImportPreparationError(
+                f"{location}: 期望 int（JSON 整数），实际为 {describe_value(value)}。"
+            )
+        if not JAVA_INT_MIN <= value <= JAVA_INT_MAX:
+            raise ImportPreparationError(
+                f"{location}: 期望 int 在范围 {JAVA_INT_MIN}..{JAVA_INT_MAX} 内，"
+                f"实际为 {describe_value(value)}。"
+            )
+        return
+
+    if java_type == "long":
+        if not isinstance(value, str):
+            raise ImportPreparationError(
+                f"{location}: 期望 long（十进制字符串，匹配 {LONG_PATTERN}），"
+                f"实际为 {describe_value(value)}。"
+            )
+        if not re.fullmatch(LONG_PATTERN, value):
+            raise ImportPreparationError(
+                f"{location}: 期望 long 为匹配 {LONG_PATTERN} 的十进制字符串，"
+                f"实际为 {describe_value(value)}。"
+            )
+        parsed = int(value)
+        if not JAVA_LONG_MIN <= parsed <= JAVA_LONG_MAX:
+            raise ImportPreparationError(
+                f"{location}: 期望 long 在范围 {JAVA_LONG_MIN}..{JAVA_LONG_MAX} 内，"
+                f"实际为 {describe_value(value)}。"
+            )
+        return
+
+    if java_type == "boolean":
+        if not isinstance(value, bool):
+            raise ImportPreparationError(
+                f"{location}: 期望 boolean（JSON 布尔值），实际为 {describe_value(value)}。"
+            )
+        return
+
+    if java_type == "String":
+        if not isinstance(value, str):
+            raise ImportPreparationError(
+                f"{location}: 期望 String（JSON 字符串），实际为 {describe_value(value)}。"
+            )
+        return
+
+    raise ImportPreparationError(f"{location}: 不支持的 Java 类型：{java_type}。")
+
+
+def validate_case_types(entry: dict[str, Any], cases: list[dict[str, Any]], problem_id: str) -> None:
+    """Validate every case input/expected value against entrySpec without silent coercion."""
+    params = get_parameters(entry)
+    param_types = {param["name"]: param["type"] for param in params}
+    return_type = entry.get("returnType")
+    require(isinstance(return_type, str) and return_type,
+            f"{problem_id} 的 entrySpec.returnType 缺失。")
+
+    for case in cases:
+        case_id = case["caseId"]
+        input_location = f"{problem_id}/{case_id}.input"
+        case_input = case["input"]
+        if not isinstance(case_input, dict):
+            raise ImportPreparationError(
+                f"{input_location}: 期望参数对象，实际为 {describe_value(case_input)}。"
+            )
+
+        missing = [name for name in param_types if name not in case_input]
+        if missing:
+            raise ImportPreparationError(
+                f"{input_location}: 缺少参数 {', '.join(missing)}，"
+                f"期望参数为 {', '.join(param_types)}。"
+            )
+        extra = [name for name in case_input if name not in param_types]
+        if extra:
+            raise ImportPreparationError(
+                f"{input_location}: 存在多余参数 {', '.join(extra)}，"
+                f"期望参数为 {', '.join(param_types)}。"
+            )
+
+        for name, java_type in param_types.items():
+            check_value_type(case_input[name], java_type, f"{input_location}.{name}")
+        check_value_type(case["expected"], return_type, f"{problem_id}/{case_id}.expected")
 
 
 def get_parameters(entry: dict[str, Any]) -> list[dict[str, Any]]:
@@ -176,7 +285,7 @@ def build_java_template(entry: dict[str, Any]) -> str:
         f"{param['type']} {param['name']}" for param in params
     )
     return (
-        "class Solution {\n"
+        "public class Solution {\n"
         f"    public static {return_type} {method_name}({parameter_text}) {{\n"
         "        // TODO: 在此实现算法\n"
         "        throw new UnsupportedOperationException(\"Not implemented\");\n"
@@ -276,6 +385,7 @@ def prepare_one(
             f"{problem_id} 的 topics 必须是字符串数组。")
 
     cases = normalize_cases(raw_cases)
+    validate_case_types(entry, cases, problem_id)
     # comparator 可能是字符串，也可能是对象，例如：
     # {"type": "EXACT_JSON", "ignoreOneFinalNewline": false}
     # 必须保留对象中的配置，不能只取 type，否则会丢失比较选项。
@@ -347,11 +457,18 @@ def prepare_one(
     return payload, warnings
 
 
+def select_problem_ids(problem: str | None) -> list[str]:
+    """Return the requested problem, or the default P001-P030 batch."""
+    if problem:
+        return [problem]
+    return [f"P{i:03d}" for i in range(1, 31)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="将 problem-bank/Pxxx 转换为 published_problem 导入预览数据（不连接数据库）。"
     )
-    parser.add_argument("--problem", help="只处理指定题目，例如 P004；默认处理 P001-P006。")
+    parser.add_argument("--problem", help="只处理指定题目，例如 P004；默认处理 P001-P030。")
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR),
                         help="输出目录，默认 scripts/generated。")
     parser.add_argument("--public-count", type=int, default=2,
@@ -367,7 +484,7 @@ def main() -> int:
         parser.error("--public-count 不能小于 0")
 
     output_dir = Path(args.output_dir).resolve()
-    selected = [args.problem] if args.problem else [f"P{i:03d}" for i in range(1, 7)]
+    selected = select_problem_ids(args.problem)
 
     prepared: list[dict[str, Any]] = []
     all_warnings: list[str] = []
