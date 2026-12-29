@@ -1,5 +1,7 @@
 # E 部分测试与联调交接文档
 
+> 以下为原交接时的记录。后续已接入执行器、回放与反例策略，修正提示词路径、题库和导入。当前范围见[实现说明](../docs/implementation-status.md)。Docker 实机验证、题目人工审核和教学评分仍需分别完成。
+
 - **负责模块**：E（接口测试、功能回归与统计）· 负责人：刘毅（学号 `2024611096`，GitHub：[orangejuice105](https://github.com/orangejuice105)）
 - **仓库与基线**：[Handsome238/smart-coding-assistant](https://github.com/Handsome238/smart-coding-assistant) · `origin/main` `67200d7` · 2026-12-26
 - **核心结论**：**A（后端 137/137）与 C（前端 86/86，`E-18` 已独立复验闭环）均已就绪**，30 题参考解实编 **30/30、172/172 用例全通**；但受下方 **B / D / F 剩余阻塞项** 影响，**60 条冻结端到端回归（0/60）** 与 **48 份真实模型教学评分（0/48）** 仍未执行。

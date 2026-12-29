@@ -1,52 +1,35 @@
 # Java 执行器
 
-这是独立可信工作进程的初始框架，默认监听 `127.0.0.1:8081`。目前可以启动、检查健康、校验内部服务凭证和拒绝未启用的任务。**尚不编译或运行学生代码，也不生成轨迹、判题结果或假任务。**
+后端通过回环地址访问 /internal/runner/jobs。执行器需要 JDK 21、Docker CLI 和本机 Linux 容器引擎。使用独立测试机，确保引擎可以挂载当前进程的临时目录。端口只供业务后端使用，服务凭据只在两个 Java 进程间共享。
 
-## 启动
+## 在仓库根目录检查
 
-在仓库根目录使用 JDK 21：
+先设置 JAVA_HOME。Windows 用下面的命令，Linux 将 .\mvnw.cmd 换成 ./mvnw，python 换成 python3。
 
-```powershell
-.\mvnw.cmd -pl runner-java spring-boot:run
-```
+    .\mvnw.cmd verify
+    docker build -t smart-coding-jdk:21 runner-java
+    .\mvnw.cmd -pl runner-java -Dtest=RunnerFlowTest -DdockerTests=true test
+    python -B -X utf8 scripts/check_execution.py
 
-macOS / Linux 使用 `./mvnw -pl runner-java spring-boot:run`。构建后的独立程序为 `runner-java/target/runner-java-0.1.0-SNAPSHOT.jar`。服务健康检查：`GET http://localhost:8081/actuator/health`。
+第一条命令只运行仓库内固定的可信样例。第三条命令让同一组执行测试走 Docker。最后一条命令用随机凭据和临时 H2 启动两个打包服务，检查自由运行、个人练习错误与改正、观察项、P001 全套判题、隐藏用例过滤、JDI 数组事件、反例复现及普通运行重放。审核标记只在这次测试库中生效。服务退出后数据库销毁。工作进程代码变动后要重新打包和构建镜像。
 
-| 配置 | 默认值 | 用途 |
-|---|---|---|
-| `RUNNER_PORT` | `8081` | 工作进程 HTTP 端口 |
-| `RUNNER_BIND_ADDRESS` | `127.0.0.1` | 容器内需设 `0.0.0.0`，仅放在内部服务网络 |
-| `RUNNER_SERVICE_TOKEN` | 空 | 业务后端调用使用的独立 Bearer 凭证 |
+## 打开工作台执行能力
 
-启动不依赖 Docker 或模型密钥。未配置 `RUNNER_SERVICE_TOKEN` 时，健康检查正常，内部接口返回 `503 RUNNER_UNAVAILABLE`。配置后，无效凭证返回 `401 RUNNER_UNAUTHORIZED`；有效凭证仍返回 `422 CAPABILITY_UNAVAILABLE`，因为隔离执行尚未实现。此错误使用配套接口文档第 8 章的内部错误码；后端可映射为外部 `FEATURE_DISABLED`。
+在同一 PowerShell 终端设置以下变量，再从该终端打开两个继承环境的终端运行项目启动脚本。不要把生成的凭据写入仓库。
 
-只有精确的应用健康路径 `/actuator/health` 公开，其余路径统一先检查服务凭证，包括编码路径、矩阵参数路径和未知路由。配置 `server.servlet.context-path` 时，健康路径位于该应用前缀之下；路径别名不能绕过鉴权。
+    $env:RUNNER_SERVICE_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+    $env:RUNNER_ENABLED = 'true'
+    $env:RUNNER_TRACE_ENABLED = 'true'
+    $env:RUNNER_BASE_URL = 'http://127.0.0.1:8081'
+    $env:RUNNER_VERSION = 'java-21-r1'
 
-## 已搭建的边界
+执行器终端运行 .\scripts\dev.ps1 runner，后端终端运行 .\scripts\dev.ps1 backend。前端另用未设置凭据的终端运行 .\scripts\dev.ps1 frontend。手动启动时也可以分别配置相同的密钥。健康检查只表示进程在运行，上面的容器测试才会启动编译和运行任务。
 
-| 路径 | 目前行为 | 后续接入 |
-|---|---|---|
-| `POST /internal/runner/jobs` | 鉴权后明确返回能力未启用 | 快照校验、幂等登记与任务排队 |
-| `GET /internal/runner/jobs/{jobId}` | 鉴权后明确返回能力未启用 | 查询已登记任务与不可变结果 |
-| `POST /internal/runner/jobs/{jobId}/cancel` | 鉴权后明确返回能力未启用 | 终态竞争、终止与清理 |
-| `GET /internal/runner/jobs/{jobId}/trace-events` | 鉴权后明确返回能力未启用 | 已封存真实事件的分页读取 |
+## 行为与边界
 
-以上路由没有完整请求 DTO、业务字段验证和任务存储。已提供统一错误外壳、请求编号和已声明长度超过 4 MiB 时的提前拒绝；现阶段不会读取执行正文。真正受理任务前，还须实现有界流式正文读取（覆盖 chunked 请求）、未知字段拒绝及完整第 8 章快照校验，不能只靠 `Content-Length`。
-
-代码按 `api`（服务边界）、`config`（运行配置）、`execution`（隔离运行）、`comparison`（可信比较）、`trace`（真实事件）分包；后三项仅提供职责说明，后续再添加实现。反例生成由业务层组织受控候选，复用本模块固定任务协议，不在这里建立第二套业务题库。
-
-## 实现隔离执行时的约定
-
-可信工作进程和学生容器是两个不同边界。工作进程持有完整测试快照并比较结果；学生容器每次只接收必要输入，不接收期望答案、参考解、服务凭证或 Docker socket。
-
-后续 `execution` 适配器须使用受控容器镜像、非 root 用户、禁外网、只读根文件系统与受限临时目录，并设置 CPU、内存、进程线程、输出和墙钟上限。`javac -g -proc:none` 与 Java 执行均在该边界内进行；不得添加在后端或本机直接执行学生源码的调试捷径。资源初值、取消清理及 JDI 事件语义以配套接口文档第 8 章为准。
-
-启用真实执行前，必须完成任务固定快照验证、有限队列、超时与取消、退出清理、输出限额、精确比较和真实轨迹测试，再同步后端能力开关。健康检查 `UP` 仅表示服务可响应，不表示可以运行代码。
-
-## 检查
-
-```powershell
-.\mvnw.cmd -pl runner-java test
-```
-
-当前边界测试覆盖健康可用、凭证缺失/错误、未配置凭证时关闭服务能力、正确凭证仍不受理任务、请求编号、未实现查询不伪造状态，以及已知长度的超大正文提前拒绝。真实 HTTP 测试还覆盖非根应用前缀、编码/矩阵参数别名和健康路径别名，确认请求经过实际容器路由后仍受鉴权保护。
+- 支持 Main.java 标准输入和 Solution.java 的约定静态方法。参数按声明顺序从对象读取，long 和 long[] 按十进制字符串传输。方法的调试打印与返回值分别保存。
+- 编译与每次输入使用独立容器。学生进程只收到本次输入和所需入口信息。工作目录在执行时只读，禁用外部网络，限制 CPU、内存、进程和输出。镜像缺失或引擎不可用时任务失败，没有宿主机执行备用路径。
+- 同时运行 2 个任务，等待队列 8 个。相同任务重复请求返回首次受理结果。完成记录保留约 5 分钟，最多保存 128 份。清理失败时停止接单，排查前缀为 coding- 的容器与临时目录后重启。
+- 正式判题要求审核题的 ALL 用例。个人测试通过只说明与用户期望一致。样例和单次运行均不给正式通过结论。隐藏用例不返回输入、期望、实际值或异常文本。
+- 回放按行号和调试事件记录主类方法、局部变量、数组、栈与异常，受事件数、深度、数组长度和时间预算限制。截断时保留原因。仅面向首轮单文件程序。
+- 反例由业务后端编排，按合法输入域生成候选，参考解与学生代码分别执行。只有重复观察到同一失败才保留反例。详见[题库发布说明](../docs/problem-bank-import.md)。

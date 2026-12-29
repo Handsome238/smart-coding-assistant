@@ -46,9 +46,9 @@
 
 - 模型需要 MODEL_ENABLED=true、MODEL_BASE_URL、MODEL_NAME、MODEL_API_KEY。基础地址不含 /v1/chat/completions。后端通过 Spring AI 调用兼容服务。模型开关表示已配置，网络失败时提取任务失败，辅导可降级。使用者的题面、源码和公开证据会随请求发给配置的模型。
 - 题意提取 POST /exercises/{id}/extractions 传 draftRevision。轮询后 GET /extractions/{id}。仅将 READY 的提取编号用于原修订的题意草稿 PUT，并保留 rawStatement。确认时明确约束、测试与期望，建议编号必须对应原内容。STALE 不能直接应用。
-- B 完成隔离执行后，设置 RUNNER_ENABLED=true、RUNNER_BASE_URL、两端相同的 RUNNER_SERVICE_TOKEN，以及匹配的 RUNNER_VERSION。追踪另设 RUNNER_TRACE_ENABLED=true。当前仓库内置 runner-java 只提供服务鉴权，保持默认关闭。
+- 两端按[执行器说明](../runner-java/README.md)启用 RUNNER_ENABLED，共享 RUNNER_SERVICE_TOKEN 和 RUNNER_VERSION。回放需两端启用 RUNNER_TRACE_ENABLED。后端使用 RUNNER_BASE_URL 连接执行器。
 - POST /submissions/{id}/runs 传 scope。COMPILE 仅编译，CUSTOM 另传 inputRef，USER_TESTS 仅限个人题，SAMPLE 和 ALL 仅限精选。POST /submissions/{id}/traces 传 inputRef。GET /evidence/{id} 返回已经核对的结果。轨迹按 GET /traces/{id}、GET /traces/{id}/events?afterEventId=0&limit=50 读取。
-- 反例的 POST /submissions/{id}/counterexamples 仅为配置了审核依据且存在匹配 CounterexampleStrategy 的精选题受理。B 的策略通过后端 Java 接口接入，学生代码须交给隔离服务。当前没有注册策略，个人题返回 ORACLE_UNAVAILABLE，自由入口返回 CAPABILITY_UNSUPPORTED。
+- POST /submissions/{id}/counterexamples 已接入 array-v1。仅支持经过审核、完成约束确认且版本与策略一致的 P001 和 P004。学生程序和参考解分开执行，失败须重复验证，预算耗尽保留已确认的最佳反例。未找到反例不代表通过。个人题返回 ORACLE_UNAVAILABLE，自由入口返回 CAPABILITY_UNSUPPORTED。
 - 未配置运行器的合法运行请求返回 502 RUNNER_UNAVAILABLE。输入或版本错配为 409 CONTEXT_MISMATCH。未配置模型时提取返回 502 MODEL_UNAVAILABLE。模型故障不阻止代码和测试保存。
 
 ## D、F 导入约定
@@ -58,7 +58,7 @@ V5 的 published_problem 表只接受离线审核后发布的内容。每个 pro
 | 列 | 内容 |
 |---|---|
 | definition_json | 与 ExerciseDefinition 一致，含完整入口、Schema、题意和约束 |
-| metadata_json | difficulty、topics、template。可选 strictlyIncreasing 为要求严格递增的 int[] 参数名数组。需要反例时还要登记 strategySet、oracle、inputDomain |
+| metadata_json | difficulty、topics、template。可选 strictlyIncreasing、nonDecreasing 和 equalLength 表达严格递增、非递减和等长分组。反例还需 strategySet、oracle 和 inputDomain |
 | suite_json | 数组，每项含 caseId、visibility（PUBLIC 或 HIDDEN）、input、expected、comparator。PUBLIC 用于样例，ALL 取完整集合 |
 | reference_json | 经审核的 source 和 explanation，仅供显式查看 |
 

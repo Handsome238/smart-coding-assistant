@@ -1,5 +1,7 @@
 # E 缺陷与契约核对清单
 
+> 以下为原交接时的记录。后续已接入执行器、回放与反例策略，修正提示词路径、题库和导入。当前范围见[实现说明](../docs/implementation-status.md)。Docker 实机验证、题目人工审核和教学评分仍需分别完成。
+
 核对基线：`5a22f58`（首轮）→ `6c098ab`（第二轮）→ `a828476`（第三轮 30 题全量巡检）→ `67200d7`（本轮复验 C `b67e47b` 与实测 B `224a536`）。表中 API 行号指向 [docs/api.md](../docs/api.md)，后端 Java 路径相对于 [backend 源码包](../backend/src/main/java/cn/edu/smartcoding/backend)。
 
 ## 一、首轮后端与文档核对项（E-01 至 E-07，均已闭环）
