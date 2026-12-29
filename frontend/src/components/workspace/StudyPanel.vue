@@ -41,7 +41,7 @@ function permitted(scope: Scope) {
   return (
     java.value.run &&
     p.ability?.run !== false &&
-    (scope !== 'ALL' || p.ability?.judge === true) &&
+    ((scope !== 'ALL' && scope !== 'SAMPLE') || p.ability?.judge === true) &&
     (scope !== 'USER_TESTS' || p.ability?.userTests === true)
   )
 }
@@ -251,6 +251,9 @@ async function result(t: Task) {
   <section class="stack study">
     <h3>运行与回放</h3>
     <p class="hint" v-if="!ready">仅查看固定提交的历史。请先保存修改并创建对应提交。</p>
+    <p v-if="s.sourceType === 'CURATED' && ability?.judge === false" class="hint">
+      该题暂未开放样例测试与正式判题。可查看题面和公开样例。
+    </p>
     <template v-if="scopes(sub).length">
       <div class="actions">
         <button
