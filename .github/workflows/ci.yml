@@ -16,6 +16,17 @@ jobs:
           java-version: '21'
           cache: maven
       - run: ./mvnw --batch-mode verify
+      - name: Check import, problem bank and API examples
+        run: |
+          python3 -B -X utf8 scripts/test_prepare_problem_import.py
+          python3 -B -X utf8 evaluation/scripts/validate_evaluation.py --strict-docs
+          python3 -B -X utf8 evaluation/scripts/audit_problem_bank.py --strict
+      - name: Exercise packaged Java services with isolated workers
+        timeout-minutes: 10
+        run: |
+          docker build -t smart-coding-jdk:21 runner-java
+          ./mvnw --batch-mode -pl runner-java -Dtest=RunnerFlowTest -DdockerTests=true test
+          python3 -B -X utf8 scripts/check_execution.py
   frontend:
     runs-on: ubuntu-latest
     defaults:
