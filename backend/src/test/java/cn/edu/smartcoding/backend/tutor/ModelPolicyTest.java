@@ -17,6 +17,19 @@ import org.mockito.ArgumentCaptor;
 class ModelPolicyTest {
     private final ObjectMapper json=new ObjectMapper();
 
+    @Test void packagedPromptPairsAreLoadable() throws Exception {
+        for (String version : java.util.List.of("v0","v1","v2","v3")) {
+            var gateway=new SpringModelGateway(false,"","","",version,true);
+            assertThat(gateway.promptVersion()).isEqualTo(version);
+            for (String operation : java.util.List.of("extraction","tutor")) {
+                var path="prompts/"+operation+"/"+version+".md";
+                var prompt=new org.springframework.core.io.ClassPathResource(path)
+                        .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+                assertThat(prompt).isNotBlank().doesNotContain("## 版本信息","## 提示词正文");
+            }
+        }
+    }
+
     @Test void requireBothFilesForSelectedVersion(@TempDir Path root) throws Exception {
         assertThatThrownBy(() -> new SpringModelGateway(false,"","","","../v0",false))
                 .isInstanceOf(IllegalArgumentException.class);
