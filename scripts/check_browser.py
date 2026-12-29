@@ -1,7 +1,7 @@
 """Browser acceptance with real applications and a loopback-only model fixture."""
 from contextlib import contextmanager
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import json
+from http.server import ThreadingHTTPServer
+from check_extraction import Stub
 import os
 import subprocess
 import threading
@@ -26,24 +26,8 @@ PREFIX = """public class Solution {
 WRONG_PREFIX = PREFIX.replace("best = nums[0]", "best = 0")
 
 
-class Model(BaseHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-    def do_POST(self):
-        if self.headers.get("Transfer-Encoding", "").lower() == "chunked":
-            body = bytearray()
-            while True:
-                size = int(self.rfile.readline().split(b";", 1)[0], 16)
-                if not size:
-                    self.rfile.readline()
-                    break
-                body.extend(self.rfile.read(size))
-                self.rfile.read(2)
-        else:
-            body = self.rfile.read(int(self.headers["Content-Length"]))
-        payload = json.loads(body)
-        prompt = json.loads(payload["messages"][1]["content"])
+class Model(Stub):
+    def answer(self, prompt):
         if "statement" in prompt:
             test.check(prompt["entryMode"] == prompt["allowedEntry"]["mode"] == "JAVA_METHOD", "wrong entry")
             spec = dict(mode="JAVA_METHOD", className="Solution", methodName=None,
@@ -62,14 +46,7 @@ class Model(BaseHTTPRequestHandler):
                           hintText="考虑所有元素都为负数时的情况。", sourceRefs=[],
                           evidenceRefs=[e["evidenceId"] for e in prompt.get("evidence", [])[:1]],
                           nextAction=dict(type="NONE", label="继续思考"))
-        msg = {"role": "assistant", "content": json.dumps(answer, ensure_ascii=False)}
-        data = json.dumps(dict(id="offline", object="chat.completion", created=1, model="offline-fixture",
-                               choices=[dict(index=0, message=msg, finish_reason="stop")])).encode()
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        return answer
 
 
 @contextmanager
