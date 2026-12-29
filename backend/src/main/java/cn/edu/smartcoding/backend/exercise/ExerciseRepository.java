@@ -19,7 +19,7 @@ public class ExerciseRepository {
     public record Row(String exerciseId, String owner, String title, String status,
                       Long exerciseVersion, Long testVersion, Instant lastPracticedAt,
                       String practiceStatus, Instant updatedAt, long revision, String draftTitle,
-                      String rawStatement, String definitionJson, String extractionId, Instant draftUpdatedAt) {
+                      String rawStatement, String definitionJson, String extractionId, Instant draftUpdatedAt, String entryMode) {
         public ExerciseDtos.Summary summary() {
             return new ExerciseDtos.Summary(exerciseId, title, status, exerciseVersion, testVersion,
                     lastPracticedAt, practiceStatus, updatedAt);
@@ -30,7 +30,7 @@ public class ExerciseRepository {
     }
     public record Replay(String requestHash, String responseJson) {}
     private static final String SELECT = """
-            SELECT e.exercise_id, e.owner_learner_id, e.title, e.status,
+            SELECT e.exercise_id, e.owner_learner_id, e.title, e.status, e.entry_mode,
                    e.current_exercise_version, e.current_test_version, e.last_practiced_at,
                    e.practice_status, e.updated_at, d.draft_revision, d.title AS draft_title,
                    d.raw_statement, d.definition_json, d.extraction_id, d.updated_at AS draft_updated_at
@@ -127,7 +127,7 @@ public class ExerciseRepository {
                 rs.getObject("current_test_version", Long.class), instant(rs, "last_practiced_at"),
                 rs.getString("practice_status"), instant(rs, "updated_at"), rs.getLong("draft_revision"),
                 rs.getString("draft_title"), rs.getString("raw_statement"), rs.getString("definition_json"),
-                rs.getString("extraction_id"), instant(rs, "draft_updated_at"));
+                rs.getString("extraction_id"), instant(rs, "draft_updated_at"), rs.getString("entry_mode"));
     }
     private static Instant instant(ResultSet rs, String column) throws SQLException {
         Timestamp timestamp = rs.getTimestamp(column);

@@ -19,6 +19,8 @@ public class ExtractionController {
         只返回 JSON 对象，键为 proposedDefinition、fieldSources、ambiguities、testSuggestions。
         proposedDefinition 必有 title,statement,entrySpec,inputSchema,outputSchema,constraints(字符串数组),
         constraintsConfirmed=false,constraintSchema=null。entrySpec 必有 mode,className,methodName,parameters,returnType。
+        入口模式必须等于输入的 entryMode。未指定方法名时建议 solve 并在 ambiguities 中提醒用户确认。
+        只引用 statement 的连续原文，title 字段也可逐字引用输入标题。推断信息不能用 USER_TEXT 标记。
         JAVA_MAIN 固定 Main.main(String[] args):void，输入字段 stdin，输出字符串。
         JAVA_METHOD 固定 Solution 的静态方法，parameters 为 [{name,type}]，只允许 int,long,boolean,String,int[],long[],String[]。
         inputSchema 必须为 type=object，properties 按参数定义，required 列出全部字段，additionalProperties=false。
@@ -56,36 +58,65 @@ public class ExtractionController {
         fields(body,"draftRevision","");
         String user=owner(req);
         return ok(req,store.post(req,body,() -> {
-            var draft=exercises.draft(user,key);
+            var context=exercises.forExtraction(user,key);
+            var draft=context.draft();
             if (draft.draftRevision()!=number(body,"draftRevision",1)) throw new ApiException(409,"VERSION_CONFLICT","请重新读取题面");
             if (!model.available()) throw SpringModelGateway.unavailable();
             var source=mapper.createObjectNode().put("exerciseId",key).put("sourceType","CUSTOM")
                     .putNull("problemId").putNull("problemVersion").putNull("exerciseVersion").putNull("testVersion")
                     .putNull("submissionId").putNull("codeHash").put("sourceDraftRevision",draft.draftRevision());
             var prompt=mapper.createObjectNode().put("title",draft.title()).put("statement",draft.rawStatement());
+            prompt.put("entryMode",context.entryMode());
+            var allowed=prompt.putObject("allowedEntry").put("mode",context.entryMode());
+            if ("JAVA_MAIN".equals(context.entryMode())) {
+                allowed.put("className","Main").put("methodName","main").put("returnType","void")
+                        .putArray("parameters").addObject().put("name","args").put("type","String[]");
+            } else {
+                allowed.put("className","Solution").put("defaultMethodName","solve");
+                allowed.putArray("allowedTypes").add("int").add("long").add("boolean").add("String")
+                        .add("int[]").add("long[]").add("String[]");
+            }
+            if (draft.definition()!=null) prompt.set("currentEntry",mapper.valueToTree(draft.definition().entrySpec()));
             var task=uid("t");
             return engine.enqueue(user,source,task,"EXERCISE_EXTRACT",null,store.now().plusMillis(props.limits().tutorMs()),deadline -> {
                 String resultKey=uid("ext");
+                String feedback="";
                 for (int attempt=0;attempt<2;attempt++) {
                     try {
-                        var result=model.ask(user,task,"extract",RULES+(attempt==0 ? "" : "上一轮格式不合法，请严格按结构重写。"),prompt,deadline);
-                        validate(result,draft);
+                        var result=model.ask(user,task,"extract",RULES+feedback,prompt,deadline);
+                        validate(result,draft,context.entryMode());
                         result.put("extractionId",resultKey).put("exerciseId",key).put("sourceDraftRevision",draft.draftRevision())
                                 .put("createdAt",store.now().toString());
                         return new TaskEngine.Product("EXERCISE_EXTRACTION",resultKey,
                                 () -> store.insert(user,"extraction",resultKey,key,null,result));
                     } catch (ApiException | IllegalArgumentException ex) {
                         if (ex instanceof ApiException api && "MODEL_UNAVAILABLE".equals(api.code())) throw api;
+                        feedback="上一轮未通过校验。请检查入口模式、引用来源和 Schema，重新输出完整 JSON 对象。";
+                        if (ex instanceof ApiException api && !api.details().isEmpty()) {
+                            var field=api.details().getFirst().field();
+                            if (field!=null && field.matches("definition[.a-zA-Z0-9_]{1,90}"))
+                                feedback+=" 校验失败字段为 "+field+"。";
+                        }
                     }
                 }
                 throw ModelCalls.invalid();
             });
         }));
     }
-    private void validate(ObjectNode result,ExerciseDtos.Draft draft) {
+    void validate(ObjectNode result,ExerciseDtos.Draft draft,String mode) {
         fields(result,"proposedDefinition fieldSources ambiguities testSuggestions","");
         if (!(result.get("proposedDefinition") instanceof ObjectNode candidate)) throw ModelCalls.invalid();
         candidate.put("constraintsConfirmed",false).putNull("constraintSchema");
+        if (!(candidate.get("entrySpec") instanceof ObjectNode entry) || !mode.equals(entry.path("mode").asText()))
+            throw ApiException.invalid("definition.entrySpec.mode","与草稿入口不符");
+        if ("JAVA_METHOD".equals(mode) && (!entry.hasNonNull("methodName")
+                || entry.get("methodName").isTextual() && entry.get("methodName").asText().isBlank())) {
+            if (!(result.get("ambiguities") instanceof ArrayNode questions)
+                    || !(result.get("fieldSources") instanceof ArrayNode sources)) throw ModelCalls.invalid();
+            entry.put("methodName","solve");
+            questions.addObject().put("field","entrySpec.methodName").put("question","暂用 solve 作为方法名，请确认或修改。");
+            sources.addObject().put("field","entrySpec.methodName").put("origin","MODEL_INFERRED").putNull("quote");
+        }
         var def=mapper.convertValue(candidate,ExerciseDefinition.class);
         definitions.validate(def);
         for (String k : List.of("fieldSources","ambiguities","testSuggestions"))
@@ -95,7 +126,9 @@ public class ExtractionController {
             str(row,"field");
             if ("USER_TEXT".equals(str(row,"origin"))) {
                 String quote=str(row,"quote");
-                if (quote.isBlank() || !draft.rawStatement().contains(quote)) throw ModelCalls.invalid();
+                boolean title=Set.of("title","proposedDefinition.title").contains(str(row,"field"));
+                if (quote.isBlank() || !(draft.rawStatement().contains(quote) || title && draft.title().contains(quote)))
+                    throw ApiException.invalid("definition.fieldSources.quote","引文不在对应原文中");
             } else if (!"MODEL_INFERRED".equals(str(row,"origin")) || row.hasNonNull("quote")) throw ModelCalls.invalid();
         }
         for (var item : result.get("ambiguities")) {

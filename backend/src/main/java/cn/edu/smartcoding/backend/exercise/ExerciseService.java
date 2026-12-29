@@ -108,6 +108,14 @@ public class ExerciseService {
                 row.lastPracticedAt(), row.practiceStatus(), row.updatedAt());
     }
 
+    public record ExtractionDraft(ExerciseDtos.Draft draft, String entryMode) {}
+    public ExtractionDraft forExtraction(String owner, String id) {
+        var row=owned(owner,id);
+        var draft=toDraft(row);
+        String mode=draft.definition()==null ? row.entryMode() : draft.definition().entrySpec().mode();
+        return new ExtractionDraft(draft,mode);
+    }
+
     public ExerciseDtos.Draft draft(String owner, String id) { return toDraft(owned(owner, id)); }
 
     public ExerciseDtos.Draft update(String owner, String id, ExerciseDtos.UpdateRequest request) {

@@ -34,7 +34,13 @@ public class ModelCalls {
                     .put("completionTokens",generation.completionTokens()).put("totalTokens",generation.totalTokens());
             String raw=generation.text();
             if (raw==null || raw.length()>65536) throw invalid();
-            var result=mapper.readValue(raw,ObjectNode.class);
+            raw=raw.strip();
+            if (raw.matches("(?is)^```(?:json)?[ \\t]*\\r?\\n.*\\r?\\n```$"))
+                raw=raw.substring(raw.indexOf('\n')+1,raw.length()-3).strip();
+            var result=mapper.readerFor(ObjectNode.class)
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                    .<ObjectNode>readValue(raw);
             if (result==null) throw invalid();
             audit.put("outputDigest",ConfirmationRequestHash.of(mapper,result)).put("status","RECEIVED");
             return result;
