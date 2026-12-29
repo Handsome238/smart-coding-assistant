@@ -1,33 +1,39 @@
 {
   "id": "P019",
-  "title": "数组元素是否存在",
+  "title": "0/1 背包",
   "publicationStatus": "DRAFT",
-  "problemVersion": 1,
-  "testVersion": 1,
-  "statement": "给定整数数组 nums 和整数 target，若数组中存在 target 返回 true，否则返回 false。",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "statement": "第 i 件物品重 weights[i]，价值 values[i]，每件至多选一次。返回总重量不超过 capacity 的最大总价值。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "weights 长度 0 至 30，元素范围 1 至 100",
+    "values 长度 0 至 30，元素范围 0 至 1000",
+    "capacity 为 0 至 200 的整数",
+    "weights 与 values 的长度相同"
   ],
   "topics": [
-    "数组",
-    "线性查找"
+    "动态规划",
+    "背包"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
     "className": "Solution",
-    "methodName": "contains",
+    "methodName": "knapsack",
     "parameters": [
       {
-        "name": "nums",
+        "name": "weights",
         "type": "int[]"
       },
       {
-        "name": "target",
+        "name": "values",
+        "type": "int[]"
+      },
+      {
+        "name": "capacity",
         "type": "int"
       }
     ],
-    "returnType": "boolean"
+    "returnType": "int"
   },
   "comparator": {
     "type": "EXACT_JSON",
@@ -36,5 +42,36 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "metadata": {
+    "equalLength": [
+      [
+        "weights",
+        "values"
+      ]
+    ]
+  },
+  "difficulty": "ADVANCED",
+  "inputBounds": {
+    "weights": {
+      "minItems": 0,
+      "maxItems": 30,
+      "items": {
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "values": {
+      "minItems": 0,
+      "maxItems": 30,
+      "items": {
+        "minimum": 0,
+        "maximum": 1000
+      }
+    },
+    "capacity": {
+      "minimum": 0,
+      "maximum": 200
+    }
+  }
 }

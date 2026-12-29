@@ -6,7 +6,7 @@
   "testVersion": 1,
   "statement": "给定一个按非递减顺序排列的非空整数数组 nums，请统计数组中不同元素的个数并返回。相同的元素只计数一次。",
   "constraints": [
-    "1 <= nums.length <= 100000",
+    "1 <= nums.length <= 1000",
     "-2147483648 <= nums[i] <= 2147483647",
     "nums 按非递减顺序排列"
   ],
@@ -34,5 +34,17 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "CORE",
+  "metadata": {
+    "nonDecreasing": [
+      "nums"
+    ]
+  },
+  "inputBounds": {
+    "nums": {
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  }
 }

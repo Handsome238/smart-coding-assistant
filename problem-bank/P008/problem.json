@@ -6,7 +6,7 @@
   "testVersion": 1,
   "statement": "给定一个字符串 s，请返回将字符串中字符顺序反转后得到的新字符串。",
   "constraints": [
-    "0 <= s.length() <= 100000",
+    "0 <= s.length() <= 2000",
     "字符串仅包含可见 ASCII 字符"
   ],
   "topics": [
@@ -33,5 +33,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "BASIC",
+  "inputBounds": {
+    "s": {
+      "minLength": 0,
+      "maxLength": 2000
+    }
+  }
 }

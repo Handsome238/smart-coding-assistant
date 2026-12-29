@@ -1,53 +1,38 @@
 {
   "problemId": "P012",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P012-T01",
-      "description": "候选测试场景1",
+      "description": "窗口收缩",
       "input": {
-        "nums": [
-          1,
-          -2,
-          3,
-          0,
-          -4
-        ]
-      },
-      "expected": 2
-    },
-    {
-      "caseId": "P012-T02",
-      "description": "候选测试场景2",
-      "input": {
-        "nums": [
-          0,
-          0
-        ]
-      },
-      "expected": 0
-    },
-    {
-      "caseId": "P012-T03",
-      "description": "候选测试场景3",
-      "input": {
-        "nums": [
-          2,
-          3,
-          4
-        ]
+        "s": "abcabcbb"
       },
       "expected": 3
     },
     {
-      "caseId": "P012-T04",
-      "description": "候选测试场景4",
+      "caseId": "P012-T02",
+      "description": "不能回退",
       "input": {
-        "nums": [
-          -5
-        ]
+        "s": "abba"
+      },
+      "expected": 2
+    },
+    {
+      "caseId": "P012-T03",
+      "description": "空串",
+      "input": {
+        "s": ""
       },
       "expected": 0
+    },
+    {
+      "caseId": "P012-T04",
+      "description": "全部相同",
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": 1
     }
   ]
 }

@@ -1,22 +1,22 @@
 {
   "id": "P020",
-  "title": "合并两个数组",
+  "title": "合并两个有序数组",
   "publicationStatus": "DRAFT",
-  "problemVersion": 1,
-  "testVersion": 1,
-  "statement": "给定两个整数数组 a 和 b，返回先放入 a 全部元素、再放入 b 全部元素的新数组。",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "statement": "给定两个非递减整数数组 a 和 b，返回包含全部元素的非递减新数组。保留重复值。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "a 长度 0 至 1000，元素范围 Java int 全范围",
+    "b 长度 0 至 1000，元素范围 Java int 全范围"
   ],
   "topics": [
-    "数组",
-    "数组构造"
+    "双指针",
+    "归并"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
     "className": "Solution",
-    "methodName": "merge",
+    "methodName": "solve",
     "parameters": [
       {
         "name": "a",
@@ -36,5 +36,22 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "metadata": {
+    "nonDecreasing": [
+      "a",
+      "b"
+    ]
+  },
+  "difficulty": "CORE",
+  "inputBounds": {
+    "a": {
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "b": {
+      "minItems": 0,
+      "maxItems": 1000
+    }
+  }
 }

@@ -1,38 +1,50 @@
 {
   "problemId": "P022",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P022-T01",
-      "description": "候选测试场景1",
+      "description": "非贪心",
       "input": {
-        "s": "education"
+        "coins": [
+          1,
+          3,
+          4
+        ],
+        "amount": 6
       },
-      "expected": 5
+      "expected": 2
     },
     {
       "caseId": "P022-T02",
-      "description": "候选测试场景2",
+      "description": "不可达",
       "input": {
-        "s": "rhythm"
+        "coins": [
+          2
+        ],
+        "amount": 3
       },
-      "expected": 0
+      "expected": -1
     },
     {
       "caseId": "P022-T03",
-      "description": "候选测试场景3",
+      "description": "零金额",
       "input": {
-        "s": "AEIOU"
+        "coins": [],
+        "amount": 0
       },
-      "expected": 5
+      "expected": 0
     },
     {
       "caseId": "P022-T04",
-      "description": "候选测试场景4",
+      "description": "重复使用",
       "input": {
-        "s": ""
+        "coins": [
+          5
+        ],
+        "amount": 15
       },
-      "expected": 0
+      "expected": 3
     }
   ]
 }

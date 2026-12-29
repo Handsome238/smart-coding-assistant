@@ -1,55 +1,62 @@
 {
   "problemId": "P019",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P019-T01",
-      "description": "候选测试场景1",
+      "description": "组合优于单件",
       "input": {
-        "nums": [
-          1,
-          4,
-          7
+        "weights": [
+          2,
+          3,
+          4
         ],
-        "target": 4
+        "values": [
+          3,
+          4,
+          5
+        ],
+        "capacity": 5
       },
-      "expected": true
+      "expected": 7
     },
     {
       "caseId": "P019-T02",
-      "description": "候选测试场景2",
+      "description": "不可重复",
       "input": {
-        "nums": [
-          1,
-          4,
-          7
+        "weights": [
+          2
         ],
-        "target": 5
+        "values": [
+          3
+        ],
+        "capacity": 4
       },
-      "expected": false
+      "expected": 3
     },
     {
       "caseId": "P019-T03",
-      "description": "候选测试场景3",
+      "description": "零容量",
       "input": {
-        "nums": [
-          2
+        "weights": [
+          1
         ],
-        "target": 2
+        "values": [
+          100
+        ],
+        "capacity": 0
       },
-      "expected": true
+      "expected": 0
     },
     {
       "caseId": "P019-T04",
-      "description": "候选测试场景4",
+      "description": "空物品",
       "input": {
-        "nums": [
-          0,
-          0
-        ],
-        "target": 1
+        "weights": [],
+        "values": [],
+        "capacity": 5
       },
-      "expected": false
+      "expected": 0
     }
   ]
 }

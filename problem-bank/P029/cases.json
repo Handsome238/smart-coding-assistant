@@ -1,46 +1,64 @@
 {
   "problemId": "P029",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P029-T01",
-      "description": "候选测试场景1",
+      "description": "跨柱",
       "input": {
-        "n": 0
+        "nums": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "caseId": "P029-T02",
+      "description": "相同高度",
+      "input": {
+        "nums": [
+          2,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "caseId": "P029-T03",
+      "description": "空数组",
+      "input": {
+        "nums": []
       },
       "expected": 0
     },
     {
-      "caseId": "P029-T02",
-      "description": "候选测试场景2",
-      "input": {
-        "n": 1
-      },
-      "expected": 1
-    },
-    {
-      "caseId": "P029-T03",
-      "description": "候选测试场景3",
-      "input": {
-        "n": 7
-      },
-      "expected": 3
-    },
-    {
       "caseId": "P029-T04",
-      "description": "候选测试场景4",
+      "description": "递增",
       "input": {
-        "n": 10
+        "nums": [
+          1,
+          2,
+          3
+        ]
       },
-      "expected": 2
+      "expected": 4
     },
     {
       "caseId": "P029-T05",
-      "description": "候选测试场景5",
+      "description": "零分隔",
       "input": {
-        "n": 255
+        "nums": [
+          3,
+          0,
+          3
+        ]
       },
-      "expected": 8
+      "expected": 3
     }
   ]
 }

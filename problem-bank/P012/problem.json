@@ -1,26 +1,25 @@
 {
   "id": "P012",
-  "title": "统计正数个数",
+  "title": "最长无重复子串",
   "publicationStatus": "DRAFT",
-  "problemVersion": 1,
-  "testVersion": 1,
-  "statement": "给定整数数组 nums，返回其中正数的个数。",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "statement": "求 s 中不含重复字符的连续子串最大长度。长度按 Java char 计，空串返回 0。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "s 长度 0 至 2000 个 Unicode 码点"
   ],
   "topics": [
-    "数组",
-    "循环遍历"
+    "滑动窗口",
+    "哈希表"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
     "className": "Solution",
-    "methodName": "countPositive",
+    "methodName": "solve",
     "parameters": [
       {
-        "name": "nums",
-        "type": "int[]"
+        "name": "s",
+        "type": "String"
       }
     ],
     "returnType": "int"
@@ -32,5 +31,13 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "metadata": {},
+  "difficulty": "CORE",
+  "inputBounds": {
+    "s": {
+      "minLength": 0,
+      "maxLength": 2000
+    }
+  }
 }

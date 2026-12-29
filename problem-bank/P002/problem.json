@@ -6,7 +6,7 @@
   "testVersion": 1,
   "statement": "给定一个整数数组 nums，请统计并返回数组中大于 0 的元素个数。",
   "constraints": [
-    "1 <= nums.length <= 100000",
+    "1 <= nums.length <= 1000",
     "-2147483648 <= nums[i] <= 2147483647"
   ],
   "topics": [
@@ -33,5 +33,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "BASIC",
+  "inputBounds": {
+    "nums": {
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  }
 }

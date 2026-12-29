@@ -4,10 +4,9 @@
   "publicationStatus": "DRAFT",
   "problemVersion": 1,
   "testVersion": 1,
-  "statement": "给定整数 n，若 n 是素数返回 true，否则返回 false。保证 0 <= n <= 1000000000。",
+  "statement": "给定非负整数 n，判断它是不是素数。0 和 1 均不属于素数。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "n 为 0 至 1000000 的整数"
   ],
   "topics": [
     "数学",
@@ -32,5 +31,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "CORE",
+  "inputBounds": {
+    "n": {
+      "minimum": 0,
+      "maximum": 1000000
+    }
+  }
 }

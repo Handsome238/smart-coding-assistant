@@ -1,29 +1,33 @@
 {
   "id": "P025",
-  "title": "删除字符串中的空格",
+  "title": "编辑距离",
   "publicationStatus": "DRAFT",
-  "problemVersion": 1,
-  "testVersion": 1,
-  "statement": "给定字符串 s，删除其中所有普通空格字符（' '），并返回结果。",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "statement": "把字符串 a 变为 b，每次可插入、删除或替换一个 Java char，代价为 1。返回最小总代价。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "a 长度 0 至 500 个 Unicode 码点",
+    "b 长度 0 至 500 个 Unicode 码点"
   ],
   "topics": [
-    "字符串",
-    "字符串遍历"
+    "动态规划",
+    "字符串"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
     "className": "Solution",
-    "methodName": "removeSpaces",
+    "methodName": "solve",
     "parameters": [
       {
-        "name": "s",
+        "name": "a",
+        "type": "String"
+      },
+      {
+        "name": "b",
         "type": "String"
       }
     ],
-    "returnType": "String"
+    "returnType": "int"
   },
   "comparator": {
     "type": "EXACT_JSON",
@@ -32,5 +36,17 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "metadata": {},
+  "difficulty": "ADVANCED",
+  "inputBounds": {
+    "a": {
+      "minLength": 0,
+      "maxLength": 500
+    },
+    "b": {
+      "minLength": 0,
+      "maxLength": 500
+    }
+  }
 }

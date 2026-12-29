@@ -1,38 +1,55 @@
 {
   "problemId": "P021",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P021-T01",
-      "description": "候选测试场景1",
+      "description": "跳过元素",
       "input": {
-        "s": "hello"
+        "nums": [
+          10,
+          9,
+          2,
+          5,
+          3,
+          7,
+          101,
+          18
+        ]
       },
-      "expected": 5
+      "expected": 4
     },
     {
       "caseId": "P021-T02",
-      "description": "候选测试场景2",
+      "description": "严格性",
       "input": {
-        "s": ""
-      },
-      "expected": 0
-    },
-    {
-      "caseId": "P021-T03",
-      "description": "候选测试场景3",
-      "input": {
-        "s": "a"
+        "nums": [
+          1,
+          1,
+          1
+        ]
       },
       "expected": 1
     },
     {
-      "caseId": "P021-T04",
-      "description": "候选测试场景4",
+      "caseId": "P021-T03",
+      "description": "空数组",
       "input": {
-        "s": "abc def"
+        "nums": []
       },
-      "expected": 7
+      "expected": 0
+    },
+    {
+      "caseId": "P021-T04",
+      "description": "递减",
+      "input": {
+        "nums": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 1
     }
   ]
 }

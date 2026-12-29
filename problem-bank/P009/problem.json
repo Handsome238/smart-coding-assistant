@@ -1,19 +1,19 @@
 {
-  "id": "P007",
-  "title": "数组元素求和",
+  "id": "P009",
+  "title": "统计数组偶数个数",
   "publicationStatus": "DRAFT",
   "problemVersion": 1,
   "testVersion": 1,
-  "statement": "给定一个整数数组 nums，请返回数组中所有元素的总和。",
+  "statement": "给定一个整数数组 nums，请返回数组中偶数元素的个数。",
   "constraints": [
-    "1 <= nums.length <= 100000",
-    "-1000000 <= nums[i] <= 1000000",
-    "保证所有元素之和在 long 类型的取值范围内"
+    "1 <= nums.length <= 1000",
+    "-2147483648 <= nums[i] <= 2147483647"
   ],
   "topics": [
     "数组",
     "循环遍历",
-    "累加"
+    "取模运算",
+    "计数"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
@@ -25,7 +25,7 @@
         "type": "int[]"
       }
     ],
-    "returnType": "long"
+    "returnType": "int"
   },
   "comparator": {
     "type": "EXACT_JSON",
@@ -34,5 +34,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "BASIC",
+  "inputBounds": {
+    "nums": {
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  }
 }

@@ -1,29 +1,33 @@
 {
   "id": "P013",
-  "title": "计算数组平均值",
+  "title": "和为 k 的连续子数组数量",
   "publicationStatus": "DRAFT",
-  "problemVersion": 1,
-  "testVersion": 1,
-  "statement": "给定非空整数数组 nums，返回所有元素的算术平均值。",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "statement": "统计元素和等于 k 的非空连续子数组数量。不同起止下标分别计数，允许负数。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "nums 长度 0 至 1000，元素范围 -1000000 至 1000000",
+    "k 为 -1000000000 至 1000000000 的整数"
   ],
   "topics": [
-    "数组",
-    "求和与类型转换"
+    "前缀和",
+    "哈希表"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
     "className": "Solution",
-    "methodName": "average",
+    "methodName": "solve",
     "parameters": [
       {
         "name": "nums",
         "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
       }
     ],
-    "returnType": "double"
+    "returnType": "int"
   },
   "comparator": {
     "type": "EXACT_JSON",
@@ -32,5 +36,21 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "metadata": {},
+  "difficulty": "CORE",
+  "inputBounds": {
+    "nums": {
+      "minItems": 0,
+      "maxItems": 1000,
+      "items": {
+        "minimum": -1000000,
+        "maximum": 1000000
+      }
+    },
+    "k": {
+      "minimum": -1000000000,
+      "maximum": 1000000000
+    }
+  }
 }

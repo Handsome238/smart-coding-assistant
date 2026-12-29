@@ -1,29 +1,28 @@
 {
   "id": "P024",
-  "title": "字符串转大写",
+  "title": "N 皇后方案数",
   "publicationStatus": "DRAFT",
-  "problemVersion": 1,
-  "testVersion": 1,
-  "statement": "给定字符串 s，返回其英文大写形式。",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "statement": "在 n × n 棋盘放置 n 个皇后，任意两个不同行、不同列且不在同一斜线上。返回方案数，旋转或镜像后位置不同的方案分别计数。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "n 为 1 至 10 的整数"
   ],
   "topics": [
-    "字符串",
-    "字符串处理"
+    "回溯",
+    "DFS"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
     "className": "Solution",
-    "methodName": "toUpper",
+    "methodName": "solve",
     "parameters": [
       {
-        "name": "s",
-        "type": "String"
+        "name": "n",
+        "type": "int"
       }
     ],
-    "returnType": "String"
+    "returnType": "int"
   },
   "comparator": {
     "type": "EXACT_JSON",
@@ -32,5 +31,13 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "metadata": {},
+  "difficulty": "ADVANCED",
+  "inputBounds": {
+    "n": {
+      "minimum": 1,
+      "maximum": 10
+    }
+  }
 }

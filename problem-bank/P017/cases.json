@@ -13,7 +13,7 @@
           4
         ]
       },
-      "expected": 6
+      "expected": "6"
     },
     {
       "caseId": "P017-T02",
@@ -25,7 +25,7 @@
           5
         ]
       },
-      "expected": 0
+      "expected": "0"
     },
     {
       "caseId": "P017-T03",
@@ -37,7 +37,7 @@
           6
         ]
       },
-      "expected": 4
+      "expected": "4"
     },
     {
       "caseId": "P017-T04",
@@ -47,7 +47,7 @@
           8
         ]
       },
-      "expected": 8
+      "expected": "8"
     }
   ]
 }

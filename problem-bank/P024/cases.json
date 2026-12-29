@@ -1,38 +1,38 @@
 {
   "problemId": "P024",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P024-T01",
-      "description": "候选测试场景1",
+      "description": "四阶",
       "input": {
-        "s": "Hello"
+        "n": 4
       },
-      "expected": "HELLO"
+      "expected": 2
     },
     {
       "caseId": "P024-T02",
-      "description": "候选测试场景2",
+      "description": "无解",
       "input": {
-        "s": "abc123"
+        "n": 2
       },
-      "expected": "ABC123"
+      "expected": 0
     },
     {
       "caseId": "P024-T03",
-      "description": "候选测试场景3",
+      "description": "最小棋盘",
       "input": {
-        "s": ""
+        "n": 1
       },
-      "expected": ""
+      "expected": 1
     },
     {
       "caseId": "P024-T04",
-      "description": "候选测试场景4",
+      "description": "八阶",
       "input": {
-        "s": "JAVA"
+        "n": 8
       },
-      "expected": "JAVA"
+      "expected": 92
     }
   ]
 }

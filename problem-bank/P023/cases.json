@@ -1,38 +1,53 @@
 {
   "problemId": "P023",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P023-T01",
-      "description": "候选测试场景1",
+      "description": "需要回跳",
       "input": {
-        "s": "a1b23"
+        "nums": [
+          2,
+          3,
+          1,
+          0,
+          0
+        ]
       },
       "expected": 3
     },
     {
       "caseId": "P023-T02",
-      "description": "候选测试场景2",
+      "description": "自环",
       "input": {
-        "s": "abc"
+        "nums": [
+          0,
+          1
+        ]
       },
-      "expected": 0
+      "expected": -1
     },
     {
       "caseId": "P023-T03",
-      "description": "候选测试场景3",
+      "description": "起点即终点",
       "input": {
-        "s": "2026"
+        "nums": [
+          0
+        ]
       },
-      "expected": 4
+      "expected": 0
     },
     {
       "caseId": "P023-T04",
-      "description": "候选测试场景4",
+      "description": "直接到达",
       "input": {
-        "s": ""
+        "nums": [
+          2,
+          1,
+          0
+        ]
       },
-      "expected": 0
+      "expected": 1
     }
   ]
 }

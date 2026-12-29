@@ -1,26 +1,30 @@
 {
   "id": "P022",
-  "title": "统计字符串中的元音字母",
+  "title": "最少硬币数",
   "publicationStatus": "DRAFT",
-  "problemVersion": 1,
-  "testVersion": 1,
-  "statement": "给定仅包含英文字母的字符串 s，统计其中 a、e、i、o、u（不区分大小写）的出现次数。",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "statement": "面额 coins 中每种硬币可用任意次，求凑出 amount 所需的最少枚数。无法凑出返回 -1。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "coins 长度 0 至 32，元素范围 1 至 10000",
+    "amount 为 0 至 10000 的整数"
   ],
   "topics": [
-    "字符串",
-    "字符遍历与条件判断"
+    "动态规划",
+    "完全背包"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
     "className": "Solution",
-    "methodName": "countVowels",
+    "methodName": "solve",
     "parameters": [
       {
-        "name": "s",
-        "type": "String"
+        "name": "coins",
+        "type": "int[]"
+      },
+      {
+        "name": "amount",
+        "type": "int"
       }
     ],
     "returnType": "int"
@@ -32,5 +36,21 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "metadata": {},
+  "difficulty": "CORE",
+  "inputBounds": {
+    "coins": {
+      "minItems": 0,
+      "maxItems": 32,
+      "items": {
+        "minimum": 1,
+        "maximum": 10000
+      }
+    },
+    "amount": {
+      "minimum": 0,
+      "maximum": 10000
+    }
+  }
 }

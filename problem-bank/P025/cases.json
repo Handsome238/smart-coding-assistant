@@ -1,38 +1,42 @@
 {
   "problemId": "P025",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P025-T01",
-      "description": "候选测试场景1",
+      "description": "经典替换",
       "input": {
-        "s": "a b c"
+        "a": "kitten",
+        "b": "sitting"
       },
-      "expected": "abc"
+      "expected": 3
     },
     {
       "caseId": "P025-T02",
-      "description": "候选测试场景2",
+      "description": "删除",
       "input": {
-        "s": " hello "
+        "a": "horse",
+        "b": "ros"
       },
-      "expected": "hello"
+      "expected": 3
     },
     {
       "caseId": "P025-T03",
-      "description": "候选测试场景3",
+      "description": "空串",
       "input": {
-        "s": "abc"
+        "a": "",
+        "b": "ab"
       },
-      "expected": "abc"
+      "expected": 2
     },
     {
       "caseId": "P025-T04",
-      "description": "候选测试场景4",
+      "description": "相同",
       "input": {
-        "s": "   "
+        "a": "abc",
+        "b": "abc"
       },
-      "expected": ""
+      "expected": 0
     }
   ]
 }

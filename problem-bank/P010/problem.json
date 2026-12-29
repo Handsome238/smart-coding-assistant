@@ -1,19 +1,18 @@
 {
-  "id": "P009",
-  "title": "统计数组偶数个数",
+  "id": "P010",
+  "title": "数组最小值",
   "publicationStatus": "DRAFT",
   "problemVersion": 1,
   "testVersion": 1,
-  "statement": "给定一个整数数组 nums，请返回数组中偶数元素的个数。",
+  "statement": "给定一个非空整数数组 nums，请返回数组中的最小元素。",
   "constraints": [
-    "1 <= nums.length <= 100000",
+    "1 <= nums.length <= 1000",
     "-2147483648 <= nums[i] <= 2147483647"
   ],
   "topics": [
     "数组",
     "循环遍历",
-    "取模运算",
-    "计数"
+    "条件判断"
   ],
   "entrySpec": {
     "mode": "JAVA_METHOD",
@@ -34,5 +33,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "CORE",
+  "inputBounds": {
+    "nums": {
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  }
 }

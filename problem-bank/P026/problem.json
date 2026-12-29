@@ -6,8 +6,7 @@
   "testVersion": 1,
   "statement": "给定非负整数 n，返回 n 的阶乘。保证 0 <= n <= 12。",
   "constraints": [
-    "输入满足题目描述中的合法范围。",
-    "数组或字符串题目的长度以测试数据为准；涉及数值范围的题目遵循题面说明。"
+    "n 为 0 至 12 的整数"
   ],
   "topics": [
     "循环",
@@ -32,5 +31,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "CORE",
+  "inputBounds": {
+    "n": {
+      "minimum": 0,
+      "maximum": 12
+    }
+  }
 }

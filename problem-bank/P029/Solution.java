@@ -1,10 +1,18 @@
+import java.util.*;
+
 public class Solution {
-    public static int countBits(int n) {
-        int count = 0;
-                while (n != 0) {
-                    count += n & 1;
-                    n >>>= 1;
-                }
-                return count;
+    public static int solve(int[] nums) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        int best = 0;
+        for (int i = 0; i <= nums.length; i++) {
+            int h = i == nums.length ? 0 : nums[i];
+            while (!stack.isEmpty() && nums[stack.peek()] > h) {
+                int height = nums[stack.pop()];
+                int left = stack.isEmpty() ? 0 : stack.peek() + 1;
+                best = Math.max(best, height * (i - left));
+            }
+            stack.push(i);
+        }
+        return best;
     }
 }

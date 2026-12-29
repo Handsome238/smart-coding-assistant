@@ -1,51 +1,52 @@
 {
   "problemId": "P013",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P013-T01",
-      "description": "候选测试场景1",
+      "description": "负数与重叠",
       "input": {
         "nums": [
           1,
-          2,
-          3,
-          4
-        ]
+          -1,
+          1
+        ],
+        "k": 1
       },
-      "expected": 2.5
+      "expected": 3
     },
     {
       "caseId": "P013-T02",
-      "description": "候选测试场景2",
+      "description": "重复前缀",
       "input": {
         "nums": [
-          5
-        ]
+          0,
+          0
+        ],
+        "k": 0
       },
-      "expected": 5.0
+      "expected": 3
     },
     {
       "caseId": "P013-T03",
-      "description": "候选测试场景3",
-      "input": {
-        "nums": [
-          -2,
-          2
-        ]
-      },
-      "expected": 0.0
-    },
-    {
-      "caseId": "P013-T04",
-      "description": "候选测试场景4",
+      "description": "无解",
       "input": {
         "nums": [
           1,
           2
-        ]
+        ],
+        "k": 5
       },
-      "expected": 1.5
+      "expected": 0
+    },
+    {
+      "caseId": "P013-T04",
+      "description": "空数组",
+      "input": {
+        "nums": [],
+        "k": 0
+      },
+      "expected": 0
     }
   ]
 }

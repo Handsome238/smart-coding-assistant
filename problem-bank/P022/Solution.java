@@ -1,10 +1,13 @@
+import java.util.*;
+
 public class Solution {
-    public static int countVowels(String s) {
-        int count = 0;
-                for (int i = 0; i < s.length(); i++) {
-                    char c = Character.toLowerCase(s.charAt(i));
-                    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') count++;
-                }
-                return count;
+    public static int solve(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);
+        dp[0] = 0;
+        for (int c : coins) {
+            for (int i = c; i <= amount; i++) dp[i] = Math.min(dp[i], dp[i - c] + 1);
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
     }
 }

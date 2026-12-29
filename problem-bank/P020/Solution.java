@@ -1,8 +1,12 @@
+import java.util.*;
+
 public class Solution {
-    public static int[] merge(int[] a, int[] b) {
-        int[] result = new int[a.length + b.length];
-                System.arraycopy(a, 0, result, 0, a.length);
-                System.arraycopy(b, 0, result, a.length, b.length);
-                return result;
+    public static int[] solve(int[] a, int[] b) {
+        int[] out = new int[a.length + b.length];
+        int i = 0, j = 0;
+        for (int k = 0; k < out.length; k++) {
+            out[k] = j == b.length || (i < a.length && a[i] <= b[j]) ? a[i++] : b[j++];
+        }
+        return out;
     }
 }

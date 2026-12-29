@@ -14,7 +14,7 @@
           5
         ]
       },
-      "expected": 15
+      "expected": "15"
     },
     {
       "caseId": "P007-T02",
@@ -27,7 +27,7 @@
           8
         ]
       },
-      "expected": 8
+      "expected": "8"
     },
     {
       "caseId": "P007-T03",
@@ -39,7 +39,7 @@
           -6
         ]
       },
-      "expected": -12
+      "expected": "-12"
     },
     {
       "caseId": "P007-T04",
@@ -49,7 +49,7 @@
           9
         ]
       },
-      "expected": 9
+      "expected": "9"
     },
     {
       "caseId": "P007-T05",
@@ -61,7 +61,7 @@
           0
         ]
       },
-      "expected": 0
+      "expected": "0"
     },
     {
       "caseId": "P007-T06",
@@ -74,7 +74,7 @@
           2
         ]
       },
-      "expected": 12
+      "expected": "12"
     },
     {
       "caseId": "P007-T07",
@@ -86,7 +86,7 @@
           999999
         ]
       },
-      "expected": 999999
+      "expected": "999999"
     },
     {
       "caseId": "P007-T08",
@@ -99,7 +99,7 @@
           1000000
         ]
       },
-      "expected": 4000000
+      "expected": "4000000"
     }
   ]
 }

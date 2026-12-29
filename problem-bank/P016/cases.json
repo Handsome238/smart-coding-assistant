@@ -1,51 +1,36 @@
 {
   "problemId": "P016",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P016-T01",
-      "description": "候选测试场景1",
+      "description": "嵌套",
       "input": {
-        "nums": [
-          1,
-          2,
-          2,
-          5
-        ]
+        "s": "([]){}"
       },
       "expected": true
     },
     {
       "caseId": "P016-T02",
-      "description": "候选测试场景2",
+      "description": "交叉",
       "input": {
-        "nums": [
-          1,
-          3,
-          2
-        ]
+        "s": "([)]"
       },
       "expected": false
     },
     {
       "caseId": "P016-T03",
-      "description": "候选测试场景3",
+      "description": "未闭合",
       "input": {
-        "nums": [
-          -3,
-          -2,
-          -1
-        ]
+        "s": "("
       },
-      "expected": true
+      "expected": false
     },
     {
       "caseId": "P016-T04",
-      "description": "候选测试场景4",
+      "description": "空串",
       "input": {
-        "nums": [
-          9
-        ]
+        "s": ""
       },
       "expected": true
     }

@@ -1,54 +1,54 @@
 {
   "problemId": "P011",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P011-T01",
-      "description": "候选测试场景1",
+      "description": "跨负数",
       "input": {
         "nums": [
-          1,
-          -2,
-          3,
-          -4,
-          0
-        ]
-      },
-      "expected": 2
-    },
-    {
-      "caseId": "P011-T02",
-      "description": "候选测试场景2",
-      "input": {
-        "nums": [
-          0,
-          0,
+          4,
+          -1,
+          2,
           1
         ]
       },
-      "expected": 0
+      "expected": 6
+    },
+    {
+      "caseId": "P011-T02",
+      "description": "全负数",
+      "input": {
+        "nums": [
+          -5,
+          -2,
+          -8
+        ]
+      },
+      "expected": -2
     },
     {
       "caseId": "P011-T03",
-      "description": "候选测试场景3",
+      "description": "单元素",
       "input": {
         "nums": [
-          -1,
-          -2,
-          -3
-        ]
-      },
-      "expected": 3
-    },
-    {
-      "caseId": "P011-T04",
-      "description": "候选测试场景4",
-      "input": {
-        "nums": [
-          5
+          0
         ]
       },
       "expected": 0
+    },
+    {
+      "caseId": "P011-T04",
+      "description": "重新开始",
+      "input": {
+        "nums": [
+          -3,
+          5,
+          -9,
+          7
+        ]
+      },
+      "expected": 7
     }
   ]
 }

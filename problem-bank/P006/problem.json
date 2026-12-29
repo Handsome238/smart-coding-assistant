@@ -33,5 +33,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "CORE",
+  "inputBounds": {
+    "n": {
+      "minimum": 1,
+      "maximum": 45
+    }
+  }
 }

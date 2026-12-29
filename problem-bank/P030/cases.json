@@ -1,10 +1,10 @@
 {
   "problemId": "P030",
-  "testVersion": 1,
+  "testVersion": 2,
   "cases": [
     {
       "caseId": "P030-T01",
-      "description": "候选测试场景1",
+      "description": "补数",
       "input": {
         "nums": [
           2,
@@ -18,20 +18,19 @@
     },
     {
       "caseId": "P030-T02",
-      "description": "候选测试场景2",
+      "description": "防止溢出",
       "input": {
         "nums": [
-          1,
-          2,
-          3
+          2147483647,
+          1
         ],
-        "target": 7
+        "target": -2147483648
       },
       "expected": false
     },
     {
       "caseId": "P030-T03",
-      "description": "候选测试场景3",
+      "description": "相同值",
       "input": {
         "nums": [
           3,
@@ -43,7 +42,7 @@
     },
     {
       "caseId": "P030-T04",
-      "description": "候选测试场景4",
+      "description": "不能复用",
       "input": {
         "nums": [
           5

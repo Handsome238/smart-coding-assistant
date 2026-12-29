@@ -6,7 +6,7 @@
   "testVersion": 1,
   "statement": "给定一个仅由小写英文字母组成的非空字符串 s，请判断它是否为回文串。若字符串正读和反读完全相同，返回 true；否则返回 false。",
   "constraints": [
-    "1 <= s.length() <= 100000",
+    "1 <= s.length() <= 2000",
     "s 仅包含小写英文字母 a-z"
   ],
   "topics": [
@@ -33,5 +33,12 @@
   "referenceFile": "Solution.java",
   "testFile": "cases.json",
   "verificationFile": "verification.md",
-  "counterexampleEnabled": false
+  "counterexampleEnabled": false,
+  "difficulty": "BASIC",
+  "inputBounds": {
+    "s": {
+      "minLength": 1,
+      "maxLength": 2000
+    }
+  }
 }

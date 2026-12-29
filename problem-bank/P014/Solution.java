@@ -1,8 +1,14 @@
+import java.util.*;
+
 public class Solution {
-    public static int firstIndex(int[] nums, int target) {
-        for (int i = 0; i < nums.length; i++) {
-                    if (nums[i] == target) return i;
-                }
-                return -1;
+    public static int solve(int[] nums) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (nums[mid] < nums[hi]) hi = mid;
+            else if (nums[mid] > nums[hi]) lo = mid + 1;
+            else hi--;
+        }
+        return nums[lo];
     }
 }
