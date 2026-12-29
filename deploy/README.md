@@ -17,4 +17,4 @@ $env:SPRING_DATASOURCE_PASSWORD = '<与 .env 中一致的密码>'
 
 停止数据库使用 `docker compose --env-file .env -f deploy/compose.yml down`，保留数据卷。不需要删除卷来重新启动。
 
-当前 Compose 只配置数据库；执行器是尚未开放执行的可信工作进程。学生沙箱镜像、无网络、非 root、资源限制、租约取消和清理须由 B 完成并通过测试后启用。不要为方便联调把学生代码直接交给宿主 JVM。
+当前 Compose 只配置数据库。另按[执行器说明](../runner-java/README.md)构建镜像并检查容器清理，再按[题库说明](../docs/problem-bank-import.md)导入本批已核验内容。
