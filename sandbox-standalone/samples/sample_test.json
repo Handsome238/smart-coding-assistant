@@ -27,7 +27,7 @@
     "cases": [
       {
         "caseId": "c1",
-        "visibility": "CURATED",
+        "visibility": "PUBLIC",
         "source": "CURATED",
         "comparator": "EXACT_JSON",
         "input": {
@@ -55,7 +55,7 @@
       },
       {
         "caseId": "c3",
-        "visibility": "PERSONAL",
+        "visibility": "PUBLIC",
         "source": "PERSONAL",
         "comparator": "EXACT_JSON",
         "input": {

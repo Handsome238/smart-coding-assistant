@@ -1,12 +1,9 @@
 package runner;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,21 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Task B - isolated code execution worker.
- *
- * Contract summary (interface doc chapter 8):
- *   POST /internal/runner/jobs          accept a job, answer 202 QUEUED
- *   GET  /internal/runner/jobs/{jobId}  poll a job snapshot
- *   GET  /internal/runner/health        liveness probe
- *
- * Everything below the accept layer is deterministic and does not call a
- * model: hash check, idempotency, compile, execute, exact compare.
- *
- * Local modes for the team and for the integration tests:
- *   java runner.Runner --serve [--port 8091]
- *   java runner.Runner --once  samples/sample_search.json
- */
+/** Legacy offline harness, trusted samples only. The HTTP service lives in runner-java. */
 public final class Runner {
 
     // ---- 执行器对外结论：字段与取值一律对齐后端 RunResults.java ----
@@ -55,7 +38,6 @@ public final class Runner {
     static final String V_PASSED_USER_TESTS = "PASSED_USER_TESTS";
     static final String V_INCOMPLETE = "INCOMPLETE";
 
-    private static final int PORT_DEFAULT = 8091;
     private static final int QUEUE_CAPACITY = 16;
     private static final int OUTPUT_LIMIT_DEFAULT = 64 * 1024;
     private static final int CASE_LIMIT = 20;
@@ -87,90 +69,24 @@ public final class Runner {
     // ---------------------------------------------------------------- main
 
     public static void main(String[] args) throws Exception {
-        String mode = args.length > 0 ? args[0] : "--serve";
+        if (args.length != 2 || !"--once".equals(args[0])) {
+            throw new IllegalArgumentException("Offline fixtures only: Runner --once <sample.json>. Use runner-java for HTTP.");
+        }
         Path workRoot = Paths.get(System.getProperty("runner.work",
             System.getProperty("java.io.tmpdir") + "/runner-work"));
         Files.createDirectories(workRoot);
         Runner runner = new Runner(workRoot);
 
-        if ("--once".equals(mode)) {
-            if (args.length < 2) {
-                System.err.println("usage: Runner --once <request.json>");
-                System.exit(64);
-                return;
-            }
-            String body = new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8);
-            int[] status = new int[1];
-            String out = runner.handleAccept(body, status);
-            Map<String, Object> accepted = Json.parseObject(out);
-            String jobId = Json.getString(accepted, "jobId", "?");
-            if (status[0] == 202) {
-                runner.awaitTerminal(jobId, 120L);
-                out = runner.snapshotText(jobId);
-            }
-            System.out.println(Json.writePretty(Json.parseObject(out)));
-            return;
+        String body = new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8);
+        int[] status = new int[1];
+        String out = runner.handleAccept(body, status);
+        Map<String, Object> accepted = Json.parseObject(out);
+        String jobId = Json.getString(accepted, "jobId", "?");
+        if (status[0] == 202) {
+            runner.awaitTerminal(jobId, 120L);
+            out = runner.snapshotText(jobId);
         }
-
-        int port = PORT_DEFAULT;
-        for (int i = 1; i < args.length - 1; i++) {
-            if ("--port".equals(args[i])) {
-                port = Integer.parseInt(args[i + 1]);
-            }
-        }
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
-        server.createContext("/internal/runner/health", new Handler(runner) {
-            @Override void handle0(HttpExchange ex, String body, int[] status) throws Exception {
-                respond(ex, 200, Json.write(Json.map("ok", Boolean.TRUE,
-                    "service", "runner-java",
-                    "busy", Integer.valueOf(runner.pool.getActiveCount()),
-                    "queued", Integer.valueOf(runner.pool.getQueue().size()))));
-            }
-        });
-        server.createContext("/internal/runner/jobs", new Handler(runner) {
-            @Override void handle0(HttpExchange ex, String body, int[] status) throws Exception {
-                String path = ex.getRequestURI().getPath();
-                if ("POST".equals(ex.getRequestMethod()) && path.endsWith("/jobs")) {
-                    String out = runner.handleAccept(body, status);
-                    respond(ex, status[0], out);
-                    return;
-                }
-                if ("GET".equals(ex.getRequestMethod())) {
-                    String jobId = path.substring(path.lastIndexOf('/') + 1);
-                    Map<String, Object> snap = runner.jobs.get(jobId);
-                    if (snap == null) {
-                        respond(ex, 404, error("JOB_NOT_FOUND", "no job with id " + jobId));
-                    } else {
-                        respond(ex, 200, Json.write(snap));
-                    }
-                    return;
-                }
-                respond(ex, 405, error("METHOD_NOT_ALLOWED", "use POST to accept or GET to poll"));
-            }
-        });
-        server.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(4));
-        server.start();
-        System.out.println("runner-java listening on port " + port + "  work=" + workRoot);
-    }
-
-    private abstract static class Handler implements com.sun.net.httpserver.HttpHandler {
-        final Runner runner;
-
-        Handler(Runner runner) {
-            this.runner = runner;
-        }
-
-        public void handle(HttpExchange ex) throws java.io.IOException {
-            String body = readAll(ex.getRequestBody());
-            int[] status = new int[1];
-            try {
-                handle0(ex, body, status);
-            } catch (Exception e) {
-                respond(ex, 500, error("INTERNAL_ERROR", String.valueOf(e.getMessage())));
-            }
-        }
-
-        abstract void handle0(HttpExchange ex, String body, int[] status) throws Exception;
+        System.out.println(Json.writePretty(Json.parseObject(out)));
     }
 
     // ------------------------------------------------------- accept layer
@@ -1201,15 +1117,6 @@ public final class Runner {
             bos.write(chunk, 0, n);
         }
         return new String(bos.toByteArray(), StandardCharsets.UTF_8);
-    }
-
-    private static void respond(HttpExchange ex, int status, String body) throws java.io.IOException {
-        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
-        ex.sendResponseHeaders(status, bytes.length);
-        try (OutputStream os = ex.getResponseBody()) {
-            os.write(bytes);
-        }
     }
 
     private static String error(String code, String message) {
