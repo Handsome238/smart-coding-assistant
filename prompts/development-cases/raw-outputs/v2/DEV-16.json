@@ -1,0 +1,75 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-16",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:10Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 6154,
+  "problemId": "knapsack-01",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "knapsack-01",
+    "problemVersion": 2,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 2
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "knapsack",
+    "parameters": [
+      {
+        "name": "weights",
+        "type": "int[]"
+      },
+      {
+        "name": "values",
+        "type": "int[]"
+      },
+      {
+        "name": "capacity",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int knapsack(int[] weights, int[] values, int capacity) {\n        int[] dp = new int[capacity + 1];\n        for (int i = 0; i < weights.length; i++) {\n            for (int c = weights[i]; c <= capacity; c++) {\n                dp[c] = Math.max(dp[c], dp[c - weights[i]] + values[i]);\n            }\n        }\n        return dp[capacity];\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "输入 weights=[2]、values=[3]、capacity=4 时我的背包结果偏大，请给我二级提示定位循环更新的问题。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-50398816-d7a2-4d64-a986-6cc913c753e0",
+  "codeHash": "d3a8bfa7ad19f01e80bb8ada9186dd41bccf22391406f621e2cfcdff1889d5fd",
+  "conversationId": "conv-b701059f-1134-4f01-9cb0-e1a6cce9b777",
+  "taskId": "t-1bcb78da-4bfd-4009-ade3-c8827b577263",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-d092a2c6-f61e-4c0a-b926-59b62d87b045",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d092a2c6-f61e-4c0a-b926-59b62d87b045",
+    "conversationId": "conv-b701059f-1134-4f01-9cb0-e1a6cce9b777",
+    "submissionId": "s-50398816-d7a2-4d64-a986-6cc913c753e0",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:16.225067Z",
+    "content": {
+      "diagnosis": "已知事实：题干要求 0/1 背包，每件物品至多选一次（definition.statement）；当前提交 s-50398816… 使用一维数组 dp[capacity+1]，内层为 for (c = weights[i]; c <= capacity; c++) 正向遍历，并更新 dp[c] = Math.max(dp[c], dp[c - weights[i]] + values[i])。当前证据列表 evidence 为空，因此没有与该 codeHash d3a8bfa7…、problemVersion 2、testVersion 2 匹配的运行结果；任何“实际输出”都未由证据确认。代码推断（未经运行验证）：对 weights=[2]、values=[3]、capacity=4 手工推演，c=2 时 dp[2]=3，c=3 时 dp[3]=3，c=4 时 dp[2] 已被本轮更新为 3，于是 dp[4]=3+3=6；而按题面“每件至多选一次”，容量 4 最多只能取该物品 1 次，价值 3。因此结果偏大的机制高度符合：内层容量循环的方向使同一物品在本轮被重复取用（这是完全背包的枚举方式）。待验证建议：需要一次对应当前提交版本、题目版本和测试版本的运行证据（或手动单步推演），才能把“偏大=6、期望=3”由推断升级为运行事实；题目公开示例中的期望值来源仍是题面，不是审核测试输出。",
+      "hintLevel": 2,
+      "hintText": "二级提示（只定位检查位置，不给实现）：\n\n1. 检查位置：knapsack 方法中内层那层 for 循环——它的循环变量初值（从 weights[i] 开始）、终止条件（c <= capacity）以及最关键的一点：遍历容量的方向。\n\n2. 为什么这点可疑：本方法是一维滚动数组，每轮外循环对应“考虑第 i 件物品”。递推式右边用到 dp[c - weights[i]]。当容量从小到大遍历时，c - weights[i] 严格小于 c，也就是说这个下标在本轮外循环里已经被提前更新过，取到的可能是“已经装入第 i 件物品之后”的状态。于是同一件物品在一轮里可以被累加多次。\n\n3. 对照你的输入自检：weights=[2]、values=[3]、capacity=4，容量 4 只够放 1 件，答案应是 3；若容量方向让 dp[2] 先变成 3，再在 c=4 处读 dp[2] 得 3+3=6，正好解释“偏大”。可以拿纸笔按你的循环顺序走一遍 dp[2]、dp[3]、dp[4] 三个格子来确认这个链条。\n\n4. 顺带检查：外循环是否只做了一次“每件物品一次”的决策；capacity 为 0 时内层循环是否不执行、直接返回 dp[0]；weights 为空时是否返回 0。这些都与本次偏大无关，但属于同一循环边界应先确认。\n\n以上第 2、3 点是基于当前代码的静态推演，尚未有匹配当前提交的运行证据确认；改完后请用该输入和中等规模随机样例复验。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-50398816-d7a2-4d64-a986-6cc913c753e0"
+      }
+    }
+  }
+}

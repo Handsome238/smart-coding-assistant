@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-06",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "我的 0/1 背包代码在测试 weights=[2]、values=[3]、capacity=4 时结果偏大，请帮我定位循环更新的问题。",
+  "collectedAt": "2026-12-29T13:44:11Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "后端当前未启用真实执行器，未能采集执行证据",
+  "taskId": "t-89a7a611-52ae-4b3a-a453-6cd07d98a575",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-61c2135f-5ffa-4987-8a91-344789b1e6a7",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-61c2135f-5ffa-4987-8a91-344789b1e6a7",
+    "conversationId": "conv-90a5d1e2-06b8-4bc6-81b8-48976fb19033",
+    "submissionId": "s-f2303a9a-3237-43d3-8908-b331e3405c49",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:44:17.153388Z",
+    "content": {
+      "diagnosis": "已知事实：题面要求每件物品至多选一次；用户描述在 weights=[2]、values=[3]、capacity=4 时结果偏大。当前代码版本与题目版本均为 2，但 evidence 为空，因此“结果偏大”仅来自用户描述，尚无与当前代码绑定的运行证据。代码推断：内层循环从 weights[i] 正向遍历到 capacity，并在同一个一维 dp 上读取 dp[c - weights[i]]。当 c 增大时，dp[c - weights[i]] 可能已经被第 i 件物品更新过，导致该物品在本轮中被重复计入。例如容量 4、重量 2、价值 3 时，dp[2] 更新后可能继续参与 dp[4] 的计算，使其看起来选中了两次。这只是静态推断，尚未由运行确认。",
+      "hintLevel": 2,
+      "hintText": "观察到什么：当前实现对每件物品使用一维 dp，且内层容量循环是正向递增的。为什么值得检查：计算 dp[c] 时会依赖 dp[c - weights[i]]；如果这个较小容量状态在本轮已经被同一件物品更新，就会把当前物品重复计算。题面要求 0/1 背包，每件物品至多选一次，因此需要检查内层容量循环的遍历方向，以及 dp[c - weights[i]] 是否应来自“尚未考虑当前物品”的状态。下一步：重点检查 knapsack 中第二个 for 循环，手工按 capacity 从 weights[i] 到 capacity 追踪 weights=[2]、values=[3]、capacity=4 的 dp 变化，确认 dp[2] 是否在本轮被更新后又用于计算 dp[4]。先只处理这一处循环方向问题，修改后再用该例子验证；一维 0/1 背包通常需要保证读取的是上一件物品对应的状态，而当前正向更新不能提供这一点。注意，以上是基于代码的推断，尚无已提供的运行证据确认。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-f2303a9a-3237-43d3-8908-b331e3405c49"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5344
+}

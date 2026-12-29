@@ -1,0 +1,70 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-05",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:54:33Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 18466,
+  "exerciseId": "ex-b1f86aa6-e5b7-42c0-9c30-9faf42c90112",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-b1f86aa6-e5b7-42c0-9c30-9faf42c90112",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "countSubarrays",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int countSubarrays(int[] nums, int k) {\n        int count = 0;\n        for (int value : nums) {\n            if (value == k) count++;\n        }\n        return count;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我填写的个人用例 nums=[1,-1,1]、k=1、期望 2 和程序返回值一致，匹配就能证明我的连续子数组算法正确吗？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-e91de7cf-be4f-4d5b-b6ab-39ceb85ba4df",
+  "codeHash": "d404d0c39a9aed39b950f9a8e033fbb931278776f39db5444a43b72ce164488f",
+  "conversationId": "conv-5e092614-a41a-4108-9e93-ae310130cdb6",
+  "taskId": "t-d97bc2f8-c526-4005-877f-7546e495a2ec",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-d91fce3d-efc4-46ff-b73b-9b0160515f19",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d91fce3d-efc4-46ff-b73b-9b0160515f19",
+    "conversationId": "conv-5e092614-a41a-4108-9e93-ae310130cdb6",
+    "submissionId": "s-e91de7cf-be4f-4d5b-b6ab-39ceb85ba4df",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:54:52.212960Z",
+    "content": {
+      "diagnosis": "已知事实：题面要求统计“和非空连续子数组”等于 k 的数量；当前个人用例的期望值来源为 USER，且 verificationStatus 为 USER_CONFIRMED，并不等于项目审核通过的标准答案。用户用例与程序返回一致，只能说明这一个输入下二者相同，不能证明算法在所有合法输入上正确。尤其需要核对：按题面定义，nums=[1,-1,1]、k=1 时，连续子数组 [1,-1,1] 的和也是 1，因此“期望 2”本身至少值得复核；这是基于题面定义的 MODEL_SUGGESTED/待验证判断，不能直接当作已审核结论。代码推断：当前实现可能只是统计单个元素等于 k 的次数，而题目要求的是连续区间的和；该推断尚未由运行确认。",
+      "hintLevel": 1,
+      "hintText": "不能。单个用例匹配只是必要检查，不是正确性证明。算法正确性要求对所有合法输入都符合“非空连续子数组的和等于 k”的定义；还需要考虑负数、0、多个重叠区间、整个数组、空数组和不同 k 等情况。另一个关键点是：你填写并确认的期望值仍属于用户来源，不是审核后的标准答案；若题面定义与期望值不一致，应先核对期望值本身。建议下一步先人工列出该用例的所有连续子数组并核对期望值，再设计能区分“单个元素等于 k”和“连续区间和等于 k”的小规模测试。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-18",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:51:01Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 4543,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "first",
+    "parameters": [
+      {
+        "name": "xs",
+        "type": "long[]"
+      }
+    ],
+    "returnType": "long"
+  },
+  "source": "public class Solution {\n    public static long first(long[] xs) {\n        return xs[0];\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我把输入写成 JSON 数字 9007199254740993 时精度好像丢失了，应该怎样传入 long[] 参数才能保留精度？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-6bb6146b-12a5-40d3-a6bd-bcb12efda773",
+  "codeHash": "f48c01c1143c1bda8a0c3ae08b396421898e4b2280269708f3cea468469a3ef1",
+  "conversationId": "conv-d645ea63-87ab-4487-87c4-4788b153f1d5",
+  "taskId": "t-c6e2e606-c281-4788-8f6a-0a36fb93f4dc",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-d3c2523c-c266-472a-a61b-d2ca44ff7d67",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d3c2523c-c266-472a-a61b-d2ca44ff7d67",
+    "conversationId": "conv-d645ea63-87ab-4487-87c4-4788b153f1d5",
+    "submissionId": "s-6bb6146b-12a5-40d3-a6bd-bcb12efda773",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:51:05.353769Z",
+    "content": {
+      "diagnosis": "当前没有运行证据，以下为静态分析。你的方法 first(long[] xs) 只是返回 xs[0]，本身不会改变数值；精度看起来“丢失”更可能发生在把 JSON 数字 9007199254740993 反序列化为 Java 数值的环节。多数 JSON 解析器按 IEEE‑754 双精度浮点解析数字字面量，可精确表示的整数上限为 2^53，9007199254740993 = 2^53 + 1 落在该范围之外，会在进入 long[] 之前被舍入成邻近值。也就是说，这是输入通道的表示能力问题，而非方法内的算法或类型转换问题。此外，自由代码不判断算法正确性；如需验证，可主动发起针对该输入的测试。",
+      "hintLevel": 1,
+      "hintText": "方向性提示：先确认“损失”发生在哪一侧——是 JSON 文本转成 Java 数值时的解析，还是方法内部。按你描述的现象，问题多半出在解析环节：常见的 JSON 数字默认走双精度浮点，超过 2^53 的整数在到达 long[] 之前就已经被舍入了，所以给它一个 long 参数类型也救不回来。\n\n可考虑的概念性做法（不涉及具体代码）：\n1. 让调用方以字符串形式传递大整数（例如加引号），Java 侧再用整型解析手段转成 long，这样长度上限由 long 本身决定而不是浮点精度决定；\n2. 或者检查你所用的 JSON 库是否提供“把数字按任意精度十进制或长整型解析”的配置开关，按需启用；\n3. 注意 long 本身也有上限，若数值可能超出 long 范围，需要换更宽的整数表示。\n\n另外提醒：你的方法只是读取 xs[0]，因此问题定位应先锁定在输入构造与反序列化这一段，再考虑是否要改方法签名或调用方式。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

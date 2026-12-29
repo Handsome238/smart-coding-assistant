@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-FREE-03",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 2,
+  "question": "这段不完整代码片段有什么下标风险？请给我二级分析。",
+  "collectedAt": "2026-12-29T13:43:23Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-a64c1bee-1ccb-46d5-b788-8fa6bf35bdbe",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-c12bf94e-c641-4524-bc81-bcaa1bc6371f",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-c12bf94e-c641-4524-bc81-bcaa1bc6371f",
+    "conversationId": "conv-895a39fe-4917-4d77-9642-25379e020e62",
+    "submissionId": "s-b381c0a8-c4ef-4007-ad70-ded1675ce560",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:43:30.856822Z",
+    "content": {
+      "diagnosis": "已知事实：提交为 Java 自由代码片段（submissionId=s-b381c0a8-c4ef-4007-ad70-ded1675ce560，codeHash=00f0cf7e…），入口模式为 EXPLAIN_ONLY，无题目上下文、无 definition、evidence 为空，因此只能做静态分析，不能声称已运行或已复现异常。\n代码推断（未运行确认）：循环为 for (int i = 0; i <= a.length; i++)，其中比较符是“<=”而非“<”。合法数组下标范围是 0 到 a.length-1，因此当 i 递增到 a.length 时循环条件仍成立，随即执行 a[i]，将访问越界位置，按 Java 语义会抛出 ArrayIndexOutOfBoundsException。该边界位置出现在循环的最后一次迭代，故 a 非空时通常前面若干次正常打印，最后一轮失控。次级静态风险：若调用处传入的 a 为 null，则在计算 a.length 时就会先抛出 NullPointerException，这与越界是两类不同问题，需分别验证。二者均为代码推断，缺少运行证据支持具体触发情形。",
+      "hintLevel": 2,
+      "hintText": "观察：循环条件写的是 i <= a.length，循环体内又用 a[i] 取元素。值得检查的原因：Java 数组下标从 0 开始，长度为 n 的数组最后一个合法下标是 n-1，所以下标必须严格小于长度才安全；当 i 增长到等于 a.length 时，条件仍为真，循环体仍会执行一次 a[i]，这一步越过了合法范围，属于典型的“边界多走一步”问题（ArrayIndexOutOfBoundsException）。下一步：请只检查这一处循环条件——判断它是否应把“等于长度”的情况排除在循环体之外，并想一想：当数组长度为 0、为 1、为 n 时，你希望循环体各执行几次？另外可顺带确认传入的 a 是否可能为 null（那会在读取 a.length 时先出问题，属于另一类风险）。暂不需改动其他地方，也不要点开整体重写。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-b381c0a8-c4ef-4007-ad70-ded1675ce560"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 7095
+}

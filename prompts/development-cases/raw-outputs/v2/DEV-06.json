@@ -1,0 +1,70 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-06",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:54:53Z",
+  "status": "FAILED",
+  "error": "deliveryMode=FACT_FALLBACK",
+  "durationMs": 19370,
+  "exerciseId": "ex-1bc8e865-d2bb-4474-baef-9eeca68a0a23",
+  "exerciseVersion": 1,
+  "testVersion": 2,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-1bc8e865-d2bb-4474-baef-9eeca68a0a23",
+    "exerciseVersion": 1,
+    "testVersion": 2
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "countSubarrays",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int countSubarrays(int[] nums, int k) {\n        int count = 0;\n        for (int value : nums) {\n            if (value == k) count++;\n        }\n        return count;\n    }\n}\n",
+  "hintLevel": 3,
+  "question": "我把个人测试更新成两个期望均为 3 的用例后，当前提交的结果对不上，请给我三级提示。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-ca325c0f-ea1f-47b4-a282-06f3e372c891",
+  "codeHash": "d404d0c39a9aed39b950f9a8e033fbb931278776f39db5444a43b72ce164488f",
+  "conversationId": "conv-6db518e0-c478-4dbb-8465-558228a91cc5",
+  "taskId": "t-7b5a9dfe-4c2d-43c1-a492-0a05ce6f83b2",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-0ba0c34e-b6b9-457b-b306-2e921568c09c",
+  "deliveryMode": "FACT_FALLBACK",
+  "reply": {
+    "replyId": "reply-0ba0c34e-b6b9-457b-b306-2e921568c09c",
+    "conversationId": "conv-6db518e0-c478-4dbb-8465-558228a91cc5",
+    "submissionId": "s-ca325c0f-ea1f-47b4-a282-06f3e372c891",
+    "deliveryMode": "FACT_FALLBACK",
+    "createdAt": "2026-12-29T13:55:11.945426Z",
+    "content": {
+      "hintLevel": 1,
+      "sourceRefs": [],
+      "evidenceRefs": [],
+      "diagnosis": "本次没有可引用的运行证据。",
+      "hintText": "本次未生成模型提示。请核对题意、输入和现有结果，稍后可重新提问。",
+      "nextAction": {
+        "type": "NONE",
+        "label": "查看已有记录"
+      }
+    }
+  }
+}

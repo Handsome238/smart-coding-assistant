@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-07",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "输入 [-7, -4] 时最大值结果不对，请先给我一级方向提示，不要直接给答案。",
+  "collectedAt": "2026-12-29T13:44:17Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "后端当前未启用真实执行器，未能采集执行证据",
+  "taskId": "t-722d67ad-9abe-4c47-8e20-519c8d1efacd",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-da8b6217-b072-44f9-9eed-8206a1aebac5",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-da8b6217-b072-44f9-9eed-8206a1aebac5",
+    "conversationId": "conv-808dad69-08e2-4721-a09b-22f44dee953c",
+    "submissionId": "s-afb110dc-6330-43a5-acce-c9b54a4b99bc",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:44:22.149265Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求返回非空整数数组中的最大元素，且约束明确允许负数和 0（definition）。用户反馈输入 [-7, -4] 时最大值结果不对，这是用户提供的信息，但当前没有对应的运行证据。代码推断：当前提交遍历数组并不断比较更新结果，但初始基准是一个与数组元素范围无关的固定值；当数组中所有元素都位于该固定值的另一侧（例如全为负数）时，结果可能被该基准支配，从而返回不符合题目定义的值。该判断属于静态分析，尚未经过测试确认；需要重点验证“初始基准如何选取”这一概念环节。",
+      "hintLevel": 1,
+      "hintText": "求最大值的核心是：结果必须来自数组中的某个元素，或至少不能比所有元素都大。可以先想一个问题：在开始逐一比较之前，应该用什么作为“目前最大值”的起点？如果这个起点不是数组里出现过的候选值，也没有被刻意放在所有可能候选的边界之外，那么当真实候选都落在它的一侧时，它可能反过来影响最终结果。先检查你对“初始值”和“候选值范围”的关系是否想清楚，再考虑如何调整。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-afb110dc-6330-43a5-acce-c9b54a4b99bc"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5008
+}

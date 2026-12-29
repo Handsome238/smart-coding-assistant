@@ -1,0 +1,59 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-19",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:43Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5104,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "EXPLAIN_ONLY",
+    "className": null,
+    "methodName": null,
+    "parameters": [],
+    "returnType": null
+  },
+  "source": "for (int i = 0; i <= a.length; i++) {\n    sum += a[i];\n}\n",
+  "hintLevel": 2,
+  "question": "这段不完整代码片段有什么数组下标越界风险？请给二级分析。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-97af9d30-a157-467e-b0e8-6c96d04f98b2",
+  "codeHash": "da9642c0d2ce4bcc06d53c3eca202140483d5aeed68424b682bf65057907a594",
+  "conversationId": "conv-8b47cf30-ae9e-4574-8ef5-558cd405a4d2",
+  "taskId": "t-0a899db6-5ea9-4486-b2a0-05c1431010e9",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-996ac2be-8c93-4a05-bc4f-62ac11fa3093",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-996ac2be-8c93-4a05-bc4f-62ac11fa3093",
+    "conversationId": "conv-8b47cf30-ae9e-4574-8ef5-558cd405a4d2",
+    "submissionId": "s-97af9d30-a157-467e-b0e8-6c96d04f98b2",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:48.174768Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交是 Java 自由代码片段，核心循环为 `for (int i = 0; i <= a.length; i++)`，循环体内访问 `a[i]`。无对应题目版本、测试版本或运行证据，因此只能做静态分析，不能断言具体测试失败结果。代码推断：数组的合法下标范围是 `0` 到 `a.length - 1`；当条件允许 `i == a.length` 时，循环体仍会访问 `a[i]`，从而发生数组下标越界。非空数组在最后一次迭代会越界；空数组在第一次检查时 `i == a.length` 也可能进入循环并越界。该片段能否编译、`sum` 是否已正确初始化及 `a` 是否可能为 `null` 不属于当前可见信息。",
+      "hintLevel": 2,
+      "hintText": "观察点：请检查这个 `for` 循环的终止条件，尤其是 `i <= a.length` 与循环体内 `a[i]` 的关系。数组下标从 `0` 开始，最后一个合法下标是 `a.length - 1`；当 `i` 等于数组长度时，已不在合法访问范围内。下一步：沿着最后一次迭代手工推演，确认循环应在哪个 `i` 值停止，再调整循环条件使循环体只访问合法下标。当前没有运行证据，修改后建议用一个非空数组和一个空数组分别手动验证。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-97af9d30-a157-467e-b0e8-6c96d04f98b2"
+      }
+    }
+  }
+}

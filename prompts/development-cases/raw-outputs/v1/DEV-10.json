@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-10",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:51Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 4204,
+  "problemId": "array-max-01",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "array-max-01",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "maxValue",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int maxValue(int[] nums) {\n        int max = 0;\n        for (int i = 0; i < nums.length; i++) {\n            max = Math.max(max, nums[i]);\n        }\n        return max;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "对 nums=[-8,-3,-5] 我的最大值结果不对，请给我一级提示，不要直接给答案。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-321f998f-119d-4eeb-bd6e-b890b9d5aacc",
+  "codeHash": "48a9a72ea83fe5f25419e81611998cc81addfd1b4ea199b0c25ba9f4be00e06c",
+  "conversationId": "conv-58873012-2db7-4419-ad14-c8d5b4482a43",
+  "taskId": "t-523dcbc1-0bd5-49be-9a83-c90fc59eb4f1",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-2e88700f-c153-4d1c-9231-5bc05bbffeb2",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-2e88700f-c153-4d1c-9231-5bc05bbffeb2",
+    "conversationId": "conv-58873012-2db7-4419-ad14-c8d5b4482a43",
+    "submissionId": "s-321f998f-119d-4eeb-bd6e-b890b9d5aacc",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:54.888710Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求返回非空整数数组中的最大元素，且 nums[i] 可以为负数；当前提交实现的是 Java 方法 maxValue，输入 [-8,-3,-5] 时正确最大值应为 -3。代码推断：当前实现以 0 作为比较起点，结果始终不会小于 0，因此当数组元素全为负数时，无法得到数组中的真实最大元素。该判断来自静态分析，尚无对应运行证据。待验证建议：可补充该输入下的实际输出，以确认现象；但仅从题意和可见逻辑看，初始比较基准的选择是值得先理解的关键概念。",
+      "hintLevel": 1,
+      "hintText": "想一想：寻找最大值时，比较的“起点”应该代表什么？如果数组里的所有数都比某个固定起点小，那么这个起点会不会把真正的最大值“挡住”？特别是数组可能包含负数时，初始基准能否凭空假设一个比所有元素都大的值？先从这个概念出发，思考怎样的初始基准才能保证每个真实元素都有机会成为最大值。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-16",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:51Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5108,
+  "problemId": "knapsack-01",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "knapsack-01",
+    "problemVersion": 2,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 2
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "knapsack",
+    "parameters": [
+      {
+        "name": "weights",
+        "type": "int[]"
+      },
+      {
+        "name": "values",
+        "type": "int[]"
+      },
+      {
+        "name": "capacity",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int knapsack(int[] weights, int[] values, int capacity) {\n        int[] dp = new int[capacity + 1];\n        for (int i = 0; i < weights.length; i++) {\n            for (int c = weights[i]; c <= capacity; c++) {\n                dp[c] = Math.max(dp[c], dp[c - weights[i]] + values[i]);\n            }\n        }\n        return dp[capacity];\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "输入 weights=[2]、values=[3]、capacity=4 时我的背包结果偏大，请给我二级提示定位循环更新的问题。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-250ab4a8-6fb9-47ae-b974-9d110e939472",
+  "codeHash": "d3a8bfa7ad19f01e80bb8ada9186dd41bccf22391406f621e2cfcdff1889d5fd",
+  "conversationId": "conv-06612492-ae37-4382-ae74-4092bf704385",
+  "taskId": "t-471e3015-6184-4695-94a2-07ed1bdff24d",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-4d033610-d712-4c0d-bbc0-a5caa3f0e0a3",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-4d033610-d712-4c0d-bbc0-a5caa3f0e0a3",
+    "conversationId": "conv-06612492-ae37-4382-ae74-4092bf704385",
+    "submissionId": "s-250ab4a8-6fb9-47ae-b974-9d110e939472",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:50:56.105348Z",
+    "content": {
+      "diagnosis": "静态分析：你使用了一维 dp，并在每件物品的内层循环中让容量 c 从小到大递增。对 weights=[2]、values=[3]、capacity=4，容量 2 的状态更新后，容量 4 又会读取刚刚更新过的 dp[2]，相当于同一物品被重复选取，因此结果偏大。这里的偏大是循环更新方向导致的状态复用问题，不是题面期望有误。当前没有运行证据，以上仅为代码静态分析。",
+      "hintLevel": 2,
+      "hintText": "请重点看内层容量循环的遍历方向和转移所依赖的状态：在计算 dp[c] 时，dp[c - weights[i]] 是否可能已经在本轮物品 i 中被更新过？如果可能，就说明同一件物品被放了不止一次。结合你这个用例，检查 c=2 更新之后，c=4 读取到的是上一轮物品的结果，还是本轮刚更新的结果。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-250ab4a8-6fb9-47ae-b974-9d110e939472"
+      }
+    }
+  }
+}

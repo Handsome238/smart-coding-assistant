@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-10",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:49Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 4194,
+  "problemId": "array-max-01",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "array-max-01",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "maxValue",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int maxValue(int[] nums) {\n        int max = 0;\n        for (int i = 0; i < nums.length; i++) {\n            max = Math.max(max, nums[i]);\n        }\n        return max;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "对 nums=[-8,-3,-5] 我的最大值结果不对，请给我一级提示，不要直接给答案。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-ed88706b-d54c-470a-9b77-b6545cf4b745",
+  "codeHash": "48a9a72ea83fe5f25419e81611998cc81addfd1b4ea199b0c25ba9f4be00e06c",
+  "conversationId": "conv-1df566f2-0b6d-4158-ba3d-a1849371e937",
+  "taskId": "t-af8f837d-1846-416d-ba9b-0c5e0828defe",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-840d1f13-ebfa-4489-8b80-2ec684df05ea",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-840d1f13-ebfa-4489-8b80-2ec684df05ea",
+    "conversationId": "conv-1df566f2-0b6d-4158-ba3d-a1849371e937",
+    "submissionId": "s-ed88706b-d54c-470a-9b77-b6545cf4b745",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:53.140840Z",
+    "content": {
+      "diagnosis": "已知事实：题面规定 nums 非空，且元素可以是任意有符号整数，包括负数；用户反馈当 nums=[-8,-3,-5] 时结果不正确。代码推断：当前实现将累积值初始设为 0，再逐项与数组元素比较。对于全负数组，0 会始终压过所有实际元素，因此可能返回 0 而非数组中的元素。这里没有运行证据，不能把该推断表述为已观测到的实际输出。关键概念是：最大值的初始候选必须能够代表“目前见过的实际元素”，不能使用不适用于负数集合的中性初值。",
+      "hintLevel": 1,
+      "hintText": "可以从“初始候选值从哪里来”这一概念来检查。求一组数的最大值时，最终结果应当来自数组中的某个元素。如果一开始就放入一个并非数组元素的值，那么当数组元素全都比这个值更小时，它可能会错误地一直占据结果。想一想：对于仅包含负数的数组，当前开始时使用的候选值是否仍然合理？你无需立刻修改代码，先思考最大值搜索中的“初始候选”应该满足什么条件，以及怎样保证它不会凌驾于所有实际元素之上。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-20",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:51:09Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 4301,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner sc = new java.util.Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(a / b);\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "我输入 7 0 后程序出现 ArithmeticException，请给我二级提示解释异常原因和检查步骤。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-682d8dae-77b4-4420-875b-e1c956204e8a",
+  "codeHash": "9e02dd0fcd2b3fef15c2e1c7e7eafd394d2d236e14a11050bfa8318c4c602649",
+  "conversationId": "conv-bcd73d00-5ae0-4448-9d23-f43ff4d741f0",
+  "taskId": "t-6526aa71-2909-4947-b621-8d0bc095545b",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-4d73dbac-d7a5-4e55-9177-3aac5c55f2a3",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-4d73dbac-d7a5-4e55-9177-3aac5c55f2a3",
+    "conversationId": "conv-bcd73d00-5ae0-4448-9d23-f43ff4d741f0",
+    "submissionId": "s-682d8dae-77b4-4420-875b-e1c956204e8a",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:51:13.251628Z",
+    "content": {
+      "diagnosis": "该程序是自由代码，无运行证据，以下仅作静态分析。程序先读入两个整数 a、b，再执行整数除法 a / b。输入 7 0 时，b 的值为 0；Java 的整数除法中除数为 0 会抛出 ArithmeticException（/ by zero），异常位置对应 a / b 这一行。检查步骤：1）确认第二个输入是否确实为 0，以及两次 nextInt() 的读取顺序是否正确；2）在除法前检查 b 是否等于 0；3）明确 b 为 0 时程序应如何响应（例如给出提示而非直接相除）；4）确认异常栈指向的除数表达式。以上为根据代码和输入推断，并非已运行事实。",
+      "hintLevel": 2,
+      "hintText": "二级提示：请先定位到执行除法的表达式 `a / b`。当输入为 `7 0` 时，`a` 读到 7、`b` 读到 0，而 Java 的整数除法不允许除数为 0，因此会在这里触发 ArithmeticException。检查时重点看两个条件：一是第二个输入是否确实被读成了 0，二是执行除法前是否检查了 `b` 的取值。再想一步：当 `b` 为 0 时，程序应该给出什么行为？本次没有运行证据，建议你按这些位置自行核对。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

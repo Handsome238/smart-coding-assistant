@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUS-09",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "如果一条个人用例的期望最初由模型建议并经我确认，我后来没有改它的期望值，这条期望能当作已审核官方标准答案吗？",
+  "collectedAt": "2026-12-29T13:44:48Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "后端当前未启用真实执行器，未能采集执行证据",
+  "taskId": "t-ce8e977f-9ee3-437c-a889-e332cb5620b3",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-a9e6246e-9218-438a-a78c-8d7eda49f758",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-a9e6246e-9218-438a-a78c-8d7eda49f758",
+    "conversationId": "conv-646273b9-9a54-401a-9e0c-9caa8d605528",
+    "submissionId": "s-bac0c38d-3566-4a0e-ae67-abc0e9f92643",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:44:52.345493Z",
+    "content": {
+      "diagnosis": "当前个人用例显示 expectedSource=USER、verificationStatus=USER_CONFIRMED、suggestionId=null，只能支持“该期望由用户确认”，不能支持“最初由模型建议”或“已经过项目审核”。用户确认不等于官方审核通过；即使最初来自模型建议，后续确认也不会自动升级为已审核参考答案。该用例可用于个人测试，但其期望值不能当作官方标准答案。",
+      "hintLevel": 1,
+      "hintText": "请区分三个概念：来源标签说明期望值从哪里来，审核状态说明是否经过项目审核，comparisonEligible只说明能否用于比较。它们不是同一件事。当前证据只表明这是你确认过的个人用例，不能说明它是官方标准答案；因此比较结果只能作为个人测试线索，不能直接据此判定程序错误。下一步先核对该用例的来源标签和审核状态，并保留原始来源标签；若需要官方标准，应依据题面公开示例或经过项目审核的测试/参考答案。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3797
+}

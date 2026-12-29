@@ -1,0 +1,59 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-19",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:30Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5119,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "EXPLAIN_ONLY",
+    "className": null,
+    "methodName": null,
+    "parameters": [],
+    "returnType": null
+  },
+  "source": "for (int i = 0; i <= a.length; i++) {\n    sum += a[i];\n}\n",
+  "hintLevel": 2,
+  "question": "这段不完整代码片段有什么数组下标越界风险？请给二级分析。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-1d35af36-3162-4bfa-a911-c1ba5f0bb915",
+  "codeHash": "da9642c0d2ce4bcc06d53c3eca202140483d5aeed68424b682bf65057907a594",
+  "conversationId": "conv-e6ab96c0-9e31-478d-b0dd-e9bbff779bdc",
+  "taskId": "t-d189b71c-db31-4628-ba1e-a56b6d0c2def",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-0f22c11a-05cf-4428-8bbf-ad35b7dea26c",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-0f22c11a-05cf-4428-8bbf-ad35b7dea26c",
+    "conversationId": "conv-e6ab96c0-9e31-478d-b0dd-e9bbff779bdc",
+    "submissionId": "s-1d35af36-3162-4bfa-a911-c1ba5f0bb915",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:35.695904Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交为自由代码片段（sourceType=FREE_CODE），无题目定义、无测试版本、无运行证据（evidence 为空），入口为 EXPLAIN_ONLY，因此不对算法正确性下结论。可见代码为 Java：for (int i = 0; i <= a.length; i++) { sum += a[i]; }。代码推断：Java 数组下标合法范围是 0 到 a.length-1，循环条件用 <= 与 a.length 比较时，最后一次迭代中 i 等于 a.length，此时访问 a[i] 会抛出 ArrayIndexOutOfBoundsException；若 a 为空数组（length 为 0），循环体一次都不该进入，但该条件会以 i=0 进入并立即越界。属于静态分析推断，未由运行确认。待验证建议：若 a 为 null，会先抛出 NullPointerException（不是下标越界），需另行确认入参是否可能为 null；另外 sum 的类型与溢出风险在本片段中不可见。期望输出来源：无（无审核答案、无测试证据）。",
+      "hintLevel": 2,
+      "hintText": "把注意力放在这两处：\n1) for 语句的循环条件 `i <= a.length`：这里用 `<=` 和数组的 length 比较，属于典型的边界比较位置。Java 数组中 length 表示元素个数，最后一个元素的下标是 length-1，因此当 i 增长到 length 时，条件仍为真，循环体会再执行一次。请检查这个比较运算符是否应改成 `i < a.length` 这类“不到 length 就继续”的形式。\n2) 循环体里的数组访问 `a[i]`：它直接受上面条件控制，所以越界不是发生在 `a[i]` 写法本身，而是条件把 i 放到了非法区间（i == length）。顺带思考空数组：若 length 为 0，当前条件会让 i=0 进入循环体，立即触发越界。\n另外提示一个不同性质的风险：如果 a 可能是 null，表达式 a.length 本身就会抛 NullPointerException，这属于判空问题而不是下标越界，需先确认调用方是否可能传入 null。\n验证方式：用空数组、单元素数组、多元素数组各跑一次，观察是否还出现 ArrayIndexOutOfBoundsException。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-1d35af36-3162-4bfa-a911-c1ba5f0bb915"
+      }
+    }
+  }
+}

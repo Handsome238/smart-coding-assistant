@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-07",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:04Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 3243,
+  "exerciseId": "ex-3d44ce5c-4043-4e24-86e8-b1817334ee76",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-3d44ce5c-4043-4e24-86e8-b1817334ee76",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int[]"
+  },
+  "source": "public class Solution {\n    public static int[] solve(int[] nums) {\n        int n = 0;\n        for (int x : nums) if (x != 0) n++;\n        int[] r = new int[n];\n        int j = 0;\n        for (int x : nums) if (x != 0) r[j++] = x;\n        return r;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我登记了输入 [0,1,0] 只观察结果，为什么这一类结果没有显示匹配标记？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-6adb15ef-d693-45ae-8e55-5368d60be1bd",
+  "codeHash": "950a8654d4af65e015b741856bfe300ef2056674e87927877e15110e6548d558",
+  "conversationId": "conv-2cde57db-8158-4825-a46c-d6de9c8f0397",
+  "taskId": "t-f85c8065-a5ec-4cca-9176-8ac880f0ce21",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-506a6f4e-f35b-490e-81dd-39dafd45a00f",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-506a6f4e-f35b-490e-81dd-39dafd45a00f",
+    "conversationId": "conv-2cde57db-8158-4825-a46c-d6de9c8f0397",
+    "submissionId": "s-6adb15ef-d693-45ae-8e55-5368d60be1bd",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:50:07.668183Z",
+    "content": {
+      "diagnosis": "这个用例没有“匹配”标记，关键不在算法，而在于该用例只登记了输入，没有提供期望结果。记录显示 expectedProvided=false、expected=null、comparisonEligible=false、verificationStatus=UNVERIFIED，因此系统没有可拿来与实际返回结果比较的基准，不能判定“匹配”或“不匹配”。此外当前没有运行证据，不能据任何实际输出下结论。",
+      "hintLevel": 1,
+      "hintText": "“匹配”标记通常表示实际输出与预先登记的期望输出一致。你登记 [0,1,0] 时只是观察输入运行结果，并未给出期望值，所以系统只展示结果、不生成匹配标记。若你想得到匹配判断，需要同时登记你预期的输出；只登记输入时，看到的是观察结果而非对错比较。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

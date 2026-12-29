@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-15",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:20Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 8206,
+  "problemId": "P006",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "P006",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int solve(int n) {\n        int a = 1, b = 1;\n        for (int i = 2; i <= n; i++) {\n            a = b;\n            b = a + b;\n        }\n        return b;\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "爬楼梯里我依次写 a=b、b=a+b 更新，n=3 时结果不对，请给我二级提示为什么更新会出错。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-ec666407-6e37-45e8-b5d0-30714d093541",
+  "codeHash": "c63fd848accee20d7ce2a5ba05e7ae73e5f553b5326470372b5aafb18f79f6eb",
+  "conversationId": "conv-aecdf66b-f4fb-4100-a055-88115f8a5399",
+  "taskId": "t-6b6b806a-4a40-43c3-bba7-4755af2007b0",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-1e058b44-88fa-4fd6-882d-3f8093b7bb35",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-1e058b44-88fa-4fd6-882d-3f8093b7bb35",
+    "conversationId": "conv-aecdf66b-f4fb-4100-a055-88115f8a5399",
+    "submissionId": "s-ec666407-6e37-45e8-b5d0-30714d093541",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:28.337935Z",
+    "content": {
+      "diagnosis": "已知事实：题面 P006 v1 定义的是每次爬 1 或 2 级、求不同方法数；当前提交 s-ec666407-6e37-45e8-b5d0-30714d093541 的 solve 中初始 a=1、b=1，循环 i=2..n，循环体依次执行 a=b、b=a+b，最后返回 b。当前没有运行证据，也没有测试输入、实际输出或期望输出来源记录。代码推断：第二条 b=a+b 读取的 a 已在第一条 a=b 中被覆盖，因此它实际使用的是旧 b，而不是上一轮的旧 a；这会改变递推所依赖的“前两项”含义。按可见代码静态推导，n=3 时循环结束后会返回 4。按题面定义直接计数，n=3 有 3 种爬法（1+1+1、1+2、2+1）；这只是题意推导，不是运行测试或审核答案。待验证：若你观察到的实际输出不是 4，需补充实际输出、测试输入及对应代码版本。",
+      "hintLevel": 2,
+      "hintText": "请把注意力放在 for 循环体内的两条赋值语句上：a = b 和 b = a + b。递推更新时，计算新值通常需要用到“更新前”的两个旧值；但这里第一条赋值先改了 a，随后第二条 b = a + b 再读取 a 时，读到的已经不是上一轮的旧 a。也就是说，第二次计算所依赖的状态被第一次赋值覆盖了。\n\n你可以围绕这两点检查：\n1. 在循环开始时，a 和 b 分别代表什么？进入 b = a + b 这一行时，a 还是不是你在循环开始时认为的那个值？\n2. 用 n=3 手动画出每一轮开始和结束时 (a, b) 的值，观察哪一步开始与题意中的“前两项相加”不一致。\n\n这是变量覆盖/更新顺序问题，位置就在循环体内的两条赋值语句；先不要急着改循环边界，优先判断第二条赋值读取的 a 是否仍保持旧值。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

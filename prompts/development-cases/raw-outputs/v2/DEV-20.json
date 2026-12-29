@@ -1,0 +1,64 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-20",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:35Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5182,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner sc = new java.util.Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(a / b);\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "我输入 7 0 后程序出现 ArithmeticException，请给我二级提示解释异常原因和检查步骤。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-2ef5a4c6-3550-42a5-9c0e-32e42073e765",
+  "codeHash": "9e02dd0fcd2b3fef15c2e1c7e7eafd394d2d236e14a11050bfa8318c4c602649",
+  "conversationId": "conv-bf7ae5da-4bb3-4cf3-bff7-1f3f4dc1cf5a",
+  "taskId": "t-333adae5-641b-47d3-badb-93001ee4906f",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-d480fa09-a93e-4248-b72b-85bf2adae1fc",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d480fa09-a93e-4248-b72b-85bf2adae1fc",
+    "conversationId": "conv-bf7ae5da-4bb3-4cf3-bff7-1f3f4dc1cf5a",
+    "submissionId": "s-2ef5a4c6-3550-42a5-9c0e-32e42073e765",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:40.499325Z",
+    "content": {
+      "diagnosis": "已知事实：用户明确描述输入 `7 0` 后程序抛出 ArithmeticException；当前提交为 Java 控制台程序，读取两个整数后执行 `System.out.println(a / b);`（submissionId=s-2ef5a4c6-3550-42a5-9c0e-32e42073e765，codeHash=9e02dd0f…）。代码推断：第二个输入 `0` 被读入变量 `b`，表达式 `a / b` 为整数除法，除数为 0 时 Java 在运行时抛出 ArithmeticException（“/ by zero”），异常发生在输出语句执行之前，因此不会打印结果；这是静态推导，未经本次运行确认，但由语言规则直接决定。evidence 为空，无运行证据或测试版本信息，故不做任何“通过/失败”的判定，也不涉及期望输出来源核对。待验证建议：确认异常确实来自除法这一行（可查看异常堆栈首行指向的行号）；确认输入 7 0 是否属于题目/练习允许的输入范围，除数 0 是否有约定处理方式。",
+      "hintLevel": 2,
+      "hintText": "这是二级·位置提示，我只指向代码位置和检查步骤，不给出实现。\n\n【需要检查的位置】\n1. 变量 `b`：由第二次 `sc.nextInt()` 读入，输入 `7 0` 时它得到的是 0。\n2. 输出语句 `System.out.println(a / b);` 中的除法表达式 `a / b`：整数除法要求除数不能为 0，这里除数正是 `b`。这就是 ArithmeticException 的来源。\n\n【检查步骤】\n第 1 步：看异常堆栈的第一行（通常形如 `at Main.main(Main.java:数字)`），确认行号是否正好落在那条输出语句上——确认后才谈修改。\n第 2 步：检查 `b` 在除法之前是否可能为 0。可用心算或打印追踪：`7 0` 时 `a=7`、`b=0`。\n第 3 步：确认题目/练习对除数为 0 是否有约定：是保证不会出现，还是要求输出某个特定文字/数值、或者改用其他运算。没有约定时，“0 该输出什么”属于待确认信息，不能自行猜一个标准答案。\n第 4 步：只有在确认约定之后，才考虑在除法之前针对 `b` 的取值做判断或处理；如果题目保证除数非 0，那么问题可能在输入读取方式（顺序、个数）而不是除法本身，同样要回到第 1 步核对行号。\n\n提示：异常是“运行时”才出现的，编译能通过不代表输入 0 时安全；这类错误通常表现为“输入数据边界”问题。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-2ef5a4c6-3550-42a5-9c0e-32e42073e765"
+      }
+    }
+  }
+}

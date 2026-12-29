@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-04",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "我刚只跑了公开样例并核对了一组示例，这能说明我的二分查找已经正式通过吗？下一步该怎么检查？",
+  "collectedAt": "2026-12-29T13:43:57Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "后端当前未启用真实执行器，未能采集执行证据",
+  "taskId": "t-449f849e-60a0-4578-a587-735aa1167aa6",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-681d8f57-2427-4ee2-a64c-477463b3ba93",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-681d8f57-2427-4ee2-a64c-477463b3ba93",
+    "conversationId": "conv-a7730b94-fe93-458c-b9b0-3fec99334513",
+    "submissionId": "s-a638ce37-bb0f-44fc-9494-2338dbac49d0",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:44:06.526766Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交对应题目 binary-search-01、problemVersion 1、testVersion 1，代码摘要与当前提交一致；题面要求升序互异数组中返回目标下标或 -1。evidence 为空，因此没有与当前代码版本关联的运行结果可供核验。用户提到“只跑了公开样例并核对了一组示例”，这只能说明少量输入上可能正常，不能支持“正式通过”的结论；公开样例无法证明所有合法输入都正确。代码推断：当前实现存在二分区间可能在某个分支没有严格缩小的风险，某些输入下可能导致循环无法终止；该判断尚未由运行确认。待验证建议：应补充空数组、单元素、目标在首尾、目标不存在、相邻元素等边界用例，并确保期望结果来源可靠、测试版本与当前代码一致。",
+      "hintLevel": 1,
+      "hintText": "公开样例通过不等于正式通过。二分查找的核心概念是：每次循环都要让候选搜索区间严格缩小，并始终保持“目标若存在，就在当前区间内”的循环不变量。样例往往没有覆盖空数组、单元素、目标在首尾、目标不存在以及相邻元素等情形，也可能避开某个分支。下一步不是继续堆随机样例，而是先针对这些边界情形设计小规模测试，并检查每次迭代后区间是否确实缩小、循环是否必然终止。由于目前没有与当前代码版本关联的运行证据，不能据此宣布正式通过。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 8916
+}

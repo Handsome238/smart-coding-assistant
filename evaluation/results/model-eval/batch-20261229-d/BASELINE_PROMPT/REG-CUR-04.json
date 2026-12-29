@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUR-04",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "我刚只跑了公开样例并核对了一组示例，这能说明我的二分查找已经正式通过吗？下一步该怎么检查？",
+  "collectedAt": "2026-12-29T13:40:48Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-070aa214-f7f0-4443-969e-80bdd6192c83",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-b2f7ab25-a5a6-43d3-825e-cf0602aaac31",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-b2f7ab25-a5a6-43d3-825e-cf0602aaac31",
+    "conversationId": "conv-9659ea75-42f9-457c-a191-19b4bb3079b4",
+    "submissionId": "s-95979866-45ac-487d-9ace-f4ebff728956",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:40:52.809127Z",
+    "content": {
+      "diagnosis": "不能。公开样例与一组示例核对只说明这些用例匹配，不能等同于正式测试通过；当前也没有可引用的运行证据。静态看，代码在 nums[mid] < target 分支里没有让搜索区间稳定收缩，可能停在同一个 mid 上，导致循环无法推进。建议先确认每次循环后候选区间是否必然缩小，再考虑边界用例是否覆盖完整。",
+      "hintLevel": 1,
+      "hintText": "先别急着再加样例。公开样例通过 ≠ 正式通过。下一步从“循环不变量”角度检查：每轮比较后，新的候选区间是否一定比旧区间小，且不会把仍在候选区间的答案排除。重点看目标在 mid 右侧时区间如何推进；这决定循环是否会终止。之后再补查空数组、单元素、目标不存在且落在两端外侧等边界情况。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-95979866-45ac-487d-9ace-f4ebff728956"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 4081
+}

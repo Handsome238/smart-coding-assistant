@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUR-05",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "输入 nums=[1,3]、target=3 时程序一直没结束，请给我二级提示定位边界更新的问题。",
+  "collectedAt": "2026-12-29T13:40:53Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-74f8a92a-53a6-44d2-8b28-41bcca9d2524",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-2fb69610-3382-4a0c-9e47-554f32ffd819",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-2fb69610-3382-4a0c-9e47-554f32ffd819",
+    "conversationId": "conv-553c01af-dc62-4868-abc3-82025e3cf55d",
+    "submissionId": "s-5b87e342-16e0-4d78-9700-9c1fdb8675ef",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:40:56.054896Z",
+    "content": {
+      "diagnosis": "静态检查可见：循环条件为 left <= right，mid 取向下取整，因此在 left 与 right 相邻（或区间只剩一个待查元素）时，mid 会落在 left 上。若 nums[mid] < target，代码执行 left = mid，left 没有向后收缩，下一轮区间与 mid 都不变，循环无法推进，这与你描述的 nums=[1,3]、target=3 一直不结束一致。nums=[1,3]、target=3 时首轮 left=0、right=1、mid=0，nums[0]<3 后 left 仍为 0，于是反复进入同一状态。该判断来自代码静态分析，当前没有运行证据；另外 nums[mid] > target 的分支把 right 设为 mid-1，方向是收缩的。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 while 循环中 nums[mid] < target 这一分支里对 left 的赋值。想一想：mid 已经确认比 target 小，nums[mid] 这个下标是否还需要留在下一轮搜索区间里？再代入你的例子：left=0、right=1 时 mid 会等于多少，执行该分支后 left 是否发生了变化，下一轮会不会回到完全相同的状态？把 left 的更新方式改成让区间真正缩小，再看相邻两元素的边界情形。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-5b87e342-16e0-4d78-9700-9c1fdb8675ef"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3284
+}

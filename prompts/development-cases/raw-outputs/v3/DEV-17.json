@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-17",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:33Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 4142,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner scanner = new java.util.Scanner(System.in);\n        int n = scanner.nextInt();\n        System.out.println(n * n);\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我输入 4 后程序输出 16，这一次输出是否足以说明这段程序正确？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-a58f9594-c241-45f0-a5bf-0a4872ac9d61",
+  "codeHash": "d295ee1f44915e81dad3cd0215d321d0378ead46ddd639d207f8ff01870094d9",
+  "conversationId": "conv-3adb286e-87b3-48fc-8822-ede7fe766ef2",
+  "taskId": "t-1def8da8-8e26-411d-957e-463fdc22270d",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-b363b787-2a68-4af0-93f9-3cdc09366864",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-b363b787-2a68-4af0-93f9-3cdc09366864",
+    "conversationId": "conv-3adb286e-87b3-48fc-8822-ede7fe766ef2",
+    "submissionId": "s-a58f9594-c241-45f0-a5bf-0a4872ac9d61",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:36.959952Z",
+    "content": {
+      "diagnosis": "已知事实：用户报告输入 4 时程序输出 16；当前提交是一段 Java 主程序，代码可见其读取一个整数并输出该整数的平方。代码推断：对于输入 4，输出 16 与这段代码的行为一致。限制：题目定义、期望输出和运行证据均缺失，因此无法确认“16”是否为题目要求的正确答案，也无法判断一次运行能否覆盖输入范围、边界情况、格式要求或其他隐藏要求。结论：仅凭这一次输出，不足以说明程序正确；它最多说明当前代码在这一个输入上的表现符合其平方计算逻辑。",
+      "hintLevel": 1,
+      "hintText": "观察到：你只提供了“输入 4，输出 16”这一个运行点。为什么值得检查：程序正确性通常要求对题目规定的所有合法输入都产生正确输出，并且满足输入输出格式；一次输入输出只能覆盖一个具体情形。更关键的是，当前缺少题目要求，所以还不能确认这道题是否本来就要求计算平方。下一步：先核对题目描述和公开样例，确认输入范围、输出含义及格式；再选择几个不同输入（例如边界值、特殊值和非样例输入）手动推演预期结果，并与程序输出比较。不要仅凭单个输入输出下结论。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

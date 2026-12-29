@@ -1,0 +1,59 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-19",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:57Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5118,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "EXPLAIN_ONLY",
+    "className": null,
+    "methodName": null,
+    "parameters": [],
+    "returnType": null
+  },
+  "source": "for (int i = 0; i <= a.length; i++) {\n    sum += a[i];\n}\n",
+  "hintLevel": 2,
+  "question": "这段不完整代码片段有什么数组下标越界风险？请给二级分析。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-c363e58d-7b0d-4c54-b87f-911dd309f116",
+  "codeHash": "da9642c0d2ce4bcc06d53c3eca202140483d5aeed68424b682bf65057907a594",
+  "conversationId": "conv-9c296f68-bb21-4ee0-ad28-94a96db1334c",
+  "taskId": "t-05477646-ec09-493e-a970-531550d368e5",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-94760a92-f82d-4602-b190-cee99c7feb77",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-94760a92-f82d-4602-b190-cee99c7feb77",
+    "conversationId": "conv-9c296f68-bb21-4ee0-ad28-94a96db1334c",
+    "submissionId": "s-c363e58d-7b0d-4c54-b87f-911dd309f116",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:57:02.251341Z",
+    "content": {
+      "diagnosis": "当前仅有该提交的源码和 codeHash，evidence 为空数组，没有题目定义、测试用例或运行记录。因此以下判断均为静态代码推断，未经运行验证，也不涉及对算法正确性的评价。可见源码是一个遍历数组 a 求和的循环：索引变量 i 从 0 开始每次加 1，循环条件使用 i <= a.length，循环体中读取 a[i]。代码推断：当 i 取到 a.length 时，循环条件仍为真并进入循环体访问 a[i]；而 Java 数组的合法下标范围是 0 到 a.length - 1，所以这一次访问必然越界并抛出 ArrayIndexOutOfBoundsException。这种越界不是在其它分支偶然发生，而是只要循环能正常执行到最后，就一定会触发。另有与之相关、但不属于下标越界的两点只能在有上下文时再确认：一是若 a 为 null，判断 a.length 本身会先抛出 NullPointerException；二是若 a.length 为 0，则循环一次也不进入，不会越界，但也累加不到任何元素。由于没有题目要求和期望结果，尚不能判断这段循环在设计上想遍历全部元素还是包含某个哨兵位置，需你确认意图后再决定边界写法。",
+      "hintLevel": 2,
+      "hintText": "请重点关注这个 for 循环的三个位置，它们共同决定了越界风险：\n\n1. 循环条件中的比较表达式 i <= a.length。这是最值得检查的地方。数组的长度 a.length 等于元素个数，可用下标的最大值是 a.length - 1，所以当 i 递增到 a.length 时，条件仍然成立，循环会被多放行一次。你可以想一想：如果希望循环次数恰好等于元素个数，循环“最后一次成立”时 i 应该是什么值？\n\n2. 循环体中的下标访问 a[i]。正是这次访问把上一步放行的 i 用在了数组上。合法下标只在 [0, a.length - 1] 区间内，所以当条件把 i 放到 a.length 时，这里的访问就会越界。请把“条件允许 i 到多少”和“访问 a[i] 允许 i 到多少”这两件事对照着看，二者不匹配是这类错误的典型来源。\n\n3. 索引变量 i 的初值与自增：i 从 0 起始、每次 +1，这部分本身没有问题（没有漏掉第一个元素，也没有跳号），所以问题不在起点和步长，而在循环继续执行的上界判断。\n\n此外可顺带确认（不属于下标越界）：若 a 可能是 null，则 a.length 这一读取本身会先抛出空指针异常；若 a.length 为 0，循环体一次不执行，不会越界。\n\n建议你先明确这段循环的目的究竟是“遍历全部元素”还是“遍历到某个额外位置”，再据此检查循环条件应当使用哪种比较；同时说明你的预期输入（例如空数组、单元素数组）以便进一步核对。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-c363e58d-7b0d-4c54-b87f-911dd309f116"
+      }
+    }
+  }
+}

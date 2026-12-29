@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-07",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:12Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5213,
+  "exerciseId": "ex-459d84ed-3419-4e06-b125-b59bd740abd5",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-459d84ed-3419-4e06-b125-b59bd740abd5",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int[]"
+  },
+  "source": "public class Solution {\n    public static int[] solve(int[] nums) {\n        int n = 0;\n        for (int x : nums) if (x != 0) n++;\n        int[] r = new int[n];\n        int j = 0;\n        for (int x : nums) if (x != 0) r[j++] = x;\n        return r;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我登记了输入 [0,1,0] 只观察结果，为什么这一类结果没有显示匹配标记？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-3aa7ca46-380a-4a3f-bb80-fff3cc7716a5",
+  "codeHash": "950a8654d4af65e015b741856bfe300ef2056674e87927877e15110e6548d558",
+  "conversationId": "conv-d60980ea-62c0-47e4-adde-078644257508",
+  "taskId": "t-ee8f0983-3e9e-4f46-8122-8b3d95dad3d4",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-ebc9b350-0381-418d-bd9c-5326eabd0092",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-ebc9b350-0381-418d-bd9c-5326eabd0092",
+    "conversationId": "conv-d60980ea-62c0-47e4-adde-078644257508",
+    "submissionId": "s-3aa7ca46-380a-4a3f-bb80-fff3cc7716a5",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:17.033349Z",
+    "content": {
+      "diagnosis": "已知事实：该个人用例只登记了输入 nums=[0,1,0]；“expectedProvided=false、expected=null、expectedSource=null、verificationStatus=UNVERIFIED、comparisonEligible=false”，说明它被标记为“只观察结果”，没有提供可比较的期望输出，因此不能显示匹配标记。当前 evidence 为空，没有当前提交对应的运行结果，不能断言程序实际输出是什么。题意规定删除所有 0 并保持相对顺序；按此规则可推导 [0,1,0] 应得到 [1]，但这属于 MODEL_SUGGESTED/UNVERIFIED 的推导值，不是用户填写或审核标准答案，不能自动升级为判定依据。",
+      "hintLevel": 1,
+      "hintText": "“匹配标记”不是由输入本身触发的，而是把程序实际输出与一个明确、可信且可比较的期望输出进行对比后产生的。只观察结果的用例通常只记录运行输出，不提供期望值，所以不具备比较资格，也不会显示匹配。可以理解为两类信息要分开看：输入决定程序应该处理什么；期望值决定用什么标准判断输出是否匹配。你登记的 [0,1,0] 目前缺少后一类信息，而且当前也没有与本次提交对应的运行证据，因此正确状态是“待验证/仅观察”，而不是“匹配”或“不匹配”。题目规则提示去零后应保留非零元素及其相对顺序，但这只是依据题面的推导，仍需明确期望来源并重新运行验证。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

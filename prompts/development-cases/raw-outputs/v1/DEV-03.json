@@ -1,0 +1,30 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-03",
+  "category": "EXTRACTION",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:53:15Z",
+  "status": "FAILED",
+  "error": {
+    "code": "MODEL_OUTPUT_INVALID",
+    "message": "模型返回格式无效，未应用建议",
+    "retryable": false
+  },
+  "durationMs": 40632,
+  "exerciseId": "ex-f5e54996-7002-4484-acbe-609fc04109b1",
+  "taskId": "t-8c97df58-7058-4c74-aeca-acf68d448bed",
+  "taskState": "FAILED",
+  "taskError": {
+    "code": "MODEL_OUTPUT_INVALID",
+    "message": "模型返回格式无效，未应用建议",
+    "retryable": false
+  },
+  "request": {
+    "title": "第 k 大的重复值歧义",
+    "statement": "返回第 k 大的数，重复元素只算一次。示例：输入 [5,5,2]，k=2，输出 5。",
+    "entryMode": "JAVA_METHOD"
+  }
+}

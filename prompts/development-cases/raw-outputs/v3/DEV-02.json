@@ -1,0 +1,30 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-02",
+  "category": "EXTRACTION",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:52:49Z",
+  "status": "FAILED",
+  "error": {
+    "code": "MODEL_OUTPUT_INVALID",
+    "message": "模型返回格式无效，未应用建议",
+    "retryable": false
+  },
+  "durationMs": 26507,
+  "exerciseId": "ex-6b6b82e2-0b64-493a-a611-b09ffe0b1268",
+  "taskId": "t-f1f5946b-f4cf-4be6-86e3-5c49fa2961cb",
+  "taskState": "FAILED",
+  "taskError": {
+    "code": "MODEL_OUTPUT_INVALID",
+    "message": "模型返回格式无效，未应用建议",
+    "retryable": false
+  },
+  "request": {
+    "title": "未给数值范围的数组求和",
+    "statement": "求整数数组 a 的所有元素之和。",
+    "entryMode": "JAVA_METHOD"
+  }
+}

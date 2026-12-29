@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-17",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:16Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 8215,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner scanner = new java.util.Scanner(System.in);\n        int n = scanner.nextInt();\n        System.out.println(n * n);\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我输入 4 后程序输出 16，这一次输出是否足以说明这段程序正确？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-a4f01757-3340-4080-884e-b8446adbb1f5",
+  "codeHash": "d295ee1f44915e81dad3cd0215d321d0378ead46ddd639d207f8ff01870094d9",
+  "conversationId": "conv-00558e5f-5f0a-4876-b74a-f4cbde3061b3",
+  "taskId": "t-0b6a8a3e-0fed-4c79-82d7-99390a6548ca",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-3fb5d702-cb61-476d-840e-f9c212940225",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-3fb5d702-cb61-476d-840e-f9c212940225",
+    "conversationId": "conv-00558e5f-5f0a-4876-b74a-f4cbde3061b3",
+    "submissionId": "s-a4f01757-3340-4080-884e-b8446adbb1f5",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:24.617307Z",
+    "content": {
+      "diagnosis": "已知事实：提交 s-a4f01757-3340-4080-884e-b8446adbb1f5（JAVA_MAIN，Main.main）读取一个整数 n，并输出 n*n；用户报告输入 4 得到 16。definition 为 null，evidence 为空，且没有题目文本、约束或测试版本，因此题目要求未知。代码推断：16 与当前代码在 n=4 时的计算一致。待验证：是否“正确”取决于目标题意（求平方？求和？其他函数？）、取值范围及溢出处理、输入格式等；无题目上下文和审核测试，不能判定程序正确，也不能用一次输出证明普遍正确。",
+      "hintLevel": 1,
+      "hintText": "先分清两件事：一次运行结果符合预期，和“程序对所有合法输入都正确”，这是两种不同强度的结论。\n\n1）一致性：输入 4 得到 16，确实和你这段代码的行为（读入 n 并输出 n*n）吻合，说明这一次没有暴露与该计算不一致的现象。\n\n2）证明不了正确性：程序正确性需要一个“规格说明”——也就是题目到底要求做什么。如果题目要求的正是“输出 n 的平方”，那么还需要检查边界情况，例如 n 为 0、负数、以及大到使乘积超出 int 范围的值（溢出会让结果看似正常却实际错误）。如果题目要求的是别的功能（求和、阶乘、字符串处理等），那么 16 只是巧合，并不代表符合要求。\n\n3）结论：仅凭一次输出不足以说明正确。要形成更有说服力的判断，需要明确题目要求与数据范围，并用多样化的输入（典型值、边界值、极端值）去观察输出是否符合规格。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-FREE-03",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 2,
+  "question": "这段不完整代码片段有什么下标风险？请给我二级分析。",
+  "collectedAt": "2026-12-29T13:45:20Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "本案例不触发运行证据",
+  "taskId": "t-6750761e-12a2-4c07-8367-1584e55e7c7a",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-14e39439-ed02-40b8-b178-85386d62219b",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-14e39439-ed02-40b8-b178-85386d62219b",
+    "conversationId": "conv-58c448ae-da5b-442d-b05e-7cb188a6fb45",
+    "submissionId": "s-b6b78721-5e7a-4959-af35-b249b8c54337",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:45:23.958619Z",
+    "content": {
+      "diagnosis": "已知事实：当前代码为 for (int i = 0; i <= a.length; i++) 循环中访问 a[i]（来源：当前提交 s-b6b78721-5e7a-4959-af35-b249b8c54337，codeHash 00f0cf7e...）。代码推断：循环条件使用 <=，使 i 能取到 a.length；而 Java 数组合法下标范围是 0 到 a.length-1，因此最后一次迭代会以 i == a.length 访问数组，触发 ArrayIndexOutOfBoundsException。此外未提 a 为 null 的情况，若 a 为 null 则 a.length 处即会抛 NullPointerException——这属于待验证的额外风险。证据边界：本次无可用的运行证据（evidence 为空），上述均为静态分析，不能声称已实际运行并观察到异常。",
+      "hintLevel": 2,
+      "hintText": "观察：循环头写作 i <= a.length，循环体直接使用 a[i]。为什么值得检查：Java 数组下标从 0 开始，长度 a.length 的元素个数意味着最大可用下标是 a.length - 1。当 i 走到 a.length 时，条件仍然成立，于是 a[i] 会访问到数组范围之外。建议下一步：只检查这一处循环条件，判断它应让 i 在何时停止，才能覆盖全部元素而不越界；把注意力放在比较运算符本身，而不是循环体里的打印语句。修改后可用一个长度为 1 或长度为 0 的数组手动走一遍循环次数来验证。另外可以顺带确认 a 本身是否可能为 null，这是另一类风险，与下标越界相互独立。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3493
+}

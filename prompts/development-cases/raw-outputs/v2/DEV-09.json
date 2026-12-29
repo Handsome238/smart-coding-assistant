@@ -1,0 +1,67 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-09",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:23Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 16259,
+  "exerciseId": "ex-7e0138fc-91c5-428f-8ac1-ed55e440c2cb",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-7e0138fc-91c5-428f-8ac1-ed55e440c2cb",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner sc = new java.util.Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println((a + b) + \" \");\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "输入 2 3，我的期望是 5 加一个换行，但程序输出 5 后面多了一个空格，为什么启用了忽略单个尾换行后还是不匹配？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-3ce3424c-4e29-48ef-ae0d-1c8a586dcfe8",
+  "codeHash": "a80a4c971bbc1013a49e5560d1180435f359eae8b9530037ffb044d8593c8801",
+  "conversationId": "conv-29b4c6f3-75d9-4785-8891-62223279b791",
+  "taskId": "t-a09621c5-fd81-43de-8f4c-543fe85eea09",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-cfc9acd4-5775-4fd7-9537-85bfd30f7170",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-cfc9acd4-5775-4fd7-9537-85bfd30f7170",
+    "conversationId": "conv-29b4c6f3-75d9-4785-8891-62223279b791",
+    "submissionId": "s-3ce3424c-4e29-48ef-ae0d-1c8a586dcfe8",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:38.687951Z",
+    "content": {
+      "diagnosis": "已知事实：题面要求从标准输入读取两个整数并输出它们的和；你给出的期望值是“5\\n”，来源为 USER、状态为 USER_CONFIRMED，比较器为 EXACT_TEXT 且 ignoreOneFinalNewline=true。源码中的输出语句是 System.out.println((a + b) + \" \")，可见字符串里额外拼接了一个空格。当前 evidence 为空，没有对应本次提交的运行结果，因此以下改动是否通过仍需重跑验证。代码推断：程序实际会先输出“5”、再输出一个空格，最后由 println 补换行，形成“5 \\n”。忽略单个尾换行通常只处理末尾换行差异，不会删除换行前多出的空格；去掉可选的最后换行后，剩余内容仍会是“5 ”而不是“5”，所以仍不匹配。注意：用户填写的期望值不能自动视为已审核标准答案，但题面“输出它们的和”也与多余空格不一致。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 main 方法中的 System.out.println((a + b) + \" \") 这一条输出语句，尤其是字符串拼接里的 \" \"，它会在换行符之前额外输出一个空格。再核对题目要求的输出：只输出两个数之和，以及标准输出是否允许换行前的空格。ignoreOneFinalNewline 只针对末尾换行，不会自动清理换行前的空格；因此应检查是否把不应输出的空格拼进了结果。修改后请重新用输入“2 3”运行，并确认实际输出与期望值的逐字符比较结果。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-3ce3424c-4e29-48ef-ae0d-1c8a586dcfe8"
+      }
+    }
+  }
+}

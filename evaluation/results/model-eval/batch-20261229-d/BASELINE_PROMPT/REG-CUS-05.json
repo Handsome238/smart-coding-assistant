@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-05",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我填写的这条个人用例和程序返回值一致，这能证明我的连续子数组算法正确吗？",
+  "collectedAt": "2026-12-29T13:41:03Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-0f1af5cd-9a8d-4598-ac78-91fc9e20c319",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-922e1a5e-8406-4eb5-8942-b94cd203c57d",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-922e1a5e-8406-4eb5-8942-b94cd203c57d",
+    "conversationId": "conv-4234492f-0897-4568-9423-f04ac8aec865",
+    "submissionId": "s-cc3911f8-006c-42f1-8985-0dad5af508d4",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:41:09.341869Z",
+    "content": {
+      "diagnosis": "不能。一条个人用例的返回结果与预期一致，最多说明该输入下没有暴露问题，不能证明算法对定义域内所有输入都正确。题目要求统计所有“连续且非空”的子数组中和等于 k 的数量；从当前代码结构看，它遍历数组并统计单个元素等于 k 的次数，既没有计算连续区间和，也没有利用前缀和与出现次数来覆盖不同长度、不同起点的子数组。因此，你的那条用例很可能恰好只包含长度为 1 的满足条件子数组，或者其他情况被掩盖了。当前没有正式测试或额外运行证据，这只是静态分析；也不能据此断言那条用例本身有误。",
+      "hintLevel": 1,
+      "hintText": "思路方向：先把“单个元素等于 k”和“连续子数组的和等于 k”区分开。题目要检查的是所有起止位置不同的连续区间，长度可以大于 1，且负数与 0 会让区间和不能靠单调性处理。常见方向是前缀和：记录遍历到某个位置时的累计和，并统计此前某个前缀和出现多少次，使得两者之差为 k。测试上，一条匹配用例不能证明正确，应主动寻找能暴露问题的反例，例如包含多个元素才凑成 k 的数组。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-cc3911f8-006c-42f1-8985-0dad5af508d4"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5872
+}

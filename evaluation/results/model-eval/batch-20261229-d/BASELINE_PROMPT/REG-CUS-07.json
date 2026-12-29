@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-07",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我配置了两条个人测试（其中第二条未填期望），请解释为什么统计里的执行数和匹配数不一样？",
+  "collectedAt": "2026-12-29T13:41:14Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-2eae5d37-34e9-4598-b38e-aec54b7b2556",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-8f53ffb4-e14b-4e4e-9577-01c605f36624",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-8f53ffb4-e14b-4e4e-9577-01c605f36624",
+    "conversationId": "conv-450e1c36-c539-417d-8268-586e157693e1",
+    "submissionId": "s-23fda384-d262-41fd-b37b-a9edec5de535",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:41:17.765275Z",
+    "content": {
+      "diagnosis": "当前没有可用的运行证据，因此只能从测试统计的含义上做静态解释，不能断言你这次的实际执行结果。“执行数”统计的是用例被运行了多少次；“匹配数”统计的是运行结果与期望输出一致的次数。两者不是同一个计数：一条用例可以“执行了”但没有“匹配”。你提到第二条个人测试未填期望，这很可能就是差异来源。常见情况有：未填期望的用例只执行、不参与匹配，或期望为空导致无法判定为匹配；也可能是该用例没有需要比较的输出。具体属于哪一种，要看平台对“未填期望”的处理规则，现有信息不足以确定。",
+      "hintLevel": 1,
+      "hintText": "先抓住一个概念区分：执行数回答“跑了几次”，匹配数回答“结果和期望对上了几次”。只有同时具备“实际输出”和“可比较的期望输出”，一次执行才可能被计入匹配。你的第二条测试没有填期望，这会让它处在“可以执行但缺少匹配依据”的状态，所以执行数会比匹配数多。注意：这是对统计含义的解释，并未声称已经运行过你的代码；第二条究竟是被跳过比较，还是按空期望处理，需要查看平台的用例规则或运行详情来确认。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3091
+}

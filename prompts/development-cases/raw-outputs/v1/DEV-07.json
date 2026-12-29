@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-07",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:21Z",
+  "status": "FAILED",
+  "error": "deliveryMode=FACT_FALLBACK",
+  "durationMs": 10272,
+  "exerciseId": "ex-b37ebb36-daf6-4284-9fa0-2561516c5e2a",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-b37ebb36-daf6-4284-9fa0-2561516c5e2a",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int[]"
+  },
+  "source": "public class Solution {\n    public static int[] solve(int[] nums) {\n        int n = 0;\n        for (int x : nums) if (x != 0) n++;\n        int[] r = new int[n];\n        int j = 0;\n        for (int x : nums) if (x != 0) r[j++] = x;\n        return r;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我登记了输入 [0,1,0] 只观察结果，为什么这一类结果没有显示匹配标记？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-020548ec-1d6f-4a22-abdf-de192b525762",
+  "codeHash": "950a8654d4af65e015b741856bfe300ef2056674e87927877e15110e6548d558",
+  "conversationId": "conv-21b8ae4a-d589-4023-ade9-d2a736c4466f",
+  "taskId": "t-6b39cc36-b1f0-482d-af1a-0fadf9b78a43",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-419a8d22-f32d-43f5-94f4-7889c653e88a",
+  "deliveryMode": "FACT_FALLBACK",
+  "reply": {
+    "replyId": "reply-419a8d22-f32d-43f5-94f4-7889c653e88a",
+    "conversationId": "conv-21b8ae4a-d589-4023-ade9-d2a736c4466f",
+    "submissionId": "s-020548ec-1d6f-4a22-abdf-de192b525762",
+    "deliveryMode": "FACT_FALLBACK",
+    "createdAt": "2026-12-29T13:55:31.327231Z",
+    "content": {
+      "hintLevel": 1,
+      "sourceRefs": [],
+      "evidenceRefs": [],
+      "diagnosis": "本次没有可引用的运行证据。",
+      "hintText": "本次未生成模型提示。请核对题意、输入和现有结果，稍后可重新提问。",
+      "nextAction": {
+        "type": "NONE",
+        "label": "查看已有记录"
+      }
+    }
+  }
+}

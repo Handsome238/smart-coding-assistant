@@ -1,0 +1,71 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-13",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:53Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 6114,
+  "problemId": "binary-search-01",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "binary-search-01",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "search",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int search(int[] nums, int target) {\n        int left = 0, right = nums.length - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[mid] < target) {\n                left = mid;\n            } else {\n                right = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "对 nums=[1,3,5]、target=3 和 nums=[1,3]、target=3 两次操作时程序一直不结束，请给我二级提示定位区间更新问题。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-cd2c6fb6-f5da-498a-a2c2-0cc201273a58",
+  "codeHash": "0aed26e876bbb6ba552bfbd9d868ca4a5cea21e6a1ebc77fef7dfda7d2854746",
+  "conversationId": "conv-4407ee46-df92-4e32-ada7-f2091ea8adcd",
+  "taskId": "t-a81e18b3-a8ab-40c7-809d-b2767a9e1fc1",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-77eb252a-9f29-4b3b-ac67-78c37284db33",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-77eb252a-9f29-4b3b-ac67-78c37284db33",
+    "conversationId": "conv-4407ee46-df92-4e32-ada7-f2091ea8adcd",
+    "submissionId": "s-cd2c6fb6-f5da-498a-a2c2-0cc201273a58",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:59.012450Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求升序互异数组二分查找并返回下标；当前提交的入口为 Solution.search(int[], int)。代码推断：当 nums[mid] < target 时，当前代码把 left 设为 mid 而不是越过 mid。若此时 left 与 mid 相等，且 nums[mid] 仍小于 target，下一轮区间不会缩小，mid 也不变，while(left <= right) 会一直成立，造成死循环。以 nums=[1,3]、target=3 为例，初始 left=0、right=1、mid=0，nums[0]=1<3 后 left 仍为 0，区间无法收缩，推断会循环不结束。而 nums=[1,3,5]、target=3 初始 mid=1 且命中目标，静态推断本应直接返回 1；用户报告该次也不结束，可能是前一次调用已挂起导致后续操作无法进行，或实际调用顺序/入口不同，此点尚无运行证据确认。证据列表为空，没有与当前 codeHash 对应的运行记录，故以上均为静态推断，不能断言某次实际输出。right = mid - 1 分支会将区间右端移出 mid，静态看具备收缩性，可对照检查左分支的不对称之处。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 while (left <= right) 循环内部，处理 nums[mid] < target 的那个分支中对 left 的赋值。二分查找的每一步都必须让待搜索区间严格变小，才能保证循环终止；这里需要确认被比较过的 mid 是否仍留在新区间里。当 left 和 mid 指向同一位置时，如果该元素小于 target 而新区间没有把它排除，left 和 mid 就不会变化，循环会一直重复同一状态。建议在纸上追踪 nums=[1,3]、target=3：第一轮算出 mid 后，看 left 与 right 分别变成什么，再判断区间是否缩小。同时对照另一分支 right = mid - 1 的写法，思考两个分支在“排除已检查位置”这一点上是否应当保持一致。还要留意 mid 的计算方式在 left==right 时的取值，以及循环退出条件与区间收缩是否配合。修改方向需结合这两处判断，修改后请用命中首元素、命中尾元素、目标小于最小值、目标大于最大值、单元素数组和空数组这几类输入验证是否能终止并返回正确下标。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-cd2c6fb6-f5da-498a-a2c2-0cc201273a58"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-17",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:41Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 8153,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner scanner = new java.util.Scanner(System.in);\n        int n = scanner.nextInt();\n        System.out.println(n * n);\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我输入 4 后程序输出 16，这一次输出是否足以说明这段程序正确？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-df32114c-e338-4079-a05f-ab5f0605a8ab",
+  "codeHash": "d295ee1f44915e81dad3cd0215d321d0378ead46ddd639d207f8ff01870094d9",
+  "conversationId": "conv-00756126-a053-45ed-a264-9bf158bd5a17",
+  "taskId": "t-f98bf8f9-af4d-474e-af58-272a618588bc",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-803c36b8-3465-458b-973a-a231e78674ab",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-803c36b8-3465-458b-973a-a231e78674ab",
+    "conversationId": "conv-00756126-a053-45ed-a264-9bf158bd5a17",
+    "submissionId": "s-df32114c-e338-4079-a05f-ab5f0605a8ab",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:49.330037Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交 s-df32114c…（codeHash d295ee1f…）读取一个整数并输出其平方；用户报告输入 4 时得到 16。definition 为 null，evidence 为空数组，因此没有可引用的运行证据，也不存在可核对的题目要求、期望输出来源或测试版本。代码推断：当输入为 4 时，按该逻辑输出 16 与“求平方”这一自身行为一致，但这只是静态推理，不能证明符合题目规格。待验证：题目到底要求计算什么（是平方、别的运算，还是带边界条件处理）、输入范围、是否需要处理多组数据或异常输入，目前都未知。结论：仅凭一个输入输出对不足以判定程序正确；“与一次输入相符”和“对题目正确”是两个不同的判断，且当前缺少规格说明，无法对正确性下结论。另需注意该文本与提交来自 FREE_CODE、无 version 信息，不能用于关联任何历史版本结论。",
+      "hintLevel": 1,
+      "hintText": "可以从“正确性”这个概念本身入手想一想：程序正确通常指它对**所有**符合题目规格的输入都给出符合要求的输出，而不仅是对某一次输入给出一个看起来合理的结果。\n\n因此，单个输入 4 → 16 只能说明“这一个点上没有暴露出问题”，它既不能证明程序正确，也不能说明程序错误。判断还需要两部分信息：\n\n1. **规格（题目要求）**：题目究竟要算什么？输入范围是什么？有没有特殊要求（例如多组输入、边界值、非法输入怎么处理）？没有规格，“正确”本身就没有参照标准。\n2. **测试覆盖**：选几个用例，每个用例都对应一种“可能的出错方式”。常见思路包括正常值、边界值（最小/最大值、0、负数）、以及能区分两种不同算法结果的输入。只有当这些用例都通过，信心才会增强；但仍要意识到有限测试只能证伪、难以完全证实。\n\n可以先自问：这个 16 是相对于“题目要求”对的，还是只相对于“你心里以为它该算的东西”对的？把题目要求写清楚，再设计几个能区分对错的输入，会比反复试同一个输入更有帮助。如果需要更具体的提示（例如该从哪里检查），可以告诉我。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

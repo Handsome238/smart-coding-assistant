@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-18",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:24Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 6121,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "first",
+    "parameters": [
+      {
+        "name": "xs",
+        "type": "long[]"
+      }
+    ],
+    "returnType": "long"
+  },
+  "source": "public class Solution {\n    public static long first(long[] xs) {\n        return xs[0];\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我把输入写成 JSON 数字 9007199254740993 时精度好像丢失了，应该怎样传入 long[] 参数才能保留精度？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-73875313-6903-4554-a335-8d28a1f3416e",
+  "codeHash": "f48c01c1143c1bda8a0c3ae08b396421898e4b2280269708f3cea468469a3ef1",
+  "conversationId": "conv-90318b9e-2717-4fb9-904a-c5c8ce351858",
+  "taskId": "t-09fc276d-66ac-4418-9641-43469acbc9bd",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-d4bd4d83-0987-41c6-8557-9772b7c0f449",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d4bd4d83-0987-41c6-8557-9772b7c0f449",
+    "conversationId": "conv-90318b9e-2717-4fb9-904a-c5c8ce351858",
+    "submissionId": "s-73875313-6903-4554-a335-8d28a1f3416e",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:29.996015Z",
+    "content": {
+      "diagnosis": "已知事实：提交 s-73875313 是自由代码（problemId 等均为 null，无题面/定义），当前可见代码仅将 xs[0] 原样返回；evidence 为空，没有任何与本次提交匹配的运行证据，因此不对程序运行结果作任何断言。待验证/知识性结论（来自题面外的一般原理，非项目审核答案）：JSON 数字未被要求保留任意精度，多数解析器按 IEEE-754 double 处理，而 double 只能精确表示 |x| ≤ 2^53-1 的整数，2^53+1=9007199254740993 会被舍入为 9007199254740992，这是传输/解析层面的精度损失，与 Java long 本身（可到 2^63-1）无关。代码推断：只要客户端到达 Java 侧时 xs 已经拿到正确的 long 值，first 方法就会返回正确的 xs[0]；因此问题不在这段源码逻辑，而在参数如何序列化与反序列化。证据版本关联：无证据可供核对，若后续需要确认，需补充与当前题目、提交 codeHash 对应的实际输入输出。",
+      "hintLevel": 1,
+      "hintText": "核心概念：JSON 规范里的 number 是一个通用数值文本，并不承诺“无限精度整数”。大多数 JSON 解析器（尤其是 JavaScript 的 JSON.parse、以及以 double 为默认目标类型的反序列化）会把数字先转成 IEEE-754 双精度浮点，双精度尾数 53 位，能精确表示的整数范围只到 2^53-1 ≈ 9007199254740991，所以 9007199254740993（2^53+1）会被吞成 9007199254740992。这是传输与解析环节的损失，不是 Java 的 long 装不下。\n\n保留精度的通用思路有两条：\n1）字符串传输：在 JSON 里把它写成字符串（如 \"9007199254740993\"），把“这是个需要精确整数语义的值”这件事表达清楚，然后在 Java 侧自己按 long 解析（Long.parseLong / Long.valueOf）。这条路最通用、跨语言最稳，代价是要显式转换一层。\n2）让解析器直接按大整数/长整数读取：某些反序列化库支持把目标字段声明为 long/BigInteger 从而绕过 double 中转，但不同库、不同默认配置行为差异大，需要验证具体库的默认模式是否真的不经过 double。放弃方案：不要指望在 JSON 里写裸数字再靠 double 传递，也不要指望用浮点加偏移技巧保留精度。\n\n另外提醒一点：即使容器是 long[]，序列化/反序列化中间经过的语言或库若仍用 double 或 Number 中转，字符串方案通常仍是唯一可靠手段。当前提交是一段自由代码，输入从哪里产生、经过什么解析器到达 long[] 都还未知，所以这属于待验证的方向，而非对你的代码下结论。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

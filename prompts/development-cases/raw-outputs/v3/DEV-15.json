@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-15",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:16Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 8276,
+  "problemId": "P006",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "P006",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int solve(int n) {\n        int a = 1, b = 1;\n        for (int i = 2; i <= n; i++) {\n            a = b;\n            b = a + b;\n        }\n        return b;\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "爬楼梯里我依次写 a=b、b=a+b 更新，n=3 时结果不对，请给我二级提示为什么更新会出错。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-02899477-21c4-4f86-a05d-a309c4249938",
+  "codeHash": "c63fd848accee20d7ce2a5ba05e7ae73e5f553b5326470372b5aafb18f79f6eb",
+  "conversationId": "conv-72f3667b-0e61-4cd4-9ff1-39662b652ec3",
+  "taskId": "t-e2c1c1c9-1b21-4f43-9148-9aaff127cd54",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-a9b6855f-9b19-43ff-a057-f39efca37970",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-a9b6855f-9b19-43ff-a057-f39efca37970",
+    "conversationId": "conv-72f3667b-0e61-4cd4-9ff1-39662b652ec3",
+    "submissionId": "s-02899477-21c4-4f86-a05d-a309c4249938",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:24.662913Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求每次爬1级或2级，提交代码在循环中有两行顺序更新：先将 a 赋为 b，再用 a+b 更新 b。无可用运行证据，因此不能把运行结果当作已确认事实。\n\n代码推断：第二次赋值执行时，a 已经被改成了旧的 b，旧 a 的值已丢失，所以 b 实际变成用新 a 加旧 b 计算，可能不再是相邻两个状态之和。按当前代码静态跟踪，n=3 时 a、b 的演化会使返回值变成 4，这与“结果不对”的现象方向一致，但该数值尚未经运行确认。\n\n待验证建议：应重点检查循环体内更新顺序以及更新 b 时是否仍能访问旧的 a。修改后可用 n=2、n=3、n=4 手工或运行验证；本题证据中没有运行输出，不能据此断言具体修复已正确。",
+      "hintLevel": 2,
+      "hintText": "请检查循环体里的两行赋值，尤其是先写 a = b 之后，再计算 b = a + b 时，a 里面还是不是“上一轮的旧 a”。\n\n为什么值得检查：这两行按顺序执行。第一行覆盖 a 后，旧 a 的值就丢失了；第二行读到的 a 已经变成旧的 b。于是 b 的更新可能不再表示两个相邻状态之和，而是重复使用了同一个值。你可以用 n=3 在纸上记录每一轮循环开始和结束时 a、b 的值，对照题目递推含义，观察哪一步开始不一致。\n\n下一步先做这一项：只定位“更新 b 时旧 a 是否仍可用”这个问题，并思考是否需要先暂存旧值或在更新顺序上做局部调整。不要同时大改其他逻辑。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

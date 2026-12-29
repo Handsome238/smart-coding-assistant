@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUS-07",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我配置了两条个人测试（其中第二条未填期望），请解释为什么统计里的执行数和匹配数不一样？",
+  "collectedAt": "2026-12-29T13:44:36Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "后端当前未启用真实执行器，未能采集执行证据",
+  "taskId": "t-5a837a32-0930-46e1-a202-ecdaf6084c3f",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-fd55071a-b557-4d58-8fce-806ed4987197",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-fd55071a-b557-4d58-8fce-806ed4987197",
+    "conversationId": "conv-62e25e50-548b-455f-852d-f26b2e2e9561",
+    "submissionId": "s-5f162b14-fa73-4ab1-bf31-ed51ad822f4f",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:44:42.544963Z",
+    "content": {
+      "diagnosis": "已知事实：你有两条个人测试。第一条填写了期望值，来源为 USER，状态为 USER_CONFIRMED，comparisonEligible=true；第二条未填写期望值，验证状态为 UNVERIFIED，comparisonEligible=false。当前没有实际运行证据，也没有给出具体统计数字，因此不能判断某次运行到底执行了几条、匹配了几条。概念推断：执行数通常统计实际运行的用例，而匹配数通常只统计“有可用且可靠的期望值、可进行比较”的用例；未填期望的用例即使被执行，也可能不进入匹配判定。需注意第一条期望是用户填写的，USER_CONFIRMED 不等于项目审核通过的参考答案；第二条未填期望也不能自动成为标准答案。具体平台统计口径仍需查看统计说明或测试详情确认。",
+      "hintLevel": 1,
+      "hintText": "先区分两个统计口径： “执行数”回答的是运行了多少条测试； “匹配数”回答的是其中有多少条完成了期望值比较并匹配。观察到第二条测试没有填写期望值，且标记为不可比较，因此它可能只影响执行数，而不参与匹配数。为什么值得检查：如果统计把“执行”和“判定匹配”分开，没填期望的测试被执行是正常的，并不代表程序出错，也不代表它通过或失败。下一步：查看统计说明或测试详情中的“可比较/验证状态”字段，确认第二条是否计为执行但不计为匹配；如果你希望它也参与匹配，需要先提供一个可靠期望并确认比较规则，否则把它当作观察输出即可。当前没有运行结果，不能据此断言你的程序一定正确或错误。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5896
+}

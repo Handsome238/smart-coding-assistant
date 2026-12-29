@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUS-08",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我现在只保留了一条没填期望的用例，为什么无法执行个人测试比较？下一步应该怎么操作？",
+  "collectedAt": "2026-12-29T13:42:55Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-9d30c8a8-4f13-4d0c-ba8a-3cf4d6605459",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-d1258201-c60c-48c7-82c3-528c6245d3ad",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d1258201-c60c-48c7-82c3-528c6245d3ad",
+    "conversationId": "conv-0ea7402f-fbec-43ca-8d46-cddaef232705",
+    "submissionId": "s-052db1fb-a1fa-4741-9e26-da8799d014d0",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:43:00.940328Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交为 Java Main，题目要求读取标准输入并输出文本；题面约束明确允许“先只观察输出”。当前没有运行证据，因此不能断言平台实际返回了什么错误，也不能把“未填期望”之外的原因说成确定结论。代码推断：个人测试若执行“比较”，通常需要测试输入与可信的期望输出两侧；只有一条未填期望的用例时，缺少比较基准，可能因此无法进入比较流程。但这是对比较机制的推断，不是已观察到的运行结果。“只保留一条”本身通常不是原因，关键更可能是该条缺少期望值；同时还应确认输入 stdin 已填写，因为题目输入模式要求 stdin。期望值必须来自题面示例、审核通过的参考结果或用户自行明确填写，不能把模型猜测自动当作正确答案。",
+      "hintLevel": 1,
+      "hintText": "这里要区分两种操作：一是“观察运行”，只提供输入并查看实际输出；二是“测试比较”，需要同时有实际输出和可信的期望输出。题面允许先观察输出，所以你未必要立刻填写期望值。当前缺少期望值时，比较功能可能没有可对照的标准，但这属于机制推断，尚不能当作已确认的运行错误。下一步先确认这条用例的输入是否填写，并查看个人测试界面是否提供仅观察输出的运行入口；若能观察，先记录实际输出。只有在你需要自动判断通过与否时，才准备有明确来源的期望输出并重新执行比较。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5668
+}

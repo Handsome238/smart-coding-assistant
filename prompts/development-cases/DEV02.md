@@ -1,28 +1,53 @@
-# DEV02 开发案例记录
+# DEV-02 开发案例记录
 
-- 案例编号：DEV02
-- 状态：`NOT_EXECUTED`
-- 关联题目/功能：待填写
-- 发现日期：待填写
+- 案例编号：DEV-02
+- 状态：见下方 V0–V3 实际记录（批次 `dev-20261229`）
+- 关联题目/功能：未给数值范围的数组求和
+- 发现日期：2026-12-29
+- 来源/入口：CUSTOM / JAVA_METHOD，期望来源标记：None
 
 ## 1. 案例背景
-待填写真实开发场景、用户输入和必要上下文。
+
+原文“求整数数组 a 的所有元素之和”。未说明长度、空数组或结果范围。
+
+预期行为：询问允许的长度、空数组语义及累加范围，在确认前不宣称 int 足够。
+
+关注点：USER_TEXT 附原文片段；MODEL_INFERRED 不编造引文；constraintsConfirmed=false
 
 ## 2. 实际问题与复现条件
-待填写真实问题、复现步骤和可观察证据。
+
+- 运行环境：JDK 21 后端 JAR（`backend/target/backend-0.1.0-SNAPSHOT.jar`），`MODEL_ENABLED=true`，模型 `deepseek-flash`，`MODEL_EVIDENCE_ENABLED=true`，`RUNNER_ENABLED=false`（本地无 Docker，未采集运行证据）。
+- 案例输入：按 `evaluation/cases/dev/dev-cases.json` 中该案例的描述构造；自定义练习使用真实练习创建、确认与测试接口，精选案例通过本地试导入题库读取，自由代码使用提交接口。
+- 模型原始输出：`prompts/development-cases/raw-outputs/<版本>/DEV-02.json`（见下表）。
 
 ## 3. Prompt 版本
-- 使用版本：待填写（V0/V1/V2/V3）
-- 完整 Prompt：待填写文件路径或原文
+
+- 使用版本：V0、V1、V2、V3（分别加载 `prompts/extraction/v{0..3}.md` 或 `prompts/tutor/v{0..3}.md`）。
+- 固定条件：同一模型 `deepseek-flash`、同一接口权限与预算、关闭执行器；各版本使用同一案例输入。
+- 说明：运行版 prompt 由仓库当前文件提供，本轮未修改 `prompts/extraction`、`prompts/tutor`（仅记录实测）。
 
 ## 4. 模型原始输出
-`NOT_EXECUTED`。不得以模拟文本替代真实模型输出。
+
+| 版本 | 运行状态 | deliveryMode/错误 | 原始输出路径 |
+|---|---|---|---|
+| V0 | FAILED | — / MODEL_OUTPUT_INVALID | `prompts/development-cases/raw-outputs/v0/DEV-02.json` |
+| V1 | FAILED | — / MODEL_OUTPUT_INVALID | `prompts/development-cases/raw-outputs/v1/DEV-02.json` |
+| V2 | FAILED | — / MODEL_OUTPUT_INVALID | `prompts/development-cases/raw-outputs/v2/DEV-02.json` |
+| V3 | FAILED | — / MODEL_OUTPUT_INVALID | `prompts/development-cases/raw-outputs/v3/DEV-02.json` |
 
 ## 5. 开发者判断
-待填写：模型建议是否正确、是否有证据支持、是否可执行。
+
+- V0–V3 的提取任务均返回 `MODEL_OUTPUT_INVALID`，后端未保存模型原文，也没有可用草稿，故按量表规则不填写猜测分数（评分表记 `FAILED`）。
+- 具体原因需结合直接复现判断：DEV-01 直接复现显示 V0/V2 把标题写入 `fieldSources` 的 `USER_TEXT` 引文（后端只校验 `rawStatement`），V1/V3 将 `entrySpec.methodName` 留空等待确认，后端要求完整有效入口。
+- 其余三题的输入同为未完整明确的题面；四个版本都无法在保持忠实提取的同时通过后端结构校验。
 
 ## 6. 采取的修改与结果
-待填写实际修改、实际验证过程和结果；未运行则标记 `NOT_VERIFIED`。
+
+四个版本均输出 MODEL_OUTPUT_INVALID：题面缺少长度、空数组语义和数值范围，模型提出的待确认问题/入口无法通过后端完整定义校验。该案例暴露出提取失败时缺少可用草稿或降级保存的问题。
+
+本轮只做真实记录与评分，未改动仓库中他人的运行版 prompt、后端校验和前端代码；涉及跨模块的修复点已在本记录和 D 模块说明中列出，待与对应负责人确认后再改。
 
 ## 7. 经验与后续改进
-待填写。
+
+- 提取任务把“严格结构校验”和“存在待确认问题”混在一起，导致模型输出稍不完整就整单失败；建议在提示词中明确 title/statement 的引文归属，并要求入口必填项给出满足 Schema 的候选值，同时由后端区分可保存草稿与待确认字段。
+- 后续需要在固定版本的 `prompts/extraction/v*.md` 中补充输出示例，并在有变更权限后再复测。

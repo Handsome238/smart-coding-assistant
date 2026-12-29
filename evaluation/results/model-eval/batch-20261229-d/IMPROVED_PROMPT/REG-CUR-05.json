@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUR-05",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "输入 nums=[1,3]、target=3 时程序一直没结束，请给我二级提示定位边界更新的问题。",
+  "collectedAt": "2026-12-29T13:42:16Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-38a77a78-c143-48f0-a9d0-989f55ae8b5c",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-99d5b896-4907-4b72-8641-98195fd10d81",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-99d5b896-4907-4b72-8641-98195fd10d81",
+    "conversationId": "conv-18e4bde5-ff31-4111-8319-4e181f3fad1c",
+    "submissionId": "s-af5ecc3e-addc-4588-bcfd-ad0f2d5d1165",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:42:21.269797Z",
+    "content": {
+      "diagnosis": "已知事实：用户明确报告输入 nums=[1,3]、target=3 时程序未结束；当前可见代码中二分查找的循环使用 nums[mid] < target 分支执行 left = mid。代码推断：当 mid 为 0 时，nums[0]=1<3，left 被更新为 0，区间 [left,right] 没有缩小，下一轮会重复相同状态，从而可能一直循环。该结论来自静态推演，尚无与当前提交匹配的运行日志或测试证据；它只能支持定位左边界更新问题，不能确认其他测试用例的行为。right = mid - 1 分支在当前可见代码中会缩小右边界，暂不是本次最可疑的位置。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 while 循环中 nums[mid] < target 这个分支里的 left 更新。观察：该分支把 left 设为 mid，而 mid 本身已经被检查过且不等于 target，所以 left 可能没有向前推进。为什么值得检查：用 nums=[1,3]、target=3 推演，第一轮 left=0、right=1、mid=0，nums[0]<target 后 left 仍为 0，搜索区间没有缩小，下一轮会重复同样状态。用户描述的“不结束”与此逻辑相符，但这仍是代码推断，不是已运行确认的结果。下一步可手动检查该分支能否保证每轮都把 left 移到尚未检查过的位置，并对照 right 分支的收缩方式；修改后先用 nums=[1,3]、target=3 验证能返回下标 1，再补充一个不存在的目标值验证返回 -1。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-af5ecc3e-addc-4588-bcfd-ad0f2d5d1165"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5332
+}

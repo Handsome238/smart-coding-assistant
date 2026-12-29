@@ -1,0 +1,67 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-15",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:44Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 6398,
+  "problemId": "P006",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "P006",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int solve(int n) {\n        int a = 1, b = 1;\n        for (int i = 2; i <= n; i++) {\n            a = b;\n            b = a + b;\n        }\n        return b;\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "爬楼梯里我依次写 a=b、b=a+b 更新，n=3 时结果不对，请给我二级提示为什么更新会出错。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-12acb7b0-06ba-4267-83df-ea68605a3cc2",
+  "codeHash": "c63fd848accee20d7ce2a5ba05e7ae73e5f553b5326470372b5aafb18f79f6eb",
+  "conversationId": "conv-4265cdb4-4421-49e1-8f3a-01ccc8461ca2",
+  "taskId": "t-902127e1-4baa-4b5e-9556-9e8b5445ab95",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-bf0af6c3-d423-4ca7-99a5-69083c84aaf7",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-bf0af6c3-d423-4ca7-99a5-69083c84aaf7",
+    "conversationId": "conv-4265cdb4-4421-49e1-8f3a-01ccc8461ca2",
+    "submissionId": "s-12acb7b0-06ba-4267-83df-ea68605a3cc2",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:50:50.823981Z",
+    "content": {
+      "diagnosis": "静态分析：循环体内两条赋值是按顺序执行的。执行 `a = b` 后，变量 a 已经不再是上一轮的旧值；随后 `b = a + b` 实际使用的是“更新后的 a + 原来的 b”，因此没有保留原先的 a，递推关系被破坏。以 n=3 静态推演：初始 a=1、b=1；i=2 后 a=1、b=2；i=3 后 a=2、b=4，返回 4，而期望是 3。问题不在循环边界，而在两条更新语句共享了旧值却被顺序覆盖。",
+      "hintLevel": 2,
+      "hintText": "检查循环体中 `b = a + b` 这一句：它读取的 a 是否还是上一条 `a = b` 执行前的旧 a？两个新值都依赖更新前的 a 和 b，但当前写法让第一句先覆盖了 a。想想怎样在修改 a 之前保留旧 a，或让两个新值都基于旧值计算。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-12acb7b0-06ba-4267-83df-ea68605a3cc2"
+      }
+    }
+  }
+}

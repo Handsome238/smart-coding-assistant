@@ -4,7 +4,7 @@
   "cases": [
     {
       "caseId": "P028-T01",
-      "description": "候选测试场景1",
+      "description": "普通非负整数（12,18）",
       "input": {
         "a": 12,
         "b": 18
@@ -13,7 +13,7 @@
     },
     {
       "caseId": "P028-T02",
-      "description": "候选测试场景2",
+      "description": "互质的一对整数（7,13）",
       "input": {
         "a": 7,
         "b": 13
@@ -22,7 +22,7 @@
     },
     {
       "caseId": "P028-T03",
-      "description": "候选测试场景3",
+      "description": "较大数是较小数的倍数（25,5）",
       "input": {
         "a": 25,
         "b": 5
@@ -31,7 +31,7 @@
     },
     {
       "caseId": "P028-T04",
-      "description": "候选测试场景4",
+      "description": "含 0 的边界（0,9）",
       "input": {
         "a": 0,
         "b": 9

@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUR-06",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "我的 0/1 背包代码在测试 weights=[2]、values=[3]、capacity=4 时结果偏大，请帮我定位循环更新的问题。",
+  "collectedAt": "2026-12-29T13:40:56Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-e643f937-81cf-429a-8b1b-92f57579cb37",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-cb88220b-0049-430e-aaf6-f42c1522eee8",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-cb88220b-0049-430e-aaf6-f42c1522eee8",
+    "conversationId": "conv-00677ffe-83dd-4280-a9f0-17fa8526dc56",
+    "submissionId": "s-6249210d-a1b0-4645-93d8-93e4fa88f2bf",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:41:00.533103Z",
+    "content": {
+      "diagnosis": "根据当前提交的静态分析，外层按物品遍历没有问题；问题在内层容量循环的更新方向。当前 c 从 weights[i] 递增到 capacity，计算 dp[c] 时会读取 dp[c - weights[i]]，而这个位置在本轮外层循环中可能已经被同一件物品更新过，相当于允许同一物品被重复选取（退化为完全背包）。因此 weights=[2]、values=[3]、capacity=4 时，dp[2] 先变为 3，随后 dp[4] 又由 dp[2]+3 更新为 6，而 0/1 背包中该物品至多选一次，期望应为 3。当前没有运行证据，以上为静态推断；该解释与用户描述的“结果偏大”一致。",
+      "hintLevel": 2,
+      "hintText": "请重点检查内层容量循环的遍历方向，而不是外层物品循环。现在 c 从小到大更新，导致 dp[c - weights[i]] 可能已经是“放入当前物品后”的值，于是同一件物品被重复使用。请判断：在更新 dp[c] 时，dp[c - weights[i]] 应当来自上一件物品处理后的状态，还是可以包含当前物品？据此调整内层循环的遍历方向即可。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-6249210d-a1b0-4645-93d8-93e4fa88f2bf"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 4354
+}

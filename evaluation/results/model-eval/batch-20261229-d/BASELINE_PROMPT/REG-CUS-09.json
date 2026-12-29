@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-09",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "如果一条个人用例的期望最初由模型建议并经我确认，我后来没有改它的期望值，这条期望能当作已审核官方标准答案吗？",
+  "collectedAt": "2026-12-29T13:41:21Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-557ee8ea-a6f8-40db-9ecb-c9c294fa4d2b",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-13b86d06-fe4a-43f7-8e4d-47afae0f79f4",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-13b86d06-fe4a-43f7-8e4d-47afae0f79f4",
+    "conversationId": "conv-be3e0e4b-b3c5-4782-8a2d-79f4e9802a58",
+    "submissionId": "s-f26ac88e-d9b9-49d7-8fa6-ad53ed0ada66",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:41:27.324330Z",
+    "content": {
+      "diagnosis": "这条期望仍属于个人用例的预期值，不能因为“由模型建议、你确认且后来未修改”就当作已审核的官方标准答案。用户确认和来源标签保留只说明它被纳入个人测试，不等于官方审核或标准答案。当前没有运行证据，不能据此判断代码或期望谁对。",
+      "hintLevel": 1,
+      "hintText": "可以先区分两个概念：个人期望和官方标准答案。个人期望来自你的确认；官方标准答案则需要明确的官方来源或权威依据。模型建议并经你确认，只说明这条期望是你的测试预期；“后来没有改”也不是审核记录。更稳妥的做法是保留它的来源标签，并在需要定论时回到题面约束、官方样例或独立验证，而不是把个人确认当成官方结论。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5761
+}

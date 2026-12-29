@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-08",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我现在只保留了一条没填期望的用例，为什么无法执行个人测试比较？下一步应该怎么操作？",
+  "collectedAt": "2026-12-29T13:41:18Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-99d50b7c-ca6f-4ff7-a8ec-b0407b5bcf8e",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-5eef6c42-94ee-40bb-8b8b-b26b2c74a3eb",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-5eef6c42-94ee-40bb-8b8b-b26b2c74a3eb",
+    "conversationId": "conv-0b58f0b9-a3c0-4791-9298-91ee486482e2",
+    "submissionId": "s-d1046494-4cb9-45ca-a530-e8b1c9bc4601",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:41:21.497803Z",
+    "content": {
+      "diagnosis": "当前没有运行证据，只能静态判断。个人测试比较通常需要“期望输出”作为比对目标；你这条用例只保留了输入、期望输出为空，因此系统没有可比对的基准，会表现为无法执行比较。这不说明代码有错，也不代表运行失败——它只限制“比较”，不限制“运行并查看实际输出”。另外，题目本身允许仅观察输出，所以把期望留空是一种有效的观察模式，只是不能产出通过/未通过结论。",
+      "hintLevel": 1,
+      "hintText": "方向提示：先区分“比较”和“观察”两件事。比较模式依赖你提供期望结果，缺失时期望无法参与判定；观察模式只要求有输入，运行后看程序实际打印了什么。下一步你可以二选一：如果想让这条用例给出匹配结论，就先确定期望输出并补全；如果只想验证程序行为，就按观察方式运行，直接查看实际输出，再自行判断是否符合你的预期。注意你的程序目前做的是把标准输入原样转发到标准输出，补期望前先想清楚这条用例你到底希望它输出什么。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3598
+}

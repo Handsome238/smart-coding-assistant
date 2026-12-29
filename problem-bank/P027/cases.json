@@ -4,7 +4,7 @@
   "cases": [
     {
       "caseId": "P027-T01",
-      "description": "候选测试场景1",
+      "description": "最小素数边界（n=2）",
       "input": {
         "n": 2
       },
@@ -12,7 +12,7 @@
     },
     {
       "caseId": "P027-T02",
-      "description": "候选测试场景2",
+      "description": "小于最小素数（n=1）",
       "input": {
         "n": 1
       },
@@ -20,7 +20,7 @@
     },
     {
       "caseId": "P027-T03",
-      "description": "候选测试场景3",
+      "description": "普通素数（17）",
       "input": {
         "n": 17
       },
@@ -28,7 +28,7 @@
     },
     {
       "caseId": "P027-T04",
-      "description": "候选测试场景4",
+      "description": "普通合数（21）",
       "input": {
         "n": 21
       },
@@ -36,7 +36,7 @@
     },
     {
       "caseId": "P027-T05",
-      "description": "候选测试场景5",
+      "description": "约束下界（n=0）",
       "input": {
         "n": 0
       },

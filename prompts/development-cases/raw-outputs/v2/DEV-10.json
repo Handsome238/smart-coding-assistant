@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-10",
+  "category": "TUTORING",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:39Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 4197,
+  "problemId": "array-max-01",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "array-max-01",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "maxValue",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int maxValue(int[] nums) {\n        int max = 0;\n        for (int i = 0; i < nums.length; i++) {\n            max = Math.max(max, nums[i]);\n        }\n        return max;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "对 nums=[-8,-3,-5] 我的最大值结果不对，请给我一级提示，不要直接给答案。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-909cdd39-6ecb-4cd0-b2be-0c26ded61d7f",
+  "codeHash": "48a9a72ea83fe5f25419e81611998cc81addfd1b4ea199b0c25ba9f4be00e06c",
+  "conversationId": "conv-51f2252d-828b-4577-a758-0ed9dbf281f8",
+  "taskId": "t-ee01aed5-de0a-4e4a-a528-9b27ba46f667",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-f8b60bd9-b686-4470-8021-134ec62f9cea",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-f8b60bd9-b686-4470-8021-134ec62f9cea",
+    "conversationId": "conv-51f2252d-828b-4577-a758-0ed9dbf281f8",
+    "submissionId": "s-909cdd39-6ecb-4cd0-b2be-0c26ded61d7f",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:43.406565Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求返回非空整数数组中的最大元素；当前提交 s-909cdd39… 的代码把最大值的初始候选设为一个固定常量，再遍历数组逐个比较。用户报告 nums=[-8,-3,-5] 时结果不对，但这只是用户描述，尚未提供运行输出。证据列表为空，因此无运行证据可用，以下均为代码推断。代码推断：当数组元素全为负数时，固定初始值可能大于数组中的每一个元素，且该固定值并不属于数组，从而被保留为最终结果。对于 [-8,-3,-5]，按题意最大值应为 -3（这是 MODEL_SUGGESTED 的推导，UNVERIFIED，需运行确认）。待验证建议：核对相关最大值的初始候选是否来自数组本身，并重新运行该用例确认真实输出与版本关联。",
+      "hintLevel": 1,
+      "hintText": "这道题想让你抓住一个概念：求最大值时，需要一个“当前的候选最大值”，然后逐个和数组元素比较并更新它。关键在于这个候选值的起点从哪里来。如果起点是一个与数组内容无关的固定值，它有可能比数组中所有元素都大，于是无论怎么比较都不会被替换，最后返回的就不是数组里的元素。所以想一想：最大值的初始候选，应该怎样由输入数据本身给出，才能保证它一定“来自数组”、从而不会干扰比较结果？这是这题最核心的初始化思路，先想清这一点再回头看你的循环。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

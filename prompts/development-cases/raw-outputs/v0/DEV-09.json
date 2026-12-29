@@ -1,0 +1,67 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-09",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:15Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 9029,
+  "exerciseId": "ex-94d307e6-7522-446e-9579-2dbd0157192d",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-94d307e6-7522-446e-9579-2dbd0157192d",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner sc = new java.util.Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println((a + b) + \" \");\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "输入 2 3，我的期望是 5 加一个换行，但程序输出 5 后面多了一个空格，为什么启用了忽略单个尾换行后还是不匹配？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-a7412612-b015-4394-805a-91cceb303a60",
+  "codeHash": "a80a4c971bbc1013a49e5560d1180435f359eae8b9530037ffb044d8593c8801",
+  "conversationId": "conv-b4e8c012-efb4-45e1-85f9-88d946c401cb",
+  "taskId": "t-271b6fcd-aa17-4190-b441-f25d99b2bd07",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-aa5f8033-4e0b-4c96-9075-6306bddda60b",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-aa5f8033-4e0b-4c96-9075-6306bddda60b",
+    "conversationId": "conv-b4e8c012-efb4-45e1-85f9-88d946c401cb",
+    "submissionId": "s-a7412612-b015-4394-805a-91cceb303a60",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:50:24.351750Z",
+    "content": {
+      "diagnosis": "本次没有运行证据（evidence 为空），以下是基于提交源码与用户用例的静态分析。源码最后一行用 System.out.println((a + b) + \" \") 输出，println 本身还会追加一个换行。因此实际输出是 \"5 \\n\"：数字后面先有一个空格，再加换行。比较器配置为 EXACT_TEXT 且 ignoreOneFinalNewline=true；这个开关只在逐字比较前决定是否去掉输出末尾的一个换行，去掉后剩下的部分仍要与期望做精确的逐字符比较。去掉换行后，程序侧剩下 \"5 \"，而你的期望 \"5\\n\" 去掉换行后是 \"5\"，两者仍相差那个多余的空格，所以依旧判为不匹配。也就是说，这个选项只容忍结尾多出的换行，不容忍行尾多出的空格；问题与换行无关，而是拼接进输出里的那个空格字符。需要注意，用例的 expected 由你提供并标记为 USER_CONFIRMED，并非正式测试运行结果；但从题面“输出它们的和”看，期望不含多余空格是合理的，因此需要修改的是程序输出，而不是期望。",
+      "hintLevel": 2,
+      "hintText": "请看一下输出语句里拼接的两个部分：数字结果和那个字符串字面量 \" \"。比较器忽略的是结尾的一个换行，而 println 已经提供了换行，所以你额外加的那个空格就留在了“结果”里，逐字符比较时对不上。把注意力放在输出内容的字符组成上：期望只有数字和换行，你现在的输出多了一个可见字符。想想输出语句里哪部分是不需要的。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-a7412612-b015-4394-805a-91cceb303a60"
+      }
+    }
+  }
+}

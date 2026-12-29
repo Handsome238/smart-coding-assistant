@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-08",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:07Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 7425,
+  "exerciseId": "ex-962123ce-4eb0-4511-9489-500573895581",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-962123ce-4eb0-4511-9489-500573895581",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "s",
+        "type": "String"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int solve(String s) {\n        return s.length();\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我确认题意时没有添加任何测试用例，现在想直接运行 USER_TESTS 比较，为什么不能执行？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-7c267a03-fee3-460b-bc60-740655841674",
+  "codeHash": "1c90bde86eddeb178b618e0f74624ed346e6956258c1176290b4dbacd935f6c7",
+  "conversationId": "conv-ad7dffcc-9aad-42eb-80cd-5999a0792e54",
+  "taskId": "t-4c11da1e-f0ff-4789-b155-801aef465302",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-1d2547dd-cc64-477f-9415-477dd2b050a2",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-1d2547dd-cc64-477f-9415-477dd2b050a2",
+    "conversationId": "conv-ad7dffcc-9aad-42eb-80cd-5999a0792e54",
+    "submissionId": "s-7c267a03-fee3-460b-bc60-740655841674",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:50:15.226850Z",
+    "content": {
+      "diagnosis": "这是运行入口与数据源不匹配的问题，不是你的代码出错。当前提交对应的 userCases 为空数组（你确认题意时没有添加任何自定义用例），而 USER_TESTS 这一运行方式的语义是“用你自建的用例逐条跑并做比较”，没有用例就没有可比较的对象，因此该入口无法执行。另外，正式测试是题目自带测试版本（此处 testVersion=1）的评测集，与 USER_TESTS 是两套不同来源，不能用后者来代表正式测试结果。本次没有任何已运行证据，以上只是基于提供的数据做的静态说明：既不能说你通过了正式测试，也不能说你符合某些自定义期望。",
+      "hintLevel": 1,
+      "hintText": "先把两个概念分清：\n\n1. 正式测试：题目定义里自带的评测集，用来看你的实现是否满足题意约束（这里 s 长度 0~2000，返回 int）。它可以独立运行，不需要你写任何东西。\n2. USER_TESTS：你自己提供的用例集合。它的流程是“你输入若干组 s 和期望返回值 → 逐条运行 → 和你给的期望比对”。\n\n你现在的情况是第 2 类里的“期望比对表”是空的，所以“比较”这个动作没有输入，系统只能拒绝执行，而不是悄悄跑出个结果。\n\n如果想继续验证，有两条方向：\n- 只想看实现对不对：直接走正式测试的入口，而不是 USER_TESTS。\n- 想要逐条比对：需要先补充自定义用例（包含输入 s 和你认为正确的期望输出），再去触发比较。补充时建议覆盖边界，例如空串、单字符、以及约束上界附近的长字符串，这样比较才有意义。\n\n注意：即使补充了用例，也只能说明“你的期望和你的实现是否一致”；若某条不匹配，还要同时怀疑你的期望值本身是否写错了，而不是默认实现有问题。目前没有任何运行记录，所以我不对正确性下结论。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

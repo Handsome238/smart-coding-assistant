@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-06",
+  "sourceType": "CUSTOM",
+  "hintLevel": 2,
+  "question": "我把个人测试更新成两个期望均为 3 的用例后，当前提交的结果对不上，请帮我分析原因。",
+  "collectedAt": "2026-12-29T13:41:09Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-cf283d38-13ca-4fa3-9d03-c8d268097b5f",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-1c69114e-6f49-4ba1-8792-e13891515612",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-1c69114e-6f49-4ba1-8792-e13891515612",
+    "conversationId": "conv-44fe8d48-853a-4f1f-af3f-55712a08f4ca",
+    "submissionId": "s-72b77b9c-e7fb-41e8-b84d-0d94b3115a2c",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:41:14.718659Z",
+    "content": {
+      "diagnosis": "当前没有可引用的运行证据，以下仅为静态分析。代码的循环体只判断 `value == k` 并累加 `count`，因此它统计的是“数组中值等于 k 的单个元素个数”，而题面要求统计“和等于 k 的非空连续子数组个数”。当自定义用例中存在长度大于 1、但总和为 k 的连续片段时，这段代码不会计入；若多个元素本身等于 k，也不会按连续区间的不同组合计数。因此两个期望均为 3 的用例与当前结果不匹配是合理的。由于没有给出具体 nums 和 k，无法确认是用例期望写错还是测试输入有特殊之处，但当前实现没有体现“连续子数组求和”这一核心条件。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 `for (int value : nums)` 下面的判断条件：这里统计的是单个 `value`，不是一段连续区间。题目要求“连续且非空”，所以判断对象应是某个区间内所有元素的和是否等于 `k`。再看是否需要枚举区间的起点和终点，或维护从起点到当前位置的累加和；当前代码没有处理长度大于 1 的区间。另请核对两个自定义用例的输入，确认期望 3 对应的是若干连续子数组，而不是值为 `k` 的元素个数。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-72b77b9c-e7fb-41e8-b84d-0d94b3115a2c"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5418
+}

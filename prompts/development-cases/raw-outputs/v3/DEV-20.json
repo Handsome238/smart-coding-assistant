@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-20",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:48Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5145,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner sc = new java.util.Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(a / b);\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "我输入 7 0 后程序出现 ArithmeticException，请给我二级提示解释异常原因和检查步骤。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-d8a5ab7e-1fdf-4f53-81c4-105bdf9d182c",
+  "codeHash": "9e02dd0fcd2b3fef15c2e1c7e7eafd394d2d236e14a11050bfa8318c4c602649",
+  "conversationId": "conv-80150493-c630-4594-86d8-47f62f361495",
+  "taskId": "t-38ef7891-1ed9-443e-81f6-ba75b094bed5",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-e613382e-c9df-4757-aead-488c14b7b0e5",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-e613382e-c9df-4757-aead-488c14b7b0e5",
+    "conversationId": "conv-80150493-c630-4594-86d8-47f62f361495",
+    "submissionId": "s-d8a5ab7e-1fdf-4f53-81c4-105bdf9d182c",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:53.484955Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交代码先读取两个整数 a、b，再执行 a / b；用户明确说明输入为 7 0 并出现 ArithmeticException。代码推断：第二个输入 b 的值为 0，而整数除法以 0 为除数会触发 ArithmeticException，异常最可能由 `System.out.println(a / b);` 中的除法表达式产生。由于没有题目定义和运行证据，尚不能确认题目对 b=0 的期望处理方式。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 `int b = sc.nextInt();` 以及后面的 `System.out.println(a / b);`。你输入 `7 0` 时，第二个数会赋给变量 b，而 b 正好是除法表达式中的除数；当除数为 0 时，整数除法会抛出 ArithmeticException。建议按以下步骤检查：1）确认第二个输入是否确实可能为 0；2）在执行除法前检查变量 b 的值，避免直接用 0 作除数；3）查看题目是否规定了 b=0 时应输出什么或采取什么分支；4）按题目要求决定是否需要在除法前处理 b=0 的情况。不要只根据异常删除或绕过检查，先确认题目对输入范围的约定。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

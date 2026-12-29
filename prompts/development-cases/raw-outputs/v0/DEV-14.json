@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-14",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:41Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 3513,
+  "problemId": "P005",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "P005",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int solve(int[] nums) {\n        int count = 0;\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[i] != nums[i - 1]) count++;\n        }\n        return count;\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "对 nums=[2,2,2] 请求二级提示，我的去重计数结果不对。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-1abf8793-3a09-4a01-8526-d818f60f4aab",
+  "codeHash": "440d06fb68abbe50d9c9d1f8e5b82094f6c8fc8a42cd72e0bd874e1e1dd8afce",
+  "conversationId": "conv-542dcba5-7b43-4f8a-8af4-5923d39565da",
+  "taskId": "t-64f6e7c4-3cae-4c7b-88d9-49cdfac60f28",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-a08e19d4-5481-4d13-a715-618e6234188d",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-a08e19d4-5481-4d13-a715-618e6234188d",
+    "conversationId": "conv-542dcba5-7b43-4f8a-8af4-5923d39565da",
+    "submissionId": "s-1abf8793-3a09-4a01-8526-d818f60f4aab",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:50:44.669968Z",
+    "content": {
+      "diagnosis": "静态分析：[2,2,2] 应得到不同元素个数 1。当前代码只统计相邻元素发生变化的次数，且 count 从 0 开始；对全相等的数组，循环中 nums[i] != nums[i-1] 始终不成立，count 不会增加，因此得到 0。缺口在于第一个元素从未被计入。无运行证据，以上为代码逻辑推演。",
+      "hintLevel": 2,
+      "hintText": "请检查两个位置：1）count 的初始值是否应当已经包含数组的第一个元素；2）循环从 i=1 开始，它只统计“与前一个元素不同”的次数。对于 [2,2,2]，相邻比较没有一次成立，所以需要先想清楚首元素如何进入计数，再让后续每次“出现新值”时增加计数。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

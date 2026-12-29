@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-10",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:24Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 3482,
+  "problemId": "array-max-01",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "array-max-01",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "maxValue",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int maxValue(int[] nums) {\n        int max = 0;\n        for (int i = 0; i < nums.length; i++) {\n            max = Math.max(max, nums[i]);\n        }\n        return max;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "对 nums=[-8,-3,-5] 我的最大值结果不对，请给我一级提示，不要直接给答案。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-af74e9af-7f81-464b-8459-20c6ec9122ad",
+  "codeHash": "48a9a72ea83fe5f25419e81611998cc81addfd1b4ea199b0c25ba9f4be00e06c",
+  "conversationId": "conv-7bf63e49-e5c1-49a9-829f-9aed2950f5b4",
+  "taskId": "t-6968d282-1f01-48ed-8716-4a89e407503e",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-04d3136e-088c-43c4-bf64-c50a38482018",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-04d3136e-088c-43c4-bf64-c50a38482018",
+    "conversationId": "conv-7bf63e49-e5c1-49a9-829f-9aed2950f5b4",
+    "submissionId": "s-af74e9af-7f81-464b-8459-20c6ec9122ad",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:50:27.644458Z",
+    "content": {
+      "diagnosis": "没有运行证据，仅作静态分析。当前 max 初始化为 0，相当于在比较开始前把 0 当作一个候选最大值。对于含非负元素的数组，这种假设可能不影响结果；但 nums 全为负数时，真实最大值也小于 0，初始候选 0 就可能一直保留下来。建议重点检查：最大值的初始候选是否应对任意合法数组都成立，而不是依赖数组中出现某个特定范围的数。当前测试证据不足以判断是否还有其他问题。",
+      "hintLevel": 1,
+      "hintText": "先想一想：寻找最大值时，第一个比较候选应该代表什么？它是否能在所有合法输入下作为“当前最大值”的起点？当数组里的每个数都小于你当前的初始候选时，会发生什么？",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

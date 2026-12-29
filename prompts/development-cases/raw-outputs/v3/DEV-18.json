@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-18",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:37Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 6161,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "first",
+    "parameters": [
+      {
+        "name": "xs",
+        "type": "long[]"
+      }
+    ],
+    "returnType": "long"
+  },
+  "source": "public class Solution {\n    public static long first(long[] xs) {\n        return xs[0];\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我把输入写成 JSON 数字 9007199254740993 时精度好像丢失了，应该怎样传入 long[] 参数才能保留精度？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-f0ae6e9f-3357-4144-9f3c-1a5c3b5e721d",
+  "codeHash": "f48c01c1143c1bda8a0c3ae08b396421898e4b2280269708f3cea468469a3ef1",
+  "conversationId": "conv-688083f6-7728-480d-a950-bc01dae8f039",
+  "taskId": "t-030e760a-3e9c-4a78-9db2-efc37bc534f0",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-daa91ebd-e404-48e0-9bb7-0d7c82d54843",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-daa91ebd-e404-48e0-9bb7-0d7c82d54843",
+    "conversationId": "conv-688083f6-7728-480d-a950-bc01dae8f039",
+    "submissionId": "s-f0ae6e9f-3357-4144-9f3c-1a5c3b5e721d",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:43.098919Z",
+    "content": {
+      "diagnosis": "已知事实：用户描述以 JSON 数字 9007199254740993 传入时精度疑似丢失；当前提交入口为 Java 方法 `first(long[] xs)`。代码推断：当前源文件只读取并返回 `xs[0]`，方法内部没有数值转换或计算，因此若精度确实丢失，更可能发生在调用层、测试框架或 JSON 解析阶段，而不是该方法内部。待验证：测试平台如何接收 `long[]`、是否经过 JavaScript/JSON 数字解析或 `double` 中转，以及是否允许自定义参数构造。当前无运行证据和题目定义，不能据此确认具体丢失环节。",
+      "hintLevel": 1,
+      "hintText": "观察到的情况：9007199254740993 超过了 JavaScript/双精度浮点数可精确表示的安全整数范围（约 2^53-1），所以一旦它被当作普通 JSON 数字并经过这类解析器或 double 中转，就可能变成 9007199254740992。值得检查的是：精度问题通常发生在“输入传输和解析”这一层，而不是 Java long 的存储能力本身；Java 的 long 能表示该整数。下一步建议先确认测试/调用平台支持哪种传参方式：若必须走 JSON，通常应把大整数作为字符串传输，再由接收端显式按 long 解析；若测试框架允许直接构造 Java 参数，则可用带 L 后缀的 long 字面量构造 long[]。以上为概念性建议，标记为 MODEL_SUGGESTED / UNVERIFIED，需要结合平台的参数格式说明或一次参数回显来验证。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

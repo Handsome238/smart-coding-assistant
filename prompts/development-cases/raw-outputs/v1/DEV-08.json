@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-08",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:31Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5221,
+  "exerciseId": "ex-a9166bb5-670f-4795-bedb-340ec75227d5",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-a9166bb5-670f-4795-bedb-340ec75227d5",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "s",
+        "type": "String"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int solve(String s) {\n        return s.length();\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我确认题意时没有添加任何测试用例，现在想直接运行 USER_TESTS 比较，为什么不能执行？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-408612d0-7c87-443d-a4dc-bac419e0e272",
+  "codeHash": "1c90bde86eddeb178b618e0f74624ed346e6956258c1176290b4dbacd935f6c7",
+  "conversationId": "conv-9c2e1295-15bc-4458-a68b-c3826faaac7f",
+  "taskId": "t-8555bfbe-32f0-4270-9c50-ac1b1f8bfaf1",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-c5e41ea6-2246-4e97-92f5-1512b6449214",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-c5e41ea6-2246-4e97-92f5-1512b6449214",
+    "conversationId": "conv-9c2e1295-15bc-4458-a68b-c3826faaac7f",
+    "submissionId": "s-408612d0-7c87-443d-a4dc-bac419e0e272",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:36.974704Z",
+    "content": {
+      "diagnosis": "已知事实：本次提交 s-408612d0-7c87-443d-a4dc-bac419e0e272（codeHash 1c90bde8…，题目 ex-a9166bb5… 版本 1，测试版本 testVersion=1）的 userCases 为空数组 []，evidence 也为空数组 []。也就是说，当前没有任何个人测试用例被保存，也没有任何历史运行证据。\n\n代码推断：USER_TESTS 这一测试集的运行对象是“用户提供的测试用例”，每个用例至少需要一组输入和可核对的期望输出。当该集合为空时，测试执行器没有可执行条目，因此无法完成“实际输出 vs 期望输出”的比较；这是缺少测试数据导致的情况，而非对被调用方法的算法判断。\n\n需要区分：题面的公开示例（本题定义中未给出示例条目）、审核答案、用户填写和模型建议四种期望输出来源彼此不等价；即便后续补了用例，也要标明期望输出的来源，且该期望值是否正确仍需独立确认，不能默认其正确。\n\n待验证建议：若希望用自建用例验证方法行为，需要先补充至少一个用例（输入 s 与期望返回值），并确认约束范围 0 <= s.length() <= 2000 与 inputSchema 中 minLength 0、maxLength 2000 一致；补充后再请求运行，届时运行结果必须核对是否对应当前 codeHash 版本，若版本关联不明则不能用于当前版本的结论。当前环境不允许调用工具，本轮未执行任何测试，不能声称已经运行或通过。",
+      "hintLevel": 1,
+      "hintText": "先讲清几个概念：\n\n1. 测试用例（test case）＝一组“输入 + 期望输出”。执行器的工作是把输入交给入口方法，拿到实际输出，再和期望输出比较，得出通过/不通过。\n2. USER_TESTS 指的是由你本人提供的测试用例集合，和你确认题意时写下的文字说明不是一回事——确认题意时留空，就意味着这个集合里没有任何入选条目。\n3. “不能执行”的直接原因通常是：可执行目标为空，执行器没有东西可供调度，也就无从产生“实际输出”和“期望输出”的比较结果。这是数据前提的问题，而不是方法本身写得对不对的问题。\n\n再补充两点提醒：\n\n- 期望输出的来源要分清：公开示例、审核答案、你自己填的、别人建议的，四者的可信度不同。在没有标明来源之前，任何期望值都只能算待核实，不能当作标准答案。\n- 一次运行只有当它能追溯到具体的题目版本、代码版本、输入和输出时，才能用来支撑“这样改是对的”。否则只能算参考。\n\n所以下一步的思路是：先想清楚你要验证哪种情形（比如空串、一般长度、长度到上限的字符串），分别给出输入和你认为正确的期望返回值，并注明这个期望值是怎么得来的，再去请求执行。\n\n如果你希望提示更具体一些（例如该往哪些约束条件上想），可以告诉我，我再往下说一层。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

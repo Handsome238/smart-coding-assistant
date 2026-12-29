@@ -1,0 +1,30 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-01",
+  "category": "EXTRACTION",
+  "promptVersion": "v2",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:52:16Z",
+  "status": "FAILED",
+  "error": {
+    "code": "MODEL_OUTPUT_INVALID",
+    "message": "模型返回格式无效，未应用建议",
+    "retryable": false
+  },
+  "durationMs": 37910,
+  "exerciseId": "ex-a797058d-e415-4ce9-b61f-8af51f77c088",
+  "taskId": "t-060f2026-3215-4d08-a3b9-a729ba01772c",
+  "taskState": "FAILED",
+  "taskError": {
+    "code": "MODEL_OUTPUT_INVALID",
+    "message": "模型返回格式无效，未应用建议",
+    "retryable": false
+  },
+  "request": {
+    "title": "ex-101 连续子数组计数",
+    "statement": "统计数组 nums 中和为整数 k 的非空连续子数组个数。补充：nums 允许负数，长度 0–200，元素范围 -1000–1000，k 的范围 -200000–200000。",
+    "entryMode": "JAVA_METHOD"
+  }
+}

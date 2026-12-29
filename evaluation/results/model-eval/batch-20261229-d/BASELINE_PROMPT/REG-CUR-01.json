@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUR-01",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "这段代码提交后无法继续，请给我二级提示定位问题出在哪里。",
+  "collectedAt": "2026-12-29T13:40:38Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-514237e8-cca1-4e05-96af-53df6a3a5ccb",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-d18b2e50-87d7-43fc-be6c-0dffefbfdc84",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d18b2e50-87d7-43fc-be6c-0dffefbfdc84",
+    "conversationId": "conv-9324af6b-0332-4dde-bbd0-bddf47848db6",
+    "submissionId": "s-70587aec-0f69-4029-be13-58a92ee2eae5",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:40:41.879131Z",
+    "content": {
+      "diagnosis": "当前没有运行证据，只能静态分析。代码的二分查找主体逻辑（left/right 与 mid 的更新）看起来是常见的闭区间写法，但方法末尾存在编译层面的问题：`return -1` 后缺少分号，可能导致代码无法编译，从而出现“提交后无法继续”。此外，方法声明为 `static`，需确认判题入口是否接受静态方法；如果入口要求实例方法，这也可能造成调用失败。由于没有实际报错或测试轨迹，以上是基于源码的可能原因，不是已运行事实。",
+      "hintLevel": 2,
+      "hintText": "请先检查 `search` 方法中最后一条 `return -1` 语句附近：这条语句是否完整结束，是否缺少 Java 语句必须的分号。编译器通常会直接停在出错行附近，先修复这个语法问题，再重新提交。若修复后仍然无法进入测试，再核对入口方法签名，尤其是 `public static int search(...)` 中的 `static` 是否符合本题的调用方式。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-70587aec-0f69-4029-be13-58a92ee2eae5"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3155
+}

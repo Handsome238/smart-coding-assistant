@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-14",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:15Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 5184,
+  "problemId": "P005",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CURATED",
+    "problemId": "P005",
+    "problemVersion": 1,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int"
+  },
+  "source": "public class Solution {\n    public static int solve(int[] nums) {\n        int count = 0;\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[i] != nums[i - 1]) count++;\n        }\n        return count;\n    }\n}\n",
+  "hintLevel": 2,
+  "question": "对 nums=[2,2,2] 请求二级提示，我的去重计数结果不对。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-e81bb27e-01ea-413f-8a1d-67d61b7895e8",
+  "codeHash": "440d06fb68abbe50d9c9d1f8e5b82094f6c8fc8a42cd72e0bd874e1e1dd8afce",
+  "conversationId": "conv-34d5028c-eee5-4ed3-807b-8e58a699e7fb",
+  "taskId": "t-01960eff-45c2-4cef-934a-08a848a9cb69",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-0a0882c9-bfe1-4fbb-8e43-ab3cfa5375bf",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-0a0882c9-bfe1-4fbb-8e43-ab3cfa5375bf",
+    "conversationId": "conv-34d5028c-eee5-4ed3-807b-8e58a699e7fb",
+    "submissionId": "s-e81bb27e-01ea-413f-8a1d-67d61b7895e8",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:20.119201Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求对非递减数组统计不同元素个数；当前代码在循环中仅当 nums[i] != nums[i-1] 时执行 count++，初始 count=0。代码推断：对 nums=[2,2,2]，循环比较均相等，count 保持 0，因此当前实现会返回 0；按题面定义不同元素个数应为 1。这里没有实际运行证据，也没有提供测试期望来源，所以该结果是对当前代码的静态推断，不能表述为已验证运行结果。问题方向是计数逻辑漏掉了第一段/首个元素的计数。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 solve 方法中 count 变量的初始化，以及 for 循环从哪个下标开始计数这两个位置。当前循环只通过“相邻元素是否变化”来增加计数，因此它统计的是变化次数；对于从下标 1 开始的循环，第一段元素没有被任何一次“变化”计入。对 nums=[2,2,2] 这种没有变化的数组，count 就一直是初始值。可以想一想：计数起点是否应该比“变化次数”多反映一个初始分组；或者返回前是否缺少对首个分组的处理。先不要改动其他逻辑，围绕 count 的初始值和循环覆盖范围检查即可。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

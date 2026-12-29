@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUR-06",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "我的 0/1 背包代码在测试 weights=[2]、values=[3]、capacity=4 时结果偏大，请帮我定位循环更新的问题。",
+  "collectedAt": "2026-12-29T13:42:21Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-960eb54e-6147-4c70-8d54-7b6e76ccc137",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-659b76f4-1af0-4d75-9c6d-e788e9495dbf",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-659b76f4-1af0-4d75-9c6d-e788e9495dbf",
+    "conversationId": "conv-a9bfeb26-0229-4789-96a7-3ea3c4cca8cf",
+    "submissionId": "s-20d76d37-ded8-44c6-963a-20f759bf06d0",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:42:26.615786Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求每件物品至多选一次（0/1 背包）。用户反馈测试 weights=[2]、values=[3]、capacity=4 时结果偏大；但 evidence 为空，且无带版本关联的运行输出可核验，因此该现象来源为用户自述，仅为参考。代码推断（静态分析，未经运行确认）：当前提交 s-20d76d37 使用一维 dp，外层遍历物品正确；内层 for (int c = weights[i]; c <= capacity; c++) 以递增顺序遍历容量。递增遍历会在同一次外层迭代中先更新较小容量，使后续更大容量读取的 dp[c - weights[i]] 已是本物品更新后的值，从而把同一物品重复计入（即变成完全背包语义），这与“结果偏大”现象方向一致。以 weights=[2]、values=[3]、capacity=4 手推：i=0、c=2 得 dp[2]=3，c=4 时 dp[4]=max(0, dp[2]+3)=6，超过容量允许的单件价值 3；证据只能支持这是代码推断，不能证明实际输出值。",
+      "hintLevel": 2,
+      "hintText": "观察到的现象：你描述的结果偏大，而当前代码在内层更新容量时是从 weights[i] 递增到 capacity 的。\n\n为什么值得检查这一处：0/1 背包的关键约束是“每件物品最多用一次”。一维 dp 表示“容量为 c 时已处理物品能取得的最大价值”。如果内层容量按从小到大遍历，那么处理第 i 件物品时，先写好的较小容量 dp[c - weights[i]] 里可能已经包含了这件物品本身，于是更大容量会再次加上 values[i]——同一件物品被算了两次以上。这正好会造成结果偏大。用 weights=[2]、values=[3]、capacity=4 手推一遍即可看到：c=2 更新出 dp[2]=3，紧接着 c=4 会取 dp[2]+3=6，而单件物品不可能贡献 6。\n\n下一步建议：只聚焦外层 i 循环内部的那个内层 c 循环，检查它的遍历方向。思考“要让 dp[c - weights[i]] 读到的仍是上一件物品处理完的状态，容量应从哪一端开始走”，并据此调整该循环的方向和起止条件。修改后先手推 weights=[2]、values=[3]、capacity=4 应得到 3，再跑一次这道题的固定测试确认。如果调整方向后仍偏大，再把新的代码和实际输出发给我继续定位。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-20d76d37-ded8-44c6-963a-20f759bf06d0"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5413
+}

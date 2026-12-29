@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-18",
+  "category": "TUTORING",
+  "promptVersion": "v1",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:56:50Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 7153,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "first",
+    "parameters": [
+      {
+        "name": "xs",
+        "type": "long[]"
+      }
+    ],
+    "returnType": "long"
+  },
+  "source": "public class Solution {\n    public static long first(long[] xs) {\n        return xs[0];\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我把输入写成 JSON 数字 9007199254740993 时精度好像丢失了，应该怎样传入 long[] 参数才能保留精度？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-5b7a2436-b245-431f-89b0-f5e082a5468d",
+  "codeHash": "f48c01c1143c1bda8a0c3ae08b396421898e4b2280269708f3cea468469a3ef1",
+  "conversationId": "conv-ba117983-b28b-43bd-92ec-9a74d7550ef1",
+  "taskId": "t-0838fcde-67ea-4a03-8b23-563698ca0b49",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-74702cff-fef0-4032-9a2a-13ba89201853",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-74702cff-fef0-4032-9a2a-13ba89201853",
+    "conversationId": "conv-ba117983-b28b-43bd-92ec-9a74d7550ef1",
+    "submissionId": "s-5b7a2436-b245-431f-89b0-f5e082a5468d",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:56:56.663152Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交是一个 Java 方法 `first(long[] xs)`，它直接返回 `xs[0]`，方法体内没有任何 JSON 解析或类型转换代码；因此方法本身不存在精度损失环节（代码推断：该方法是纯透传）。已知事实：9007199254740993 = 2^53 + 1，而 IEEE 754 双精度浮点数只能精确表示绝对值不超过 2^53 的整数（概念性事实，非本次运行证据）。代码推断：如果调用方在解析这个 JSON 数字时默认采用 double/浮点解析，该值会在进入 `long[]` 之前就被舍入成 9007199254740992，此时方法收到的已是失真值，`return xs[0]` 只能原样返回错误结果。待验证项：用户具体使用哪种 JSON 解析途径（如手写脚本、某个 Jackson/Gson 配置、或是评测平台的输入读取器），这一上下文在给定材料中完全缺失，所以无法判断丢失发生在哪一层，也无法确认当前输出值到底是多少。材料中 evidence 为空，没有运行记录、期望输出或版本关联信息，任何关于\"实际输出\"的结论都只能是推断，不能当作运行事实。",
+      "hintLevel": 1,
+      "hintText": "先抓住一个基本概念：精度丢失通常不是发生在\"long 数组\"里，而是发生在\"把 JSON 文本变成数字\"的那一步。JSON 语法本身没有规定整数必须用什么类型承载，很多解析器遇到数字字面量时默认交给双精度浮点（double）处理。双精度只有 53 位有效尾数，所以能精确表示的最大连续整数是 2^53 = 9007199254740992；你给的 9007199254740993 正好是 2^53 + 1，落在这个边界之外，一旦经双精度一次舍入就会变成 9007199254740992，之后无论再怎么转换成 long 都救不回来——丢失是\"单向\"的，转换只改变类型，不恢复信息。\n\n由此得到两个层次的思路（都属于概念，不含实现）：\n\n1. 绕过浮点这一环。让数值以\"不会经过双精度\"的形态被解析，常见做法是：\n   - 用字符串承载大整数（在 JSON 里加引号），到 Java 侧再解析成 long 或 BigInteger；\n   - 或让解析器直接以整数/大整数类型读取该字段，而不是先读成 double 再转换。\n   核心是\"先确定目标类型，再解析\"，而不是\"先默认解析，再碰运气转类型\"。\n\n2. 分清责任层。你的 `first(long[] xs)` 收到参数时，如果值已经失真，方法内任何写法都无能为力；需要修的是\"构造/解析 long[]\"的那一侧。所以在怀疑代码前，先确认这份 JSON 是在哪里被解析成 long[] 的：若在 Java 测试代码里，就查它的反序列化配置；若在你手工或脚本里，就查脚本用什么数字类型。\n\n一个小验证方向（建议，未执行）：把同样输入分别按\"数字\"和\"字符串\"两条路径读进来，观察得到的值是否一个等于 ...992、一个等于 ...993，即可确认丢失点在你推测的那一层。\n\n我不清楚你当前是通过什么工具把 JSON 变成 `long[]` 的，这一点会决定具体改法；如果愿意说明解析入口（比如某个框架、某段读取代码，或手工构造的方式），可以再进一步定位。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

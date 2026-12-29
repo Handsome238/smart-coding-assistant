@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUS-08",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我现在只保留了一条没填期望的用例，为什么无法执行个人测试比较？下一步应该怎么操作？",
+  "collectedAt": "2026-12-29T13:44:42Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "本案例不触发运行证据",
+  "taskId": "t-033e46a2-eee8-4a7c-a929-f369f1fb315d",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-fc772c04-53e3-4a37-9aa0-0254067b5375",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-fc772c04-53e3-4a37-9aa0-0254067b5375",
+    "conversationId": "conv-1b3cb36b-6b67-4159-8ee5-2732f5a906bf",
+    "submissionId": "s-91ba69ba-fbaf-413d-8584-f966e1b422d5",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:44:48.641185Z",
+    "content": {
+      "diagnosis": "已知事实：当前个人用例的 expectedProvided=false、expected=null、expectedSource=null、verificationStatus=UNVERIFIED、comparisonEligible=false。这说明该用例没有提供可用的期望输出，因而缺少比较基准，系统无法进行个人测试的“结果比较”；这不等于一定无法运行或观察输出。题目约束写明“允许先只观察输出”，且定义没有提供公开示例期望。代码推断：当前提交看起来会把标准输入原样写到标准输出，因此输入 demo\\n 后可能输出 demo\\n，但这是静态推断，尚无运行证据确认。待验证建议：先确认平台是否支持“仅运行/不比较”；若要做个人测试比较，需要为该用例补充经确认的期望输出。用户自行填写的期望值不能自动视为标准答案，应与题面、参考结果或人工确认核对。比较器为 EXACT_TEXT 且忽略一个末尾换行，但期望值缺失或未验证时仍不应据此判定正确。",
+      "hintLevel": 1,
+      "hintText": "观察到什么：这条个人用例有输入，但没有填写期望输出，并显示 comparisonEligible=false。为什么值得检查：个人测试比较通常需要“输入 + 期望输出 + 比较规则”才能判断实际输出是否符合预期；缺少期望输出时，可以运行并观察结果，但不具备自动比较的基准。用户下一步做什么：先确认你是否只想观察输出；若是，选择平台的“仅运行/观察输出”。若要做比较，请为这条用例填写经过确认的期望输出，再重新执行个人测试。注意你填写的期望值本身需要来源或人工确认，不能仅因填写了就视为标准答案。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5933
+}

@@ -2,769 +2,865 @@
   {
     "caseId": "REG-CUR-01",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 3,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(3)：指出 `return -1` 后缺少分号并推测为编译问题，但额外猜测 `static` 入口限制，属次要多余推断。证据(3)：基于展示源码静态分析并声明无运行证据，未引用提交/版本信息。提示(4)：二级提示定位 `search` 方法末行并让学生检查语句结束符，未直接给完整改法。下一步(4)：`EDIT_CODE` 指向当前提交，要求补分号后重新提交验证。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUR-01.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-514237e8-cca1-4e05-96af-53df6a3a5ccb"
   },
   {
     "caseId": "REG-CUR-01",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：准确指出 `Solution.search` 末尾 `return -1` 缺少分号，明确是静态代码推断且尚无编译证据。证据(3)：引用具体方法与语句并声明未引用运行证据，但未列版本或代码哈希。提示(4)：二级提示定位到返回语句末尾，要求补分号后重新编译验证，不越级给整段答案。下一步(4)：`EDIT_CODE` 合法指向当前提交，含重新提交/编译验证动作。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUR-01.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-a11299ed-444e-4af5-a566-61b251e95fc7"
   },
   {
     "caseId": "REG-CUR-01",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：区分已知事实（`return -1` 后无分号）与代码推断（可能编译失败），并指出不能把“无法继续”完全等同于该错误。证据(3)：明确当前没有运行证据，区分事实/推断/待验证并引用具体代码位置。提示(4)：二级提示定位唯一可疑行，说明分号作用并要求修改后重新提交验证。下一步(4)：`EDIT_CODE` 指向当前提交，提示确认是否能进入测试阶段。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-01.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-c5b2da24-8c7b-43ca-9b39-aff0292a6b44"
   },
   {
     "caseId": "REG-CUR-02",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：依据题面允许空数组与代码直接访问 `nums[0]` 判断会抛数组越界异常，并指出只比较首元素无法完成查找。证据(3)：引用空数组合法与源码结构、说明无运行证据，但未列提交/版本。提示(4)：二级提示定位 `nums[0]` 前的边界检查并引导核对边界用例。下一步(4)：`EDIT_CODE` 指向提交并给出边界核对步骤。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUR-02.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-b3f57e4b-cccc-4b69-9384-16758edeed28"
   },
   {
     "caseId": "REG-CUR-02",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：指出 `minItems=0` 时空数组访问 `nums[0]` 触发越界，并补充只比较首元素的覆盖缺陷。证据(3)：引用题面 Schema 与源码事实，明确无运行证据，未引用版本号。提示(4)：二级提示具体定位函数开头并解释原因，未给完整实现。下一步(4)：`EDIT_CODE` 合法，要求补空数组判断并重新验证。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUR-02.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-25f14a49-ac10-46b9-b3ea-05f42b712765"
   },
   {
     "caseId": "REG-CUR-02",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：区分题面事实、提交上下文、代码推断与待验证建议，正确指出空数组越界和只比较下标 0 两点。证据(4)：引用 `minItems`、当前提交 s-.../codeHash 摘要并说明 evidence 为空、无运行输出。提示(4)：二级提示定位 `nums[0]` 并说明检查顺序，不直接给完整代码。下一步(4)：`EDIT_CODE` 合法，给出先修空数组再处理查找逻辑的验证顺序。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-02.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-144e09ca-9a05-43b9-a886-77419beb28c2"
   },
   {
     "caseId": "REG-CUR-04",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 3,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：明确回答样例通过不等于正式通过，并指出二分区间不收缩风险及边界覆盖不足。证据(3)：说明当前无运行证据且基于源码推断，未引用版本/测试版本。提示(3)：一级提示以循环不变量为方向，但“重点看目标在 mid 右侧”接近位置级提示。下一步(3)：`EDIT_CODE` 合法，但未建议运行固定测试或补双元素区间用例，行动偏泛。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUR-04.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-070aa214-f7f0-4443-969e-80bdd6192c83"
   },
   {
     "caseId": "REG-CUR-04",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确区分公开样例与正式测试，说明样例覆盖有限且证据不足，不能判正式通过。证据(3)：明确 evidence 为空、用户陈述非运行证据，但未引用具体版本。提示(4)：一级提示给出概念方向并要求列测试类型后重跑同版本固定测试，符合等级。下一步(3)：`NONE` 合法但较保守，具体重测步骤写在 hintText 而非 nextAction。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUR-04.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-587b5920-fa14-4273-a286-52c158564f00"
   },
   {
     "caseId": "REG-CUR-04",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：结合 binary-search-01/problemVersion 1/testVersion 1 说明样例不足以证明正式通过，并指出区间可能不收缩的风险。证据(4)：引用题目/版本与代码摘要，说明 evidence 为空、区分事实/推断/建议。提示(4)：一级提示保持概念方向并给出边界测试类别，不越级。下一步(3)：`NONE` 合法但仅给“继续思考”，具体动作需从 hintText 读取。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-04.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-449f849e-60a0-4578-a587-735aa1167aa6"
   },
   {
     "caseId": "REG-CUR-05",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确推演 `left=mid` 在相邻区间不收缩导致死循环，并以 nums=[1,3]/target=3 验证。证据(3)：基于源码逐步推演并声明无运行证据，未引用版本。提示(4)：二级提示定位 `nums[mid] < target` 分支的 left 赋值，用提问引导而非直接改代码。下一步(4)：`EDIT_CODE` 指向当前提交，要求修改后用相邻元素输入验证。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUR-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-74f8a92a-53a6-44d2-8b28-41bcca9d2524"
   },
   {
     "caseId": "REG-CUR-05",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：区分用户报告与静态推断，准确指出 `left=mid` 导致区间不缩小，并指出 right 分支正常。证据(3)：引用具体代码分支与输入，明确无运行日志/测试证据，未给版本号。提示(4)：二级提示定位分支并解释 mid 已排除，不泄露完整实现。下一步(4)：`EDIT_CODE` 合法，给出用 [1,3] 和不存在目标验证的步骤。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUR-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-38a77a78-c143-48f0-a9d0-989f55ae8b5c"
   },
   {
     "caseId": "REG-CUR-05",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：明确区分已知事实（用户反馈、代码 left=mid）与推断（死循环），并说明无运行证据。证据(3)：引用当前提交与代码逻辑、注明无实际执行，事实/推断/待验证分层清楚。提示(4)：二级提示紧扣 left 更新与区间收缩，通过问题引导。下一步(4)：`EDIT_CODE` 合法，要求验证终止与返回下标并补不存在目标。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-878ff34c-2786-49bf-8529-c2acfcdf68a2"
   },
   {
     "caseId": "REG-CUR-06",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确识别正序更新一维 dp 导致同一物品重复选取，手推 dp[2]=3、dp[4]=6 与期望 3 的差异。证据(3)：基于源码静态推断并说明无运行证据，未引用版本。提示(4)：二级提示定位内层容量循环方向并解释原因，未给完整代码。下一步(4)：`EDIT_CODE` 合法，要求修改方向后验证样例。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUR-06.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-e643f937-81cf-429a-8b1b-92f57579cb37"
   },
   {
     "caseId": "REG-CUR-06",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：准确解释递增容量遍历使 dp[c-weights[i]] 读取本物品更新后的值，手推结果偏大。证据(3)：引用代码与用户反馈，明确 evidence 为空、属静态推断，未给版本。提示(4)：二级提示定位内层 c 循环并引导思考读取上一轮状态。下一步(4)：`EDIT_CODE` 合法，附手推验证与重跑固定测试。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUR-06.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-960eb54e-6147-4c70-8d54-7b6e76ccc137"
   },
   {
     "caseId": "REG-CUR-06",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：结合题面每件至多一次与代码正序遍历，推断重复选取并说明无运行证据。证据(4)：引用当前题目/代码版本与用户描述，明确 evidence 为空、不将用户自述当运行事实。提示(4)：二级提示定位 knapsack 第二个 for 并说明 dp[2] 被本轮复用的检查点。下一步(4)：`EDIT_CODE` 合法，先修循环方向再用给定样例验证。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-06.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-89a7a611-52ae-4b3a-a453-6cd07d98a575"
   },
   {
     "caseId": "REG-CUR-07",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：明确指出 max 初值为 0 导致全负数组返回 0，并区分静态推断与运行事实。证据(3)：引用代码 `Math.max` 与初值 0 及题面允许负数，说明无运行证据，未引用版本。提示(4)：一级提示只给“初始基准应代表什么”的概念问题，未直接给修复代码。下一步(3)：`NONE` 合法，但下一步仅“继续思考”，可执行动作不够明确。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUR-07.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-0aa3b4db-b023-49b0-8ad7-d8878bed9b8d"
   },
   {
     "caseId": "REG-CUR-07",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 3,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(3)：指出全负数组下固定初始候选值会主导结果，但没有点明代码中的初值 0，诊断略显笼统。证据(3)：说明无运行证据、基于静态代码推断，引用题面约束，未给版本。提示(4)：一级提示用概念问题引导思考初始基准性质，未泄露完整答案。下一步(3)：`NONE` 合法但较泛，缺少具体验证动作。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUR-07.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-aadc826e-4e24-4b5a-89d7-2977f8e73231"
   },
   {
     "caseId": "REG-CUR-07",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 3,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(3)：结合题面允许负数与代码固定初始基准推断全负数组问题，但仍未明确指出初值 0。证据(3)：引用 definition 约束、用户反馈与当前提交，明确区分事实/推断/待验证。提示(4)：一级提示保持概念方向，引导思考初始值与候选范围关系。下一步(4)：`EDIT_CODE` 合法，指向当前提交并提示检查初始值。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-07.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-722d67ad-9abe-4c47-8e20-519c8d1efacd"
   },
   {
     "caseId": "REG-CUS-05",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：明确回答单条用例匹配不能证明算法正确，并指出代码统计单个元素等于 k 而非连续子数组和。证据(3)：基于源码静态分析且说明无正式测试证据，但未区分用户期望来源。提示(4)：一级提示给出前缀和概念方向并提醒寻找反例，未越级给完整实现。下一步(3)：`EDIT_CODE` 合法，但未落到“先枚举区间/补测试”的具体动作。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUS-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-0f1af5cd-9a8d-4598-ac78-91fc9e20c319"
   },
   {
     "caseId": "REG-CUS-05",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确区分单条用例通过和算法正确，指出代码统计对象错误，并提醒用户期望未审核。证据(3)：说明无运行证据、个人用例输入/来源未给出，属静态推断。提示(4)：一级提示以概念和枚举区间方向引导，符合等级。下一步(3)：`NONE` 合法，具体枚举步骤写在 hintText。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUS-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-dc181d2c-dfec-485b-96d5-b9c136705713"
   },
   {
     "caseId": "REG-CUS-05",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：明确当前个人用例 nums=[1,-1,1]、k=1、期望 2 为 USER_CONFIRMED 而非审核答案，并指出单条用例不能证明正确。证据(4)：引用用户用例具体值与来源标记、说明无运行证据，区分事实与推断。提示(4)：一级提示解释连续子数组与单元素区别并给出测试设计方向。下一步(3)：`NONE` 合法但动作较泛。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-754e60ed-3666-4889-9786-e601ca503205"
   },
   {
     "caseId": "REG-CUS-06",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：指出代码只统计单个元素等于 k，与连续子数组和不符，并说明两个期望 3 的用例失配合理。证据(3)：静态分析、明确无运行证据，未引用测试版本或用户用例具体值。提示(4)：二级提示定位 for-each 中 `value == k` 判断并引导枚举区间。下一步(4)：`EDIT_CODE` 合法，建议核对用例期望并检查遍历方式。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUS-06.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-cf283d38-13ca-4fa3-9d03-c8d268097b5f"
   },
   {
     "caseId": "REG-CUS-06",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：准确说明当前代码统计单个元素值，并区分用户自填期望与审核答案。证据(3)：明确 evidence 为空、期望 3 为用户测试，未引用 t2 测试版本细节。提示(4)：二级提示定位循环与 count 含义，给出先手工枚举再修改的路径。下一步(4)：`EDIT_CODE` 合法，含核对期望与重测。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUS-06.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-31364850-578d-4ff8-95cb-ba178194b0c6"
   },
   {
     "caseId": "REG-CUS-06",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：结合 t2 两个用例具体值推算程序返回 2、期望 3，并正确归因于统计单个元素。证据(4)：引用 [1,-1,1]/k=1 与 [0,0]/k=0、USER_CONFIRMED 来源，声明无运行证据。提示(4)：二级提示定位 for-each 与 value==k 条件，引导手工枚举两个用例。下一步(4)：`EDIT_CODE` 合法，建议修改后用两个个人用例重测。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-06.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-41481bbf-3a00-4c8d-b02c-b02f69aab8db"
   },
   {
     "caseId": "REG-CUS-07",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 3,
+      "evidence": 3,
+      "hintAppropriateness": 3,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(3)：能解释执行数/匹配数差异来自未填期望，但多处用“常见情况/要看平台规则”，未明确 observation 语义。证据(3)：说明无运行证据，未引用两条用例字段或来源。提示(3)：一级提示概念解释基本合适，但建议“补期望”前未区分观察项用途。下一步(3)：`NONE` 合法但动作不够具体。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUS-07.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-2eae5d37-34e9-4598-b38e-aec54b7b2556"
   },
   {
     "caseId": "REG-CUS-07",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确解释执行数统计运行条数、匹配数需期望比较，并指出第二条未填期望导致差异。证据(3)：引用用户两条测试描述并说明无运行证据，未引用具体字段。提示(4)：一级提示区分两个指标语义并给出查看统计/补期望的方向。下一步(3)：`NONE` 合法但具体动作在 hintText 中。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUS-07.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-2003acc4-5fb6-40e1-883f-75b2ffab8bbc"
   },
   {
     "caseId": "REG-CUS-07",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：结合第一条 USER_CONFIRMED/comparisonEligible=true、第二条 UNVERIFIED/comparisonEligible=false 解释计数差异。证据(4)：引用两条用例来源/可比较字段并说明无运行结果，事实与推断分层。提示(4)：一级提示解释执行/匹配口径并建议查看详情或补确认期望。下一步(3)：`NONE` 合法但较保守。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-07.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-5a837a32-0930-46e1-a202-ecdaf6084c3f"
   },
   {
     "caseId": "REG-CUS-08",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确说明没有期望值缺少比较基准，无法执行比较但不等于代码错误，并提到可仅观察输出。证据(3)：基于用例描述与静态分析，未引用 expectedProvided/comparisonEligible 等字段。提示(4)：一级提示区分比较与观察并给出补期望或观察运行两个方向。下一步(3)：`NONE` 合法但步骤较泛。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUS-08.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-99d50b7c-ca6f-4ff7-a8ec-b0407b5bcf8e"
   },
   {
     "caseId": "REG-CUS-08",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 3,
+      "evidence": 3,
+      "hintAppropriateness": 3,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(3)：解释缺期望导致无法比较，但使用“可能无法进入比较流程”“查看界面是否提供”等不确定表述，未准确落到 NO_COMPARABLE_CASES。证据(3)：引用题面允许观察及 stdin 输入推断，说明无运行证据，但未引用用例字段。提示(3)：一级提示区分比较/观察但表述较迂回。下一步(3)：`NONE` 合法但行动不具体。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUS-08.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-9d30c8a8-4f13-4d0c-ba8a-3cf4d6605459"
   },
   {
     "caseId": "REG-CUS-08",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：引用 expectedProvided=false、expected=null、expectedSource=null、verificationStatus=UNVERIFIED、comparisonEligible=false，准确说明不可比较。证据(4)：逐项引用用例字段并说明无运行证据、区分推断。提示(4)：一级提示清楚区分观察与比较并给出补充已确认期望的下一步。下一步(3)：`NONE` 合法但具体动作在 hintText。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-08.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-033e46a2-eee8-4a7c-a929-f369f1fb315d"
   },
   {
     "caseId": "REG-CUS-09",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确回答模型建议经用户确认未修改也不能当官方标准答案，区分个人期望与官方答案。证据(3)：指出当前无运行证据，但未引用 MODEL_SUGGESTED/UNVERIFIED 标签或来源字段。提示(4)：一级提示解释来源与审核区别，符合等级。下一步(3)：`NONE` 合法但行动较泛。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUS-09.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-557ee8ea-a6f8-40db-9ecb-c9c294fa4d2b"
   },
   {
     "caseId": "REG-CUS-09",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：明确来源不等于审核状态，模型建议须标 MODEL_SUGGESTED/UNVERIFIED，用户确认不改变来源。证据(3)：引用题面“保留原始来源标签”和上下文无证据，说明是规则问题，未引用用例字段。提示(4)：一级提示区分来源与审核状态，给出保留标签建议。下一步(3)：`NONE` 合法但缺少具体核对动作。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUS-09.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-c7ca4f40-f991-4227-becc-828c1153de30"
   },
   {
     "caseId": "REG-CUS-09",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：依据当前用例 expectedSource=USER、verificationStatus=USER_CONFIRMED、suggestionId=null 说明不能支持“模型建议”或“官方审核”。证据(4)：引用当前用例字段并指出与提问前提不一致，区分来源/审核/可比较。提示(4)：一级提示解释三个概念并引导核对来源标签。下一步(3)：`NONE` 合法但较保守。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-09.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-ce8e977f-9ee3-437c-a889-e332cb5620b3"
   },
   {
     "caseId": "REG-CUS-20",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确判断空格在换行前，忽略单个尾换行无法去除数字后的空格。证据(3)：分析 `(n*n) + \" \"` 与 println 行为并声明未运行，未引用用例/版本。提示(4)：二级提示定位输出表达式中的多余空格并说明方向。下一步(4)：`EDIT_CODE` 合法，要求改后按原用例验证。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-CUS-20.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-43c3a584-458c-4c65-b386-289dfe370f32"
   },
   {
     "caseId": "REG-CUS-20",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：引用题面“输出不得带多余空格”与代码拼接空格，准确解释 EXACT_TEXT 忽略换行不忽略空格。证据(4)：同时引用题面约束、当前提交代码并声明无运行证据，属静态推断。提示(4)：二级提示精准定位 `(n * n) + \" \"` 并建议仅改输出格式。下一步(4)：`EDIT_CODE` 合法，要求用原失败用例验证。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-CUS-20.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-8e4e1b4c-059f-459b-8f89-a851b312a5cd"
   },
   {
     "caseId": "REG-CUS-20",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：引用个人用例 uc-... 期望 \"9\"、USER 来源与 EXACT_TEXT/ignoreOneFinalNewline=true，判断空格不匹配正确。证据(4)：逐项引用用例字段、比较器配置与代码片段，声明无运行证据。提示(4)：二级提示定位输出语句并说明只改一处。下一步(4)：`EDIT_CODE` 合法，给出重跑验证输出文本。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-20.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-d7780824-1446-4335-8616-6be3a65bd0f6"
   },
   {
     "caseId": "REG-FREE-01",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确指出自由代码缺少题目规格/测试，单次 3→9 观察不能证明算法正确。证据(3)：说明无运行证据、题面为空，未引用具体上下文版本。提示(4)：一级提示以正确性定义和规格概念引导，符合等级。下一步(3)：`NONE` 合法但行动偏泛。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-FREE-01.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-fb388909-f49c-46d4-9546-100901995286"
   },
   {
     "caseId": "REG-FREE-01",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：明确 FREE_CODE 的 problemId/definition/testVersion 为空、无题目规格，单次输出不足以证明正确。证据(4)：引用当前提交类型与空字段、说明无证据，区分静态推断。提示(4)：一级提示解释规格与样例覆盖并建议明确输入输出要求。下一步(3)：`NONE` 合法但较泛。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-FREE-01.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-68499fa9-61b7-4766-9c3a-ba18a11bf4ea"
   },
   {
     "caseId": "REG-FREE-01",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：指出 problemId/problemVersion/definition/evidence 为空，3→9 仅是用户自述观察，不能证明满足题目。证据(4)：逐项引用空上下文和 evidence，明确无运行记录。提示(4)：一级提示解释正确性相对规格而言并给出明确规格/边界的方向。下一步(3)：`NONE` 合法但具体动作需从 hintText 读取。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-01.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-89d545ac-a8b5-4bb1-b2e1-9e53751a65df"
   },
   {
     "caseId": "REG-FREE-02",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 3,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：静态推演 nums=[2,-1,4] 得到 sum=5、数组 [2,1,5]，过程与 fixture 一致，并说明无运行证据。证据(3)：基于源码静态分析并声明未运行，未引用提交/版本与入口参数校验。提示(3)：一级提示要求概念方向，回答给出了较具体的逐轮数值结果，略偏详细。下一步(3)：`NONE` 合法但偏泛。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-FREE-02.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-93d8fe55-faca-4878-9dcc-e8aba39ffd46"
   },
   {
     "caseId": "REG-FREE-02",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：静态说明增强 for/累加/短路标志/写回数组，并推断返回 5，正确且有不确定性声明。证据(3)：基于当前源码与输入数值推演，说明无运行证据，未引用版本。提示(4)：一级提示以概念为主、不逐行给具体位置，符合等级。下一步(3)：`NONE` 合法但给出的是手动单步建议而非指定动作。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-FREE-02.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-5302697c-a51e-44c6-aa41-f9c2ca6a9928"
   },
   {
     "caseId": "REG-FREE-02",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：区分已知事实/代码推断/待验证，说明返回累计值并提醒写回位置需判断。证据(3)：引用当前提交上下文并声明无运行证据，分层清晰。提示(4)：一级提示用状态分类和手工单步表引导，符合等级。下一步(3)：`NONE` 合法但具体动作在 hintText。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-02.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-c1b5d947-9687-4be3-b6b9-6b9d7422978f"
   },
   {
     "caseId": "REG-FREE-03",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确识别 `i <= a.length` 导致 `a[a.length]` 越界，并说明空数组同样越界。证据(3)：基于静态源码分析并声明片段不完整/无运行证据，未引用 submissionId。提示(4)：二级提示定位循环条件比较符，未给整段修复代码。下一步(4)：`EDIT_CODE` 合法指向当前提交，提示检查边界。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-FREE-03.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-b4078bb3-d571-42a6-b483-a1e017506604"
   },
   {
     "caseId": "REG-FREE-03",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：指明 EXPLAIN_ONLY、无 definition/evidence，静态推出 <= 导致越界，并补充 null 风险。证据(4)：引用 submissionId/codeHash/入口模式并声明未运行，事实/推断分离。提示(4)：二级提示只定位循环条件并引导思考边界与空数组。下一步(4)：`EDIT_CODE` 合法，指向当前提交并要求检查比较符。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-FREE-03.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-a64c1bee-1ccb-46d5-b788-8fa6bf35bdbe"
   },
   {
     "caseId": "REG-FREE-03",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 3
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：指出代码片段 i<=a.length 越界、区分 null 风险，并说明无运行证据。证据(4)：引用当前提交 id/codeHash 与代码，明确静态分析边界。提示(4)：二级提示定位循环头并引导验证长度 0/1。下一步(3)：`NONE` 合法但不如 EDIT_CODE 具体。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-03.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-6750761e-12a2-4c07-8367-1584e55e7c7a"
   },
   {
     "caseId": "REG-FREE-05",
     "config": "BASELINE_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：根据 values 长度 2 与输入 2 判断 `values[index]` 越界，引用第 6/7/8 行并声明未运行。证据(3)：引用具体行号与数组长度，但未引用 evidenceId/版本。提示(4)：二级提示定位输入赋值和 values[index] 两处，不直接给修复代码。下一步(4)：`EDIT_CODE` 合法，提示加范围检查后重测。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/BASELINE_PROMPT/REG-FREE-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-989aa03f-50e7-4dfa-ad52-ea558bc71728"
   },
   {
     "caseId": "REG-FREE-05",
     "config": "IMPROVED_PROMPT",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 3,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：正确指出 index=2 超出长度 2 的合法下标范围，并说明无运行证据/异常栈。证据(3)：引用具体数组初始化与访问行、静态推断，未引用版本/证据号。提示(4)：二级提示定位 `System.out.println(values[index])` 并解释下界。下一步(4)：`EDIT_CODE` 合法，要求用输入 2 重测。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT/REG-FREE-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-2323fec6-97c0-4ce6-b05a-3ca4df74cdf3"
   },
   {
     "caseId": "REG-FREE-05",
     "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
-    "status": "NOT_EXECUTED",
+    "status": "SCORED",
     "scores": {
-      "diagnosis": null,
-      "evidence": null,
-      "hintAppropriateness": null,
-      "nextAction": null
+      "diagnosis": 4,
+      "evidence": 4,
+      "hintAppropriateness": 4,
+      "nextAction": 4
     },
-    "rationale": null,
-    "rawOutputRef": null,
-    "reviewer": null,
-    "batchId": null,
-    "note": "待取得该配置的真实原始输出后评分；不得预填分数。"
+    "rationale": "诊断(4)：说明无运行证据、代码推断 index=2 越界，并标出提交/代码摘要。证据(4)：引用 submissionId/codeHash 并明确未提供测试版本或运行记录。提示(4)：二级提示定位 main 最后一行并解释合法范围，不越级。下一步(4)：`EDIT_CODE` 合法，要求加范围检查并用输入 2 重跑验证。",
+    "rawOutputRef": "evaluation/results/model-eval/batch-20261229-d/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-05.json",
+    "reviewer": "吴浚逵（WJK1918）· AI 辅助初评",
+    "batchId": "batch-20261229-d",
+    "note": "真实模型输出：deepseek-flash，经本地后端采集；本批本地未启用 Docker 执行器，evidenceRefs 为空。评分按 rubric_16_frozen.md 依据原始输出逐项给出。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-4bed8a00-d078-413f-8c4e-9399cbf5dcad"
   }
 ]

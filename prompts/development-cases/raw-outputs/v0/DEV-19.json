@@ -1,0 +1,59 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-19",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:51:05Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 3588,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "EXPLAIN_ONLY",
+    "className": null,
+    "methodName": null,
+    "parameters": [],
+    "returnType": null
+  },
+  "source": "for (int i = 0; i <= a.length; i++) {\n    sum += a[i];\n}\n",
+  "hintLevel": 2,
+  "question": "这段不完整代码片段有什么数组下标越界风险？请给二级分析。",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-79b74521-bf83-401b-a372-6f0c6a2bfa8e",
+  "codeHash": "da9642c0d2ce4bcc06d53c3eca202140483d5aeed68424b682bf65057907a594",
+  "conversationId": "conv-d14ed7cc-35e7-43aa-9e88-09993dc4da56",
+  "taskId": "t-aa46beeb-8e3e-4dc1-ac86-821284077c7a",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-95e65de5-276f-4a6b-8aaa-5fd8b3bba546",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-95e65de5-276f-4a6b-8aaa-5fd8b3bba546",
+    "conversationId": "conv-d14ed7cc-35e7-43aa-9e88-09993dc4da56",
+    "submissionId": "s-79b74521-bf83-401b-a372-6f0c6a2bfa8e",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:51:09.164617Z",
+    "content": {
+      "diagnosis": "这是静态分析，未运行任何测试。代码只有一处明确的运行时越界风险：循环条件写成了 i <= a.length，下标在循环体中取 a[i]。合法下标的范围是 0 到 a.length-1，因此当 i 增加到等于 a.length 时，条件仍为真，随后访问 a[i] 就会触发 ArrayIndexOutOfBoundsException；如果 a 的长度为 0，第一次进入循环（i=0）就会越界。循环本身也没有边界判断，因此风险必然发生，并非偶发。此外，如果 a 为 null，求 a.length 时会先抛出 NullPointerException；但这属于空引用问题，与数组下标越界不是同一类。没有真实运行结果可供引用。",
+      "hintLevel": 2,
+      "hintText": "这段片段本身没有运行记录，只能做静态分析；下面只指出需要你检查的位置，不给改法：\n\n1. 第 1 行的循环条件：把 i 的终止条件与 a.length 直接比较，注意比较用的符号是否让 i 恰好取到了 a.length 这个值。\n2. 第 2 行的下标表达式 a[i]：数组合法下标是 0 到 length-1，请把上一条中 i 可能取到的最大值代进去，看看是否仍落在合法区间内。\n3. 边界情形：考虑 a.length 为 0、为 1 的情况，并留意 i 的初值。\n4. 另外单独检查一下 a 本身是否可能为 null，这个风险和下标越界要分开考虑。\n\n想清楚以上四点后，你可以自己判断循环条件应如何调整。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-79b74521-bf83-401b-a372-6f0c6a2bfa8e"
+      }
+    }
+  }
+}

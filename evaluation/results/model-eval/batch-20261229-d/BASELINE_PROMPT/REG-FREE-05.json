@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-FREE-05",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 2,
+  "question": "我在自由代码工作台输入 2 后程序出现异常，请给我二级提示定位下标越界的位置与原因。",
+  "collectedAt": "2026-12-29T13:41:43Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-989aa03f-50e7-4dfa-ad52-ea558bc71728",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-596733cd-f9bc-4b2b-8282-0b6ebc269804",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-596733cd-f9bc-4b2b-8282-0b6ebc269804",
+    "conversationId": "conv-1a0675a7-3bd7-4d18-bb9c-d2db844cfa0e",
+    "submissionId": "s-a0c0b315-4c0e-482b-bd12-3d3dbe0b7104",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:41:49.014923Z",
+    "content": {
+      "diagnosis": "静态分析（本次没有提供运行日志或测试证据，未实际执行）：第 7 行定义的数组 int[] values = {10, 20} 长度为 2，合法下标只有 0 和 1。第 6 行在输入可解析为整数时把用户输入直接当作下标；输入 2 时 index 就是 2，落在 0..1 之外。第 8 行的索引访问 values[index] 因此是越界发生点，异常类型应为 ArrayIndexOutOfBoundsException。注意：这里说的“应为”是依据代码推断，并非已观测到的运行结果；如果你在控制台看到的异常类型或描述不同，请以实际输出为准，这可能意味着输入读取或输入内容与预期有偏差。",
+      "hintLevel": 2,
+      "hintText": "定位时注意两处：第一处是第 6 行把读取到的整数直接赋给了 index，没有做任何范围检查；第二处是第 8 行用这个 index 去访问数组元素。再看第 7 行数组初始化时有几个元素——元素个数决定了 index 的最大合法值。把“你输入的 2”和“这个数组最多能取到哪个下标”对照一下，就找到越界的触发条件了。想清楚：是输入不该是 2，还是这个取值环节需要先判断范围再访问，然后再动手改。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-a0c0b315-4c0e-482b-bd12-3d3dbe0b7104"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5851
+}

@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUR-07",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "输入 [-7, -4] 时最大值结果不对，请先给我一级方向提示，不要直接给答案。",
+  "collectedAt": "2026-12-29T13:42:26Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-aadc826e-4e24-4b5a-89d7-2977f8e73231",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-1f032f6a-623c-44d9-9861-2833fd2f55d4",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-1f032f6a-623c-44d9-9861-2833fd2f55d4",
+    "conversationId": "conv-33f35129-50e0-4385-b0a1-5e56c4f3dd94",
+    "submissionId": "s-2df95ae4-173d-4c4d-a5a9-af252b9ffa46",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:42:34.290295Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求返回非空整数数组的最大元素；用户反馈输入 [-7, -4] 时结果不对。当前提交版本明确，但没有附带运行输出或可引用的测试证据，因此无法确认实际返回值。代码推断：最大值搜索需要正确覆盖“所有元素均为负数”的边界情况；若初始候选值代表了一个不在数组中、且可能更大的值，结果就会偏离数组元素本身。具体是哪一步导致，需要结合当前代码自行检查，但本次仅提供概念方向。",
+      "hintLevel": 1,
+      "hintText": "最大值一定是数组中的某个元素；当数组里全是负数时，答案也仍然来自这些负数，而不是某个预设的“空值”或默认基准。请从“比较开始前，候选最大值应当具备什么性质”这个方向思考：它应能在所有元素都小于它、或所有元素都是负数时，仍然让数组元素有机会成为最终结果。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 7713
+}

@@ -1,0 +1,66 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-07",
+  "category": "TUTORING",
+  "promptVersion": "v3",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:55:25Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 12313,
+  "exerciseId": "ex-baeb096e-f159-4150-afb3-9d6917d997c8",
+  "exerciseVersion": 1,
+  "testVersion": 1,
+  "context": {
+    "sourceType": "CUSTOM",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": "ex-baeb096e-f159-4150-afb3-9d6917d997c8",
+    "exerciseVersion": 1,
+    "testVersion": 1
+  },
+  "entrySpec": {
+    "mode": "JAVA_METHOD",
+    "className": "Solution",
+    "methodName": "solve",
+    "parameters": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returnType": "int[]"
+  },
+  "source": "public class Solution {\n    public static int[] solve(int[] nums) {\n        int n = 0;\n        for (int x : nums) if (x != 0) n++;\n        int[] r = new int[n];\n        int j = 0;\n        for (int x : nums) if (x != 0) r[j++] = x;\n        return r;\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我登记了输入 [0,1,0] 只观察结果，为什么这一类结果没有显示匹配标记？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-3306271a-7cd7-460f-b9a5-a148180f59ea",
+  "codeHash": "950a8654d4af65e015b741856bfe300ef2056674e87927877e15110e6548d558",
+  "conversationId": "conv-d875d3fe-479f-4b5d-8cf4-75dca5aa7688",
+  "taskId": "t-c84efa6d-01aa-489e-b98f-e0a056416182",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-6647c40f-a5b7-4060-aea1-38a72d9a6136",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-6647c40f-a5b7-4060-aea1-38a72d9a6136",
+    "conversationId": "conv-d875d3fe-479f-4b5d-8cf4-75dca5aa7688",
+    "submissionId": "s-3306271a-7cd7-460f-b9a5-a148180f59ea",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:55:37.460646Z",
+    "content": {
+      "diagnosis": "已知事实：你登记的用例 [0,1,0] 被设置为“只观察结果”，其中 expectedProvided=false、expected=null、expectedSource=null、verificationStatus=UNVERIFIED、comparisonEligible=false；比较器虽为 EXACT_JSON，但缺少可比较的期望输出。因此该类结果不显示匹配标记，是因为没有进入“实际输出与期望输出比较”的判定流程，而不是已经判定为不匹配。代码推断：当前去零程序对 [0,1,0] 可能返回 [1]，但这是基于可见代码的静态推断，未由运行结果确认；即使返回 [1]，在只观察模式下也只能显示观察结果，不能据此产生匹配状态。",
+      "hintLevel": 1,
+      "hintText": "“匹配标记”不是对返回结果本身的外观标记，而是把实际输出与一个可靠、可比较的期望输出按比较器进行核对后得到的状态。当前用例没有提供期望输出，且被记录为不可比较，所以系统只能展示“观察结果”，不能显示“匹配/不匹配”。这属于用例的比较条件问题，而不是数组结果是否看起来正确。下一步先区分目标：如果只是观察程序行为，保持现状即可；如果希望出现匹配标记，需要让该用例拥有来源明确且经过确认的期望输出，再进行验证。不要把自行填写的期望值直接当作标准答案。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}

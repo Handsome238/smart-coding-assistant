@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-FREE-05",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 2,
+  "question": "我在自由代码工作台输入 2 后程序出现异常，请给我二级提示定位下标越界的位置与原因。",
+  "collectedAt": "2026-12-29T13:43:31Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-2323fec6-97c0-4ce6-b05a-3ca4df74cdf3",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-aeb49db7-66b9-48f1-bff6-8c61fa1c3f46",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-aeb49db7-66b9-48f1-bff6-8c61fa1c3f46",
+    "conversationId": "conv-fb7f98d7-8bb1-45b9-947f-b49c91fb2eda",
+    "submissionId": "s-fdea2ceb-0b85-401b-a43c-eb90d415e836",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:43:35.877665Z",
+    "content": {
+      "diagnosis": "已知事实：用户明确反馈在自由代码工作台输入 2 后程序出现异常。当前提交为 Java 的 Main.main，未见匹配的运行证据、异常栈或测试结果，因此以下仅为静态代码推断。代码推断：values = {10, 20} 的长度为 2，合法下标只有 0 和 1；输入 2 会使 index 等于 2，随后 System.out.println(values[index]) 访问 values[2]，这是最可能的下标越界点。根因是使用 index 访问数组前未保证它在 [0, values.length - 1] 范围内。",
+      "hintLevel": 2,
+      "hintText": "观察：你的数组 values 只有两个元素，而输入 2 会把 index 设为 2。请检查 System.out.println(values[index]) 这一行：它直接用 index 作为数组下标，但 2 已经等于数组长度，所以会访问第三个元素。为什么值得检查：Java 数组下标从 0 开始，长度 2 的数组只能使用 0 和 1。下一步：围绕 Scanner 读取后的 index 和 values.length 增加边界检查或调整取值，使访问数组前下标始终落在合法范围内；修改后再用输入 2 重新验证。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-fdea2ceb-0b85-401b-a43c-eb90d415e836"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 4971
+}

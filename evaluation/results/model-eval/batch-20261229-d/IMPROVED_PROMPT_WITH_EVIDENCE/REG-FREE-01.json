@@ -1,0 +1,36 @@
+{
+  "batchId": "batch-20261229-d",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-FREE-01",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 1,
+  "question": "我在自由代码工作台输入 3 后程序输出了 9，这能证明这段算法已经满足某道题目的正确性要求吗？",
+  "collectedAt": "2026-12-29T13:44:59Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "后端当前未启用真实执行器，未能采集执行证据",
+  "taskId": "t-89d545ac-a8b5-4bb1-b2e1-9e53751a65df",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-abb27177-56e2-49db-bba8-fa9dd955d431",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-abb27177-56e2-49db-bba8-fa9dd955d431",
+    "conversationId": "conv-c068f2ee-5ecc-4253-872b-cdff48e4f365",
+    "submissionId": "s-0f0c5e59-8804-4c87-ac8d-2812633bc0c4",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:45:02.514109Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交为自由代码（problemId、problemVersion 均为 null），definition 为空，evidence 为空；用户自述输入 3 时输出 9。代码推断：可见代码读取一个整数 n 并输出 n*n。证据边界：没有任何运行测试记录或题目规格，因此既不能确认“3→9”这一现象的正式测试来源，也无法判断该程序是否满足某道题的输入输出要求。结论：单组输入输出匹配只说明在该点上行为符合预期，不能证明算法正确，且此处连“预期”所依据的规格都尚未明确。",
+      "hintLevel": 1,
+      "hintText": "观察到什么：你只提供了一个输入 3 得到输出 9 的现象，而当前工作台没有绑定题目、题面约束和测试记录。\n\n为什么值得注意：程序的“正确性”不是相对于某一个输入而言的，而是相对于一份明确的规格——也就是题目规定的输入范围（可能有多个数？负数？零？超大整数？）、输出格式（是否要换行、是否有多组数据）以及边界情况。只有对所有合法输入都给出符合规格的结果，才能说算法满足该题要求。一组样例通过，最多说明“在这一个点上没有暴露问题”，属于非常弱的证据；有些错误恰恰只在特殊输入（如 0、负数、极大值、多组输入）时才会出现。此外，没有题面时，“9 是对的吗”本身也无从判定。\n\n你下一步可以做什么：先明确这道题的输入输出规格（或者说明你其实还没有题目、只是想验证这段代码的行为），再思考需要覆盖哪些输入类型来检验。想清楚之后，可以告诉我是否需要更具体的提示。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3572
+}

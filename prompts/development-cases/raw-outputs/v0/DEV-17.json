@@ -1,0 +1,63 @@
+{
+  "batchId": "dev-20261229",
+  "caseId": "DEV-17",
+  "category": "TUTORING",
+  "promptVersion": "v0",
+  "model": "deepseek-flash",
+  "evidenceEnabled": true,
+  "runnerEnabled": false,
+  "collectedAt": "2026-12-29T13:50:56Z",
+  "status": "COLLECTED",
+  "error": null,
+  "durationMs": 4892,
+  "context": {
+    "sourceType": "FREE_CODE",
+    "problemId": null,
+    "problemVersion": null,
+    "exerciseId": null,
+    "exerciseVersion": null,
+    "testVersion": null
+  },
+  "entrySpec": {
+    "mode": "JAVA_MAIN",
+    "className": "Main",
+    "methodName": "main",
+    "parameters": [
+      {
+        "name": "args",
+        "type": "String[]"
+      }
+    ],
+    "returnType": "void"
+  },
+  "source": "public class Main {\n    public static void main(String[] args) {\n        java.util.Scanner scanner = new java.util.Scanner(System.in);\n        int n = scanner.nextInt();\n        System.out.println(n * n);\n    }\n}\n",
+  "hintLevel": 1,
+  "question": "我输入 4 后程序输出 16，这一次输出是否足以说明这段程序正确？",
+  "evidenceNote": "本地验证环境无 Docker，RUNNER_ENABLED=false；未采集运行证据，模型仅基于题意、源码和已有上下文作答。",
+  "submissionId": "s-3733565c-812a-4355-9b56-5248856868b3",
+  "codeHash": "d295ee1f44915e81dad3cd0215d321d0378ead46ddd639d207f8ff01870094d9",
+  "conversationId": "conv-b0c50b24-b006-42bd-8e57-c08ba5210e3f",
+  "taskId": "t-c3051c18-f151-467c-9a9d-cf590d9af304",
+  "taskState": "SUCCEEDED",
+  "taskError": null,
+  "replyId": "reply-d850aa6a-7bb8-4785-87fd-1ef0127e6470",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d850aa6a-7bb8-4785-87fd-1ef0127e6470",
+    "conversationId": "conv-b0c50b24-b006-42bd-8e57-c08ba5210e3f",
+    "submissionId": "s-3733565c-812a-4355-9b56-5248856868b3",
+    "deliveryMode": "MODEL",
+    "createdAt": "2026-12-29T13:51:00.919358Z",
+    "content": {
+      "diagnosis": "不足以说明。用户观察到输入 4 输出 16 只是单个输入下的一次结果；即使它与某个预期一致，也只验证了一个样例，不能证明程序在所有合法输入上都正确。当前提交只做 `n * n` 并输出，且没有题目定义或正式测试证据，因此无法确认“4 对应 16”是否就是题目要求；还需考虑其他输入、边界值、负数、大数溢出及输入格式等情况。",
+      "hintLevel": 1,
+      "hintText": "一次输入输出匹配只能说明这个样例“碰巧对了”，不等于程序正确。判断正确性要明确题目对所有合法输入的要求，并用多个有代表性的用例、边界用例验证；目前还缺少题面和测试证据，先不要仅凭 4→16 下结论。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  }
+}
