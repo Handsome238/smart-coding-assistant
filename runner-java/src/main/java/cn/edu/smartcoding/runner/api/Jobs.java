@@ -9,7 +9,12 @@ import org.springframework.stereotype.Service;
 import static cn.edu.smartcoding.runner.api.JobContract.*;
 
 @Service
-final class Jobs {
+final class Jobs implements org.springframework.boot.actuate.health.HealthIndicator {
+    private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(Jobs.class);
+    @Override public org.springframework.boot.actuate.health.Health health() {
+        return healthy ? org.springframework.boot.actuate.health.Health.up().build()
+                : org.springframework.boot.actuate.health.Health.down().build();
+    }
     private final Map<String,Job> jobs=new LinkedHashMap<>();
     private final ThreadPoolExecutor pool=new ThreadPoolExecutor(2,2,0,TimeUnit.SECONDS,new ArrayBlockingQueue<>(8));
     private final Grader grader;
@@ -104,10 +109,13 @@ final class Jobs {
                 }
                 if (healthy) result=grader.execute(request,deadline,this::stage);
             } catch (Sandbox.CleanupFailed failure) {
+                log.error("Runner cleanup failed for job {}, taking worker out of service",request.path("jobId").asText());
                 healthy=false;
                 cleaned=false;
             } catch (Exception failure) {
-                // Never expose credentials, host paths or infrastructure output to students.
+                if (!(failure instanceof InterruptedException))
+                    log.warn("Runner job {} failed during {} ({})", request.path("jobId").asText(),
+                            state.path("stage").asText(),failure.getClass().getSimpleName());
             } finally {
                 synchronized (this) {
                     worker=null;

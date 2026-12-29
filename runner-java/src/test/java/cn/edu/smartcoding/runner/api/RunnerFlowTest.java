@@ -182,7 +182,9 @@ class RunnerFlowTest {
         String loop=MAIN.replace("System.out.println(n * n);","while(true) n++;");
         assertThat(execute(job(loop,"RUN")).path("verdict").asText()).isEqualTo("TIME_LIMIT");
         String flood=MAIN.replace("System.out.println(n * n);","System.out.print(\"x\".repeat(100000));");
-        assertThat(execute(job(flood,"RUN")).path("verdict").asText()).isEqualTo("OUTPUT_LIMIT");
+        for (int attempt=0;attempt<3;attempt++)
+            assertThat(execute(job(flood,"RUN")).path("verdict").asText()).isEqualTo("OUTPUT_LIMIT");
+        assertThat(execute(job(MAIN,"RUN")).at("/result/run/stdout").asText().trim()).isEqualTo("9");
     }
     @Test void observedCaseAndSampleNeverGiveOfficialPass() throws Exception {
         var sample=suite(false).put("testScope","SAMPLE");

@@ -54,14 +54,38 @@ class Sandbox {
 
     void terminate(Process process,String name) throws Exception {
         process.destroyForcibly();
-        process.waitFor(3,TimeUnit.SECONDS);
-        var cleanup=new ProcessBuilder("docker","rm","-f",name).redirectErrorStream(true).start();
-        if (!cleanup.waitFor(5,TimeUnit.SECONDS)) {
-            cleanup.destroyForcibly();
-            throw new CleanupFailed();
+        if (!process.waitFor(3,TimeUnit.SECONDS)) throw new CleanupFailed();
+        ensureRemoved(name);
+    }
+
+    // --rm may already be disposing the container when the output limit is hit.
+    // A failed rm is harmless only if the daemon subsequently confirms absence.
+    void ensureRemoved(String name) throws Exception {
+        for (int attempt=0;attempt<4;attempt++) {
+            if (attempt>0) Thread.sleep(50L << attempt);
+            if (removeContainer(name) || containerAbsent(name)) return;
         }
-        if (cleanup.exitValue()!=0 && !new String(cleanup.getInputStream().readAllBytes(),StandardCharsets.UTF_8)
-                .contains("No such container")) throw new CleanupFailed();
+        throw new CleanupFailed();
+    }
+
+    boolean removeContainer(String name) throws Exception {
+        return dockerCleanup("rm","-f",name);
+    }
+
+    boolean containerAbsent(String name) throws Exception {
+        return dockerCleanup("container","ls","--all","--quiet","--filter","name=^/"+name+"$");
+    }
+
+    private boolean dockerCleanup(String... arguments) throws Exception {
+        var cmd=new ArrayList<>(List.of("docker"));
+        cmd.addAll(List.of(arguments));
+        var cleanup=new ProcessBuilder(cmd).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        try {
+            if (!cleanup.waitFor(3,TimeUnit.SECONDS)) throw new CleanupFailed();
+            return cleanup.exitValue()==0 && ("rm".equals(arguments[0]) || cleanup.getInputStream().read()==-1);
+        } finally {
+            if (cleanup.isAlive()) cleanup.destroyForcibly();
+        }
     }
 
     private static byte[] read(InputStream in,AtomicInteger budget) throws IOException {
