@@ -3,7 +3,7 @@
 ## 文件清单
 - `question_extraction_v3.md`：题意提取 V3。
 - `tutoring_v3.md`：三级辅导 V3。
-- `iteration_03_record.md`：第三轮改进记录及20个案例对照表。
+- [第 3 轮迭代记录](../iteration-records/ITER-03_V2-to-V3.md)：第三轮改进记录及20个案例对照表。
 - `README.md`：版本说明。
 
 ## 上传位置

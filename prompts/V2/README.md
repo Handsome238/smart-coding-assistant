@@ -3,7 +3,7 @@
 ## 文件清单
 - `question_extraction_v2.md`：增加题目/测试版本、来源和审核状态管理。
 - `tutoring_v2.md`：增加代码/题目/测试证据版本核对、期望输出来源和单次工具授权。
-- `iteration_02_record.md`：第二轮修改理由及 20 个开发案例记录表。
+- [第 2 轮迭代记录](../iteration-records/ITER-02_V1-to-V2.md)：第二轮修改理由及 20 个开发案例记录表。
 - `README.md`：版本与执行说明。
 
 ## 上传位置

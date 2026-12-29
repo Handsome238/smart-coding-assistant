@@ -3,7 +3,7 @@
 ## 文件
 - `question_extraction_v1.md`：增加字段出处、待确认问题、Schema 白名单和模型建议标记。
 - `tutoring_v1.md`：增加证据版本关联、期望来源核对、授权和预算约束。
-- `iteration_01_record.md`：第一轮修改理由及 20 个开发案例记录表。
+- [第 1 轮迭代记录](../iteration-records/ITER-01_V0-to-V1.md)：第一轮修改理由及 20 个开发案例记录表。
 
 ## 上传位置
 建议放在仓库 `prompts/V1/`，与 `prompts/V0/` 并列，保留 V0 不覆盖。
