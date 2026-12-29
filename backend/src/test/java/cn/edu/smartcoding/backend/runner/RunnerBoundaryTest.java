@@ -13,6 +13,30 @@ import static org.assertj.core.api.Assertions.*;
 class RunnerBoundaryTest {
     private final ObjectMapper json = new ObjectMapper();
 
+    @Test void workerRejectingJobsDisablesBothRunAndTrace() throws Exception {
+        var server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
+        server.createContext("/",exchange -> {
+            try (exchange) {
+                exchange.getRequestBody().readAllBytes();
+                byte[] response="{\"code\":\"RUNNER_UNAVAILABLE\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(503,response.length);
+                exchange.getResponseBody().write(response);
+            }
+        });
+        server.start();
+        try {
+            var config=new cn.edu.smartcoding.backend.config.AppProperties.Runner(
+                    "http://127.0.0.1:"+server.getAddress().getPort(),"fixture");
+            var client=new RunnerClient(new cn.edu.smartcoding.backend.config.AppProperties(null,null,config),
+                    json,true,true);
+            assertThat(client.available()).isTrue();
+            assertThatThrownBy(()->client.execute(json.createObjectNode().put("jobId","job-test"),
+                    java.time.Instant.now().plusSeconds(5))).isInstanceOf(ApiException.class);
+            assertThat(client.available()).isFalse();
+            assertThat(client.traceAvailable()).isFalse();
+        } finally { server.stop(0); }
+    }
+
     @ParameterizedTest
     @CsvSource({
         "409,HASH_MISMATCH,CONTEXT_MISMATCH,false",

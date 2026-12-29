@@ -28,7 +28,31 @@ public class RunnerClient {
         this.enabled = enabled && !config.serviceToken().isBlank();
         this.trace = trace;
     }
-    public boolean available() { return enabled; }
+    // After a confirmed cleanup failure the runner stops taking new jobs.
+    // Probe only on recovery, and never prevent polling/cancelling jobs already accepted.
+    private volatile boolean cleanupBlocked;
+    private Instant nextProbe=Instant.MIN;
+    public boolean available() {
+        return enabled && (!cleanupBlocked || recovered());
+    }
+    private synchronized boolean recovered() {
+        if (!cleanupBlocked) return true;
+        if (Instant.now().isBefore(nextProbe)) return false;
+        nextProbe=Instant.now().plusSeconds(3);
+        try {
+            var request=HttpRequest.newBuilder(URI.create(config.baseUrl()+"/actuator/health"))
+                    .timeout(Duration.ofSeconds(1)).GET().build();
+            var response=client.send(request,HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode()==200 && mapper.readTree(response.body()) instanceof ObjectNode info
+                    && "UP".equals(info.path("status").asText()))
+                cleanupBlocked=false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (java.io.IOException | IllegalArgumentException failure) {
+            // Keep the last known state until the next probe.
+        }
+        return !cleanupBlocked;
+    }
     public boolean traceAvailable() { return available() && trace; }
     static ApiException unavailable() {
         return new ApiException(502,"RUNNER_UNAVAILABLE","执行器不可用或返回数据无效",true,List.of());
@@ -54,7 +78,7 @@ public class RunnerClient {
     }
     private ObjectNode call(String path, ObjectNode body, Instant deadline) throws Exception {
         long ms = Duration.between(Instant.now(),deadline).toMillis();
-        if (!available() || ms<=0) throw unavailable();
+        if (!enabled || ms<=0 || (path.isEmpty() && !available())) throw unavailable();
         var request = HttpRequest.newBuilder(URI.create(config.baseUrl()+"/internal/runner/jobs"+path))
                 .header("Authorization","Bearer "+config.serviceToken()).header("Content-Type","application/json")
                 .timeout(Duration.ofMillis(Math.min(5000,ms)));
@@ -70,12 +94,15 @@ public class RunnerClient {
         try { result = mapper.readTree(response.body()); }
         catch (java.io.IOException invalid) { throw unavailable(); }
         if (result==null) throw unavailable();
+        if (response.statusCode()==503 && "RUNNER_UNAVAILABLE".equals(result.path("code").asText()))
+            cleanupBlocked=true;
         if (response.statusCode()/100!=2) {
             var error=failure(response.statusCode(),result.path("code").asText());
             if (path.isEmpty() && response.statusCode()/100==4) throw new RejectedJob(error);
             throw error;
         }
         if (!"OK".equals(result.path("code").asText()) || !(result.get("data") instanceof ObjectNode data)) throw unavailable();
+        if ("FAILED".equals(data.path("cleanupState").asText())) cleanupBlocked=true;
         return data;
     }
     public ObjectNode execute(ObjectNode job, Instant deadline) throws Exception {
