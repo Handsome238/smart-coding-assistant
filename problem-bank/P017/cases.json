@@ -4,7 +4,7 @@
   "cases": [
     {
       "caseId": "P017-T01",
-      "description": "候选测试场景1",
+      "description": "普通混合数组（正数、奇数、偶数混合）",
       "input": {
         "nums": [
           1,
@@ -17,7 +17,7 @@
     },
     {
       "caseId": "P017-T02",
-      "description": "候选测试场景2",
+      "description": "全部为奇数，结果应为 0",
       "input": {
         "nums": [
           1,
@@ -29,7 +29,7 @@
     },
     {
       "caseId": "P017-T03",
-      "description": "候选测试场景3",
+      "description": "包含负偶数与 0（-2、0、6）",
       "input": {
         "nums": [
           -2,
@@ -41,7 +41,7 @@
     },
     {
       "caseId": "P017-T04",
-      "description": "候选测试场景4",
+      "description": "单元素偶数（8）",
       "input": {
         "nums": [
           8

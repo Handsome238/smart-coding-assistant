@@ -44,7 +44,9 @@ python evaluation/scripts/audit_problem_bank.py --compile-and-run --strict
 - `problem-bank/P027/verification.md`、`problem-bank/P028/verification.md`：按当前参考解和固定用例重写验证记录；修正 P027 上界与 `problem.json`（1000000）不一致。
 - `problem-bank/P027/cases.json`、`problem-bank/P028/cases.json`：将“候选测试场景1–4/5”改为实际边界场景描述，未改变输入、期望值和用例数量。
 - `problem-bank/error-types.md`：新增已知错误类型说明（基础题与核心/进阶题的错误类型、典型错误、可识别用例和检查状态）。
-- 说明：P017/P018/P026 等文件此前被其他成员修改过（期望值类型或难度字段），本次按“只改完全未被他人改动的文件”的边界没有改动；30 题目前全部保持 `DRAFT`，正式发布仍需人工审核。
+- `problem-bank/P017`、`P018`、`P026` 的 `cases.json`：将“候选测试场景1–4”改为实际用例描述（混合数组、全奇/全偶、负偶数/负奇数与 0、单元素、阶乘边界等），未改变输入、期望值和用例数量。
+- `problem-bank/P017/verification.md`、`P018/verification.md`、`P026/verification.md`：按参考解和固定用例重写验证记录，补充算法说明、固定用例表、实编巡检结果和已知错误类型链接。
+- 说明：P017/P018/P026 此前被其他成员小改过（期望值类型或难度字段），本次已按用户授权补齐占位用例描述和验证记录；30 题目前全部保持 `DRAFT`，正式发布仍需人工审核。
 
 ## 3. 冻结子集 16×3 教学评分
 
@@ -97,5 +99,5 @@ python evaluation/scripts/audit_problem_bank.py --compile-and-run --strict
 1. 在具备 Docker 的环境启用执行器后，重跑 16×3 第三配置和依赖运行证据的 DEV 案例，补 `evidenceRefs` 与运行事实。
 2. 解决提取任务 `MODEL_OUTPUT_INVALID` 与 `FACT_FALLBACK` 的结构校验问题后，重跑 DEV-01–DEV-04 和 DEV-06。
 3. 人工审核 30 道题（当前均为 `DRAFT`），审核后更新 `publicationStatus`、生成正式导入 SQL，并同步 P001/P004 反例配置。
-4. 对 P017/P018/P026 等仍含占位用例描述或模板验证说明的题目，需在确认修改边界后补齐边界测试说明和验证依据。
+4. P017/P018/P026 的占位用例描述和验证说明已补齐；若后续继续完善边界用例（空数组、int 边界、中间值等），需递增 `testVersion` 并保留旧版本。
 5. 由 D 本人复核本次 AI 辅助初评的分数与理由，并在最终报告中登记 AI 使用说明。
