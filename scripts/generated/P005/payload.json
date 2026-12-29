@@ -26,7 +26,9 @@
             "type": "integer",
             "minimum": -2147483648,
             "maximum": 2147483647
-          }
+          },
+          "minItems": 1,
+          "maxItems": 1000
         }
       },
       "required": [
@@ -40,21 +42,24 @@
       "maximum": 2147483647
     },
     "constraints": [
-      "1 <= nums.length <= 100000",
+      "1 <= nums.length <= 1000",
       "-2147483648 <= nums[i] <= 2147483647",
       "nums 按非递减顺序排列"
     ],
-    "constraintsConfirmed": true,
+    "constraintsConfirmed": false,
     "constraintSchema": null
   },
   "metadata_json": {
-    "difficulty": "BASIC",
+    "difficulty": "CORE",
     "topics": [
       "数组",
       "双指针",
       "去重"
     ],
-    "template": "class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+    "template": "public class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n",
+    "nonDecreasing": [
+      "nums"
+    ]
   },
   "suite_json": [
     {

@@ -338,7 +338,14 @@ class ProblemImportAndFixesRegressionTest extends WorkspaceRequests {
                     .isInstanceOf(ScriptStatementFailedException.class);
         }
 
-        var list = read("problems?limit=20").path("items");
+        for (int i=1;i<=30;i++) {
+            String id="P%03d".formatted(i);
+            var detail=read("problems/"+id+"?language=java");
+            assertThat(detail.path("examples")).as(id).hasSize(2);
+            assertThat(detail.path("template").asText()).startsWith("public class Solution");
+            assertThat(detail.has("reference") || detail.has("cases")).isFalse();
+        }
+        var list = read("problems?limit=100").path("items");
         assertThat(list).extracting(item -> item.path("id").asText())
                 .contains("P001", "P002", "P003", "P004", "P005", "P006");
 

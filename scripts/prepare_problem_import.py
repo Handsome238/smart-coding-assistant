@@ -272,6 +272,37 @@ def build_schemas(entry: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]
     return input_schema, output_schema
 
 
+def apply_bounds(schema, bounds, location):
+    require(isinstance(bounds, dict), f"{location} 范围必须为对象")
+    if not bounds:
+        return
+    kind = schema["type"]
+    lo, hi = {"integer": ("minimum", "maximum"), "string": ("minLength", "maxLength"),
+              "array": ("minItems", "maxItems")}.get(kind, (None, None))
+    require(lo and "pattern" not in schema and set(bounds) <= ({lo, hi, "items"} if kind == "array" else {lo, hi}),
+            f"{location} 范围关键字不合法")
+    for k in (lo, hi):
+        if k in bounds:
+            require(type(bounds[k]) is int and (JAVA_INT_MIN if kind == "integer" else 0) <= bounds[k] <= JAVA_INT_MAX,
+                    f"{location}.{k} 越界")
+            schema[k] = bounds[k]
+    require(schema.get(lo, 0) <= schema.get(hi, JAVA_INT_MAX), f"{location} 上下界颠倒")
+    if "items" in bounds:
+        apply_bounds(schema["items"], bounds["items"], location + ".items")
+
+
+def check_bounds(value, schema, location):
+    if isinstance(value, list):
+        for n, item in enumerate(value):
+            check_bounds(item, schema["items"], f"{location}[{n}]")
+        size, low, high = len(value), "minItems", "maxItems"
+    elif isinstance(value, str):
+        size, low, high = len(value), "minLength", "maxLength"
+    else:
+        size, low, high = value, "minimum", "maximum"
+    require(schema.get(low, size) <= size <= schema.get(high, size), f"{location} 超出题目范围")
+
+
 def build_java_template(entry: dict[str, Any]) -> str:
     params = get_parameters(entry)
     return_type = entry.get("returnType")
@@ -322,6 +353,7 @@ def prepare_one(
     public_count: int,
     default_difficulty: str,
     confirm_constraints: bool,
+    reviewed_search: bool = False,
 ) -> tuple[dict[str, Any], list[str]]:
     problem_id = problem_dir.name
     warnings: list[str] = []
@@ -350,6 +382,11 @@ def prepare_one(
             f"{problem_id} 的 entrySpec.className 应为 Solution。")
 
     input_schema, output_schema = build_schemas(entry)
+    bounds = problem.get("inputBounds", {})
+    properties = input_schema["properties"]
+    require(isinstance(bounds, dict) and set(bounds) <= set(properties), f"{problem_id} 输入范围引用未知字段")
+    for name, limits in bounds.items():
+        apply_bounds(properties[name], limits, name)
     constraints = problem.get("constraints", [])
     if isinstance(constraints, dict):
         # Convert key/value constraints into readable strings without inventing rules.
@@ -386,6 +423,10 @@ def prepare_one(
 
     cases = normalize_cases(raw_cases)
     validate_case_types(entry, cases, problem_id)
+    require(len({c["caseId"] for c in cases}) == len(cases) <= 30, f"{problem_id} 用例编号重复或数量过多")
+    for case in cases:
+        for name, value in case["input"].items():
+            check_bounds(value, properties[name], f"{problem_id}/{case['caseId']}.{name}")
     # comparator 可能是字符串，也可能是对象，例如：
     # {"type": "EXACT_JSON", "ignoreOneFinalNewline": false}
     # 必须保留对象中的配置，不能只取 type，否则会丢失比较选项。
@@ -428,10 +469,35 @@ def prepare_one(
         "template": template,
     }
     # Preserve the supported optional metadata without inventing extra semantics.
-    if "equalLength" in raw_metadata:
-        metadata["equalLength"] = raw_metadata["equalLength"]
-    if "strictlyIncreasing" in raw_metadata:
-        metadata["strictlyIncreasing"] = raw_metadata["strictlyIncreasing"]
+    for rule in ("equalLength", "nonDecreasing", "strictlyIncreasing"):
+        if rule not in raw_metadata:
+            continue
+        groups = raw_metadata[rule]
+        require(isinstance(groups, list) and groups, f"{rule} 配置为空")
+        for group in groups:
+            names = group if rule == "equalLength" else [group]
+            require(isinstance(names, list) and all(isinstance(n, str) and n in properties and
+                    properties[n]["type"] == "array" and properties[n]["items"]["type"] == "integer" for n in names)
+                    and len(set(names)) == len(names) and (rule != "equalLength" or len(names) >= 2),
+                    f"{rule} 需要不同的整数数组参数")
+            for case in cases:
+                arrays = [case["input"][n] for n in names]
+                if rule == "equalLength":
+                    valid = len({len(a) for a in arrays}) == 1
+                else:
+                    valid = all(a < b if rule == "strictlyIncreasing" else a <= b
+                                for a, b in zip(arrays[0], arrays[0][1:]))
+                require(valid, f"{case['caseId']} 违反 {rule}")
+        metadata[rule] = groups
+    if reviewed_search and problem.get("counterexampleStrategy"):
+        require(confirm_constraints and problem.get("publicationStatus") == "REVIEWED"
+                and problem_id in {"P001","P004"} and problem["counterexampleStrategy"] == "array-v1",
+                f"{problem_id} 缺少人工审核、约束确认或匹配的反例策略")
+        metadata.update(strategySet="array-v1",
+            oracle=dict(oracleType="REVIEWED_REFERENCE", oracleStatus="REVIEWED",
+                        oracleId="reference-"+problem_id, oracleVersion=problem_version),
+            inputDomain=dict(sourceType="CURATED", resourceId=problem_id,
+                             resourceVersion=problem_version, constraintVersion=problem_version))
 
     reference = {
         "source": source,
@@ -478,7 +544,11 @@ def main() -> int:
                         help="题目文件未填写 difficulty 时采用的临时默认值（默认 BASIC）。")
     parser.add_argument("--confirm-constraints", action="store_true",
                         help="确认题目约束已人工复核；否则 constraintsConfirmed=false。")
+    parser.add_argument("--reviewed-search", action="store_true",
+                        help="仅为已人工审核并确认约束的策略题开启反例搜索。")
     args = parser.parse_args()
+    if args.problem and not re.fullmatch(r"P[0-9]{3}", args.problem):
+        parser.error("--problem 格式为 P 加三位数字")
 
     if args.public_count < 0:
         parser.error("--public-count 不能小于 0")
@@ -494,6 +564,7 @@ def main() -> int:
         problem_dir = BANK_DIR / problem_id
         if not problem_dir.is_dir():
             errors.append(f"{problem_id}: 目录不存在：{problem_dir}")
+            print(f"[ERROR] {errors[-1]}", file=sys.stderr)
             continue
         try:
             payload, warnings = prepare_one(
@@ -501,6 +572,7 @@ def main() -> int:
                 public_count=args.public_count,
                 default_difficulty=args.difficulty,
                 confirm_constraints=args.confirm_constraints,
+                reviewed_search=args.reviewed_search,
             )
             prepared.append(payload)
             all_warnings.extend(warnings)

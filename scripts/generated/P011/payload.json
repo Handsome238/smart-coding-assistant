@@ -1,0 +1,128 @@
+{
+  "problemId": "P011",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "最大连续子数组和",
+    "statement": "返回非空连续子数组的最大和，不能跳过中间元素。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -1000000,
+            "maximum": 1000000
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "nums 长度 1 至 1000，元素范围 -1000000 至 1000000"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "动态规划",
+      "数组"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P011-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          4,
+          -1,
+          2,
+          1
+        ]
+      },
+      "expected": 6,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P011-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          -5,
+          -2,
+          -8
+        ]
+      },
+      "expected": -2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P011-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P011-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -3,
+          5,
+          -9,
+          7
+        ]
+      },
+      "expected": 7,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(int[] nums) {\n        int best = nums[0], tail = best;\n        for (int i = 1; i < nums.length; i++) {\n            tail = Math.max(nums[i], tail + nums[i]);\n            best = Math.max(best, tail);\n        }\n        return best;\n    }\n}",
+    "explanation": "# 最大连续子数组和\n\ntail 保存必须以当前位置结尾的最大和。用首项初始化才能覆盖全负数组。时间 O(n)，额外空间 O(1)。\n\n边界用例覆盖跨负数、全负数、单元素、重新开始。"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "problemId": "P024",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "N 皇后方案数",
+    "statement": "在 n × n 棋盘放置 n 个皇后，任意两个不同行、不同列且不在同一斜线上。返回方案数，旋转或镜像后位置不同的方案分别计数。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "n 为 1 至 10 的整数"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "ADVANCED",
+    "topics": [
+      "回溯",
+      "DFS"
+    ],
+    "template": "public class Solution {\n    public static int solve(int n) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P024-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "n": 4
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P024-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "n": 2
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P024-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "n": 1
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P024-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "n": 8
+      },
+      "expected": 92,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(int n) {\n        return dfs(new int[n], 0);\n    }\n\n    private static int dfs(int[] col, int row) {\n        if (row == col.length) return 1;\n        int count = 0;\n        outer: for (int c = 0; c < col.length; c++) {\n            for (int r = 0; r < row; r++) {\n                int delta = Math.abs(c - col[r]);\n                if (delta == 0 || delta == row - r) continue outer;\n            }\n            col[row] = c;\n            count += dfs(col, row + 1);\n        }\n        return count;\n    }\n}",
+    "explanation": "# N 皇后方案数\n\n每层确定一行，排除同列与行差等于列差的冲突。只读已放置的行，回溯时无需清空下一行。\n\n边界用例覆盖四阶、无解、最小棋盘、八阶。"
+  }
+}

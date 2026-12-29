@@ -1,0 +1,200 @@
+{
+  "problemId": "P010",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "数组最小值",
+    "statement": "给定一个非空整数数组 nums，请返回数组中的最小元素。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "1 <= nums.length <= 1000",
+      "-2147483648 <= nums[i] <= 2147483647"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "数组",
+      "循环遍历",
+      "条件判断"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P010-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          3,
+          8,
+          2,
+          10,
+          5
+        ]
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P010-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          -5,
+          -2,
+          -9,
+          -12
+        ]
+      },
+      "expected": -12,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P010-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          7
+        ]
+      },
+      "expected": 7,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P010-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P010-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -99,
+          3,
+          8,
+          2
+        ]
+      },
+      "expected": -99,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P010-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          8,
+          0,
+          -6,
+          -12
+        ]
+      },
+      "expected": -12,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P010-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2147483648,
+          0,
+          2147483647
+        ]
+      },
+      "expected": -2147483648,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P010-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          -9,
+          3,
+          -9,
+          2
+        ]
+      },
+      "expected": -9,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 返回非空整数数组中的最小值。\n     *\n     * @param nums 非空整数数组\n     * @return 数组中的最小元素\n     */\n    public static int solve(int[] nums) {\n        int min = nums[0];\n\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[i] < min) {\n                min = nums[i];\n            }\n        }\n\n        return min;\n    }\n}",
+    "explanation": "# P010 数组最小值：验证说明\n\n## 1. 题意与入口检查\n- 输入：非空整数数组 `nums`。\n- 输出：数组中的最小元素。\n- 入口：`Solution.solve(int[] nums)`。\n- 约束：数组长度至少为 1，元素范围为 Java `int` 的完整取值范围。\n\n## 2. 参考解思路\n先将第一个元素作为当前最小值，再从第二个元素开始遍历；如果发现更小的元素，就更新最小值。遍历结束后返回最小值。\n- 时间复杂度：O(n)。\n- 额外空间复杂度：O(1)。\n\n## 3. 测试设计\n| 用例 | 覆盖情况 | 期望结果 |\n|---|---|---:|\n| P010-T01 | 普通整数数组 | 2 |\n| P010-T02 | 全部为负数 | -12 |\n| P010-T03 | 单元素 | 7 |\n| P010-T04 | 所有元素相同 | 4 |\n| P010-T05 | 最小值在首位 | -99 |\n| P010-T06 | 最小值在末位 | -12 |\n| P010-T07 | int 边界值 | -2147483648 |\n| P010-T08 | 重复最小值 | -9 |\n\n## 4. 已知错误类型\n- 将最小值初始化为 0，导致全正数数组结果错误。\n- 使用 `>` 而不是 `<` 比较，实际寻找最大值。\n- 遍历时遗漏最后一个元素。\n- 没有正确更新当前最小值。\n- 假设数组长度至少为 2，未正确处理单元素数组。\n\n## 5. 验证状态\n| 检查项目 | 状态 |\n|---|---|\n| 题意、入口与类型静态检查 | 已完成静态审阅 |\n| 参考算法与题意一致性 | 已完成静态审阅 |\n| 测试用例期望值人工核对 | 已完成人工核对 |\n| Java 编译 | 待实际执行 |\n| 测试用例批量运行 | 待实际执行 |\n| 错误程序/反例执行 | 待验证 |\n| 系统导入兼容性 | 待 F 模块验证 |\n| 发布审核 | 待审核 |\n\n## 6. 说明\n本文件仅记录静态审阅和人工核对结果，不代表已经完成 Java 编译、程序运行或系统导入。实际执行结果应由测试环境补充记录。"
+  }
+}

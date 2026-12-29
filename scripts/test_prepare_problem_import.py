@@ -334,5 +334,26 @@ class PrepareOneIntegrationTests(unittest.TestCase):
         self.assertEqual(payload["suite_json"][0]["visibility"], "PUBLIC")
 
 
+class BoundsTest(unittest.TestCase):
+    def test_ranges_and_bad_keys(self):
+        schema=ppi.java_type_to_schema("int[]")
+        ppi.apply_bounds(schema, {"minItems":1,"items":{"maximum":3}}, "nums")
+        ppi.check_bounds([3],schema,"nums")
+        for case in ([],[4]):
+            with self.assertRaises(ppi.ImportPreparationError):
+                ppi.check_bounds(case,schema,"nums")
+        with self.assertRaises(ppi.ImportPreparationError):
+            ppi.apply_bounds(schema, {"minimum":1}, "nums")
+
+    def test_missing_directory_prints_problem(self):
+        from unittest.mock import patch
+        from contextlib import redirect_stderr
+        import io
+        errors=io.StringIO()
+        with tempfile.TemporaryDirectory() as d, patch.object(ppi,"BANK_DIR",Path(d)), patch.object(sys,"argv",["prepare","--problem","P004"]), redirect_stderr(errors):
+            self.assertEqual(ppi.main(),1)
+        self.assertIn("P004",errors.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

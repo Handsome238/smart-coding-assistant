@@ -22,8 +22,8 @@
       "properties": {
         "n": {
           "type": "integer",
-          "minimum": -2147483648,
-          "maximum": 2147483647
+          "minimum": 1,
+          "maximum": 45
         }
       },
       "required": [
@@ -40,17 +40,17 @@
       "1 <= n <= 45",
       "每次只能爬 1 级或 2 级台阶"
     ],
-    "constraintsConfirmed": true,
+    "constraintsConfirmed": false,
     "constraintSchema": null
   },
   "metadata_json": {
-    "difficulty": "BASIC",
+    "difficulty": "CORE",
     "topics": [
       "动态规划",
       "递推",
       "循环"
     ],
-    "template": "class Solution {\n    public static int solve(int n) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+    "template": "public class Solution {\n    public static int solve(int n) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
   },
   "suite_json": [
     {

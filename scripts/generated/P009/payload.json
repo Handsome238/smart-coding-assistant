@@ -1,0 +1,198 @@
+{
+  "problemId": "P009",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "统计数组偶数个数",
+    "statement": "给定一个整数数组 nums，请返回数组中偶数元素的个数。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "1 <= nums.length <= 1000",
+      "-2147483648 <= nums[i] <= 2147483647"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "BASIC",
+    "topics": [
+      "数组",
+      "循环遍历",
+      "取模运算",
+      "计数"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P009-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P009-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P009-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          8
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P009-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2,
+          -3,
+          -4,
+          5
+        ]
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P009-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P009-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          10
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P009-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -7
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P009-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -2147483648,
+          2147483647,
+          0
+        ]
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 返回数组中偶数元素的个数。\n     *\n     * @param nums 整数数组\n     * @return 偶数元素的数量\n     */\n    public static int solve(int[] nums) {\n        int count = 0;\n\n        for (int num : nums) {\n            if (num % 2 == 0) {\n                count++;\n            }\n        }\n\n        return count;\n    }\n}",
+    "explanation": "# P009 统计数组偶数个数：验证说明\n\n## 1. 题意与入口检查\n- 输入：非空整数数组 `nums`。\n- 输出：数组中偶数元素的数量。\n- 入口：`Solution.solve(int[] nums)`。\n- 偶数判断条件：`num % 2 == 0`，负偶数和零也满足该条件。\n\n## 2. 参考解思路\n将计数器 `count` 初始化为 0，遍历数组；若当前元素除以 2 的余数为 0，则计数器加 1，最后返回计数器。\n- 时间复杂度：O(n)。\n- 额外空间复杂度：O(1)。\n\n## 3. 测试设计\n| 用例 | 覆盖情况 | 期望结果 |\n|---|---|---:|\n| P009-T01 | 普通混合数组 | 3 |\n| P009-T02 | 全部奇数 | 0 |\n| P009-T03 | 全部偶数 | 4 |\n| P009-T04 | 负偶数 | 2 |\n| P009-T05 | 零也计为偶数 | 3 |\n| P009-T06 | 单个偶数 | 1 |\n| P009-T07 | 单个奇数 | 0 |\n| P009-T08 | int 边界值 | 2 |\n\n## 4. 已知错误类型\n- 将奇数判断条件误写为偶数判断条件。\n- 使用 `num % 2 == 1` 判断奇数，导致对负奇数判断不正确（若用于统计奇数）。\n- 忘记将计数器初始化为 0。\n- 遇到 0 时没有将其计为偶数。\n- 只检查部分数组元素，导致计数遗漏。\n\n## 5. 验证状态\n| 检查项目 | 状态 |\n|---|---|\n| 题意、入口与类型静态检查 | 已完成静态审阅 |\n| 参考算法与题意一致性 | 已完成静态审阅 |\n| 测试用例期望值人工核对 | 已完成人工核对 |\n| Java 编译 | 待实际执行 |\n| 测试用例批量运行 | 待实际执行 |\n| 错误程序/反例执行 | 待验证 |\n| 系统导入兼容性 | 待 F 模块验证 |\n| 发布审核 | 待审核 |\n\n## 6. 说明\n本文件仅记录静态审阅和人工核对结果，不代表已经完成 Java 编译、程序运行或系统导入。实际执行结果应由测试环境补充记录。"
+  }
+}

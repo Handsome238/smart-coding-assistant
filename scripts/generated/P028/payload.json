@@ -1,0 +1,123 @@
+{
+  "problemId": "P028",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "计算最大公约数",
+    "statement": "给定两个非负整数 a、b（不同时为 0），返回它们的最大公约数。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "gcd",
+      "parameters": [
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "a 为 0 至 1000000000 的整数",
+      "b 为 0 至 1000000000 的整数",
+      "a 与 b 不同时为 0"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "数学",
+      "辗转相除法"
+    ],
+    "template": "public class Solution {\n    public static int gcd(int a, int b) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P028-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "a": 12,
+        "b": 18
+      },
+      "expected": 6,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P028-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "a": 7,
+        "b": 13
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P028-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "a": 25,
+        "b": 5
+      },
+      "expected": 5,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P028-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "a": 0,
+        "b": 9
+      },
+      "expected": 9,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    public static int gcd(int a, int b) {\n        while (b != 0) {\n                    int r = a % b;\n                    a = b;\n                    b = r;\n                }\n                return a;\n    }\n}",
+    "explanation": "# P028 计算最大公约数——参考解验证记录\n\n## 1. 基本信息\n\n- 题号：P028\n- 题目名称：计算最大公约数\n- 难度：核心\n- 题目版本：1\n- 测试版本：1\n- 发布状态：`DRAFT`\n- 反例生成：关闭（`counterexampleEnabled=false`）\n\n## 2. 题意与入口检查\n\n题目要求：给定两个非负整数 a、b（不同时为 0），返回它们的最大公约数。\n\n- Java 类：`Solution`\n- 方法：`gcd`\n- 参数：`int a, int b`\n- 返回类型：`int`\n\n## 3. 参考算法说明\n\n参考实现采用数学相关的辗转相除法方法。实现直接对应题目定义，未引入额外输入输出格式。\n\n## 4. 候选固定测试用例\n\n`cases.json` 当前包含 4 条人工设计的候选用例，用于覆盖常见输入、边界情况及典型分支。\n\n| 用例 | 场景 | 预期结果 |\n|---|---|---|\n| P028-T01 | 候选测试场景1 | `6` |\n| P028-T02 | 候选测试场景2 | `1` |\n| P028-T03 | 候选测试场景3 | `5` |\n| P028-T04 | 候选测试场景4 | `9` |\n\n## 5. 验证状态\n\n| 检查项目 | 状态 | 说明 |\n|---|---|---|\n| 题意与入口定义 | 已完成（文档层面） | 仍需与项目题库规范核对 |\n| Java 参考解编写 | 已完成（源码层面） | 未实际编译运行 |\n| 固定测试数据设计 | 已完成（候选数据） | 未由项目导入工具验证 |\n| 正常与边界用例执行 | 待验证 | 尚无 Runner 执行证据 |\n| 导入工具兼容性 | 待验证 | 需按实际 schema 确认 |\n| 发布审核 | 未进行 | 保持 `DRAFT` |\n\n## 6. 交接说明\n\n本文件记录的是源码审阅和测试设计，不代表测试已通过。实际编译、运行、导入及发布审核完成后，需将命令、环境、实际输出和结果补充到本文件。"
+  }
+}

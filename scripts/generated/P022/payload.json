@@ -1,0 +1,135 @@
+{
+  "problemId": "P022",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "最少硬币数",
+    "statement": "面额 coins 中每种硬币可用任意次，求凑出 amount 所需的最少枚数。无法凑出返回 -1。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "coins",
+          "type": "int[]"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "coins": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "coins",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "coins 长度 0 至 32，元素范围 1 至 10000",
+      "amount 为 0 至 10000 的整数"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "动态规划",
+      "完全背包"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] coins, int amount) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P022-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "coins": [
+          1,
+          3,
+          4
+        ],
+        "amount": 6
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P022-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "coins": [
+          2
+        ],
+        "amount": 3
+      },
+      "expected": -1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P022-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "coins": [],
+        "amount": 0
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P022-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "coins": [
+          5
+        ],
+        "amount": 15
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(int[] coins, int amount) {\n        int[] dp = new int[amount + 1];\n        Arrays.fill(dp, amount + 1);\n        dp[0] = 0;\n        for (int c : coins) {\n            for (int i = c; i <= amount; i++) dp[i] = Math.min(dp[i], dp[i - c] + 1);\n        }\n        return dp[amount] > amount ? -1 : dp[amount];\n    }\n}",
+    "explanation": "# 最少硬币数\n\n正序枚举金额允许重复使用面额。amount+1 标记不可达，时间 O(面额数 × amount)。\n\n边界用例覆盖非贪心、不可达、零金额、重复使用。"
+  }
+}

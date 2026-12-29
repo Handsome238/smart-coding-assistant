@@ -1,0 +1,142 @@
+{
+  "problemId": "P029",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "柱状图中最大矩形",
+    "statement": "相邻柱子宽度均为 1，nums 按顺序给出柱高。返回完全位于柱状图内部的轴对齐矩形最大面积。空数组返回 0。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "nums 长度 0 至 1000，元素范围 0 至 1000000"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "ADVANCED",
+    "topics": [
+      "单调栈",
+      "数组"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P029-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ]
+      },
+      "expected": 10,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P029-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          2,
+          2
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P029-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": []
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P029-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 4,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P029-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          3,
+          0,
+          3
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(int[] nums) {\n        Deque<Integer> stack = new ArrayDeque<>();\n        int best = 0;\n        for (int i = 0; i <= nums.length; i++) {\n            int h = i == nums.length ? 0 : nums[i];\n            while (!stack.isEmpty() && nums[stack.peek()] > h) {\n                int height = nums[stack.pop()];\n                int left = stack.isEmpty() ? 0 : stack.peek() + 1;\n                best = Math.max(best, height * (i - left));\n            }\n            stack.push(i);\n        }\n        return best;\n    }\n}",
+    "explanation": "# 柱状图中最大矩形\n\n高度下降时结算被弹出的柱子的可用宽度。尾部补高度 0 清栈，每个下标最多进出各一次。\n\n边界用例覆盖跨柱、相同高度、空数组、递增、零分隔。"
+  }
+}

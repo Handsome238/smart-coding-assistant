@@ -1,98 +1,19 @@
-# 题库导入与验证说明
+# 题库转换与审核
 
-## 1. 工作说明
+仓库根目录执行以下命令。脚本默认处理 P001 至 P030，输出到 scripts/generated。指定 --problem P004 只处理一题，单题调试请搭配 --output-dir 指向单独目录，以免覆盖整批 SQL。
 
-本文档记录 Smart Coding Assistant 项目前六道精选题目的导入过程及验证结果。
+    python -X utf8 scripts/test_prepare_problem_import.py
+    python -X utf8 evaluation/scripts/audit_problem_bank.py --compile-and-run --strict
+    python -X utf8 scripts/prepare_problem_import.py
 
-本阶段由 F 负责，主要完成题库导入文件整理、导入脚本编写、数据库导入以及后端题库读取接口测试。
+实编只针对仓库内可信参考解。生成前先检查命名、类型、输入边界、等长及有序规则。出现错误时逐题打印并返回非零退出码，不覆盖上一轮文件。long 的值和数组元素均用十进制字符串。
 
-## 2. 导入范围
+## 试导入
 
-本次导入共包含六道题目：
+生成的 import-problems.sql 供临时库验证。后端 ProblemImportAndFixesRegressionTest 用 H2 导入并逐题查询详情，验证公开样例和重复主键。默认前两例公开，后续例隐藏。运行测试无需操作已有数据库。
 
-| 题目编号 | 题目名称 |
-|---|---|
-| P001 | 数组最大值 |
-| P002 | 正数计数 |
-| P003 | 回文判断 |
-| P004 | 二分查找 |
-| P005 | 有序数组去重计数 |
-| P006 | 爬楼梯 |
+## 发布
 
-题目版本均为 1，测试版本均为 1。
+发布前人工核验题意、约束、参考解、难度、用例和可见性。核验后更新 publicationStatus 为 REVIEWED，使用 --confirm-constraints 重新生成。需要启用 P001 和 P004 的搜索时，另加 --reviewed-search。脚本会拒绝把未审核的反例策略写为可信依据。普通预览不含审核授权。
 
-## 3. 导入文件结构
-
-- `problem-bank/`：存放题目源文件及导入模板。
-- `scripts/prepare_problem_import.py`：题库导入数据生成脚本。
-- `scripts/generated/`：存放生成的题目 payload 和 SQL 文件。
-- `scripts/generated/import-problems.sql`：数据库导入 SQL。
-
-## 4. 导入流程
-
-1. 准备 P001–P006 的题目源文件。
-2. 运行 `prepare_problem_import.py`，生成题目导入数据。
-3. 检查生成的 payload 和 SQL 文件。
-4. 启动后端，使 Flyway 完成数据库初始化。
-5. 使用 H2 RunScript 执行 `import-problems.sql`。
-6. 查询 `published_problem` 表，确认六道题成功写入。
-
-注意：导入 SQL 使用普通 INSERT，相同题目版本重复导入可能产生主键冲突。重新导入前应先检查数据库记录。
-
-## 5. 接口验证结果
-
-### 5.1 题目列表接口
-
-请求：
-
-`GET /api/problems`
-
-验证结果：
-
-- 返回状态：OK
-- 返回题目数量：6
-- 题目编号：P001–P006
-- 题目版本：均为 1
-- 分页状态：hasMore=false
-
-### 5.2 题目详情接口
-
-请求：
-
-`GET /api/problems/{id}?language=java`
-
-对 P001–P006 逐一测试，结果如下：
-
-| 检查项目 | 测试结果 |
-|---|---|
-| 题目详情读取 | 全部通过 |
-| Java 代码模板 | 全部正常返回 |
-| 公开样例 | 每题返回 2 个 |
-| HTTP 状态码 | 全部为 200 |
-| 业务状态 | 全部为 OK |
-
-### 5.3 特殊题目检查
-
-P004（二分查找）：
-
-- 数组按非递减顺序排列。
-- 允许存在重复元素。
-- 目标值存在时返回第一次出现的位置。
-- 未发现严格递增约束。
-
-## 6. 当前限制与后续工作
-
-目前题库导入和读取接口验证已经完成。
-
-由于 Java Runner 尚未实现，当前 `run`、`judge` 等能力仍为 false，因此暂时无法开展参考答案批量运行验证。
-
-后续工作：
-
-1. 检查题目详情接口的数据暴露情况。
-2. 完成用户完整流程测试。
-3. Java Runner 实现后，批量验证六道题的参考答案。
-4. 在另一台电脑上进行部署复现测试。
-
-## 7. 阶段性结论
-
-P001–P006 已成功导入本地 H2 数据库，题目列表接口和六道题详情接口均已通过测试。本阶段题库导入与读取验证工作完成。
+用目标环境数据库客户端在事务内执行核验后的 INSERT 脚本。已有 P001 至 P006 的库不要重复导入相同版本，使用新库试跑，正式库按题号分批导入并递增变更题目版本。禁止通过覆盖已发布记录修改历史。

@@ -1,0 +1,129 @@
+{
+  "problemId": "P014",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "循环数组最小值",
+    "statement": "非空数组由非递减整数序列循环右移若干位得到，可能包含重复值。返回最小元素。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "nums 长度 1 至 1000，元素范围 Java int 全范围"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "二分查找",
+      "数组"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P014-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          4,
+          5,
+          1,
+          2
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P014-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          -2,
+          1,
+          4
+        ]
+      },
+      "expected": -2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P014-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          0,
+          2
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P014-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(int[] nums) {\n        int lo = 0, hi = nums.length - 1;\n        while (lo < hi) {\n            int mid = (lo + hi) >>> 1;\n            if (nums[mid] < nums[hi]) hi = mid;\n            else if (nums[mid] > nums[hi]) lo = mid + 1;\n            else hi--;\n        }\n        return nums[lo];\n    }\n}",
+    "explanation": "# 循环数组最小值\n\n将中点与右端比较。相等时丢弃一个重复的右端，最坏时间 O(n)。\n\n边界用例覆盖发生旋转、未旋转、重复值、单元素。"
+  }
+}

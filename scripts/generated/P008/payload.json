@@ -1,0 +1,155 @@
+{
+  "problemId": "P008",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "字符串反转",
+    "statement": "给定一个字符串 s，请返回将字符串中字符顺序反转后得到的新字符串。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "String"
+        }
+      ],
+      "returnType": "String"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "s"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "string"
+    },
+    "constraints": [
+      "0 <= s.length() <= 2000",
+      "字符串仅包含可见 ASCII 字符"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "BASIC",
+    "topics": [
+      "字符串",
+      "双指针",
+      "字符处理"
+    ],
+    "template": "public class Solution {\n    public static String solve(String s) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P008-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "hello"
+      },
+      "expected": "olleh",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P008-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "AbCd"
+      },
+      "expected": "dCbA",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P008-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "a1b2"
+      },
+      "expected": "2b1a",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P008-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "hi there"
+      },
+      "expected": "ereht ih",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P008-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "x"
+      },
+      "expected": "x",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P008-T06",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": ""
+      },
+      "expected": "",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P008-T07",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": "aaaa",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P008-T08",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "a,b!"
+      },
+      "expected": "!b,a",
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    /**\n     * 返回字符串反转后的结果。\n     *\n     * @param s 输入字符串\n     * @return 字符顺序反转后的字符串\n     */\n    public static String solve(String s) {\n        return new StringBuilder(s).reverse().toString();\n    }\n}",
+    "explanation": "# P008 字符串反转：验证说明\n\n## 1. 题意与入口检查\n- 输入：字符串 `s`，允许为空。\n- 输出：字符顺序反转后的字符串。\n- 入口：`Solution.solve(String s)`。\n- 约束：字符串仅包含可见 ASCII 字符。\n\n## 2. 参考解思路\n使用 Java 的 `StringBuilder` 构造器创建可变字符串，调用 `reverse()` 反转字符顺序，再转换为 `String` 返回。\n- 时间复杂度：O(n)。\n- 额外空间复杂度：O(n)。\n\n## 3. 测试设计\n| 用例 | 覆盖情况 | 期望结果 |\n|---|---|---|\n| P008-T01 | 普通英文单词 | `olleh` |\n| P008-T02 | 大小写混合 | `dCbA` |\n| P008-T03 | 数字字符 | `2b1a` |\n| P008-T04 | 空格 | `ereht ih` |\n| P008-T05 | 单字符 | `x` |\n| P008-T06 | 空字符串 | 空字符串 |\n| P008-T07 | 所有字符相同 | `aaaa` |\n| P008-T08 | 标点符号 | `!b,a` |\n\n## 4. 已知错误类型\n- 只输出原字符串，没有执行反转。\n- 只反转部分字符，遗漏首尾位置。\n- 将字符排序而不是反转原有顺序。\n- 错误删除空格或标点符号。\n- 对空字符串处理不正确。\n\n## 5. 验证状态\n| 检查项目 | 状态 |\n|---|---|\n| 题意、入口与类型静态检查 | 已完成静态审阅 |\n| 参考算法与题意一致性 | 已完成静态审阅 |\n| 测试用例期望值人工核对 | 已完成人工核对 |\n| Java 编译 | 待实际执行 |\n| 测试用例批量运行 | 待实际执行 |\n| 错误程序/反例执行 | 待验证 |\n| 系统导入兼容性 | 待 F 模块验证 |\n| 发布审核 | 待审核 |\n\n## 6. 说明\n本文件仅记录静态审阅和人工核对结果，不代表已经完成 Java 编译、程序运行或系统导入。实际执行结果应由测试环境补充记录。"
+  }
+}

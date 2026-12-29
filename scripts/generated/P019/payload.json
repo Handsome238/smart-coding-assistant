@@ -1,0 +1,170 @@
+{
+  "problemId": "P019",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "0/1 背包",
+    "statement": "第 i 件物品重 weights[i]，价值 values[i]，每件至多选一次。返回总重量不超过 capacity 的最大总价值。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "knapsack",
+      "parameters": [
+        {
+          "name": "weights",
+          "type": "int[]"
+        },
+        {
+          "name": "values",
+          "type": "int[]"
+        },
+        {
+          "name": "capacity",
+          "type": "int"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "minItems": 0,
+          "maxItems": 30
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "minItems": 0,
+          "maxItems": 30
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "weights",
+        "values",
+        "capacity"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "weights 长度 0 至 30，元素范围 1 至 100",
+      "values 长度 0 至 30，元素范围 0 至 1000",
+      "capacity 为 0 至 200 的整数",
+      "weights 与 values 的长度相同"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "ADVANCED",
+    "topics": [
+      "动态规划",
+      "背包"
+    ],
+    "template": "public class Solution {\n    public static int knapsack(int[] weights, int[] values, int capacity) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n",
+    "equalLength": [
+      [
+        "weights",
+        "values"
+      ]
+    ]
+  },
+  "suite_json": [
+    {
+      "caseId": "P019-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "weights": [
+          2,
+          3,
+          4
+        ],
+        "values": [
+          3,
+          4,
+          5
+        ],
+        "capacity": 5
+      },
+      "expected": 7,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P019-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "weights": [
+          2
+        ],
+        "values": [
+          3
+        ],
+        "capacity": 4
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P019-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "weights": [
+          1
+        ],
+        "values": [
+          100
+        ],
+        "capacity": 0
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P019-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "weights": [],
+        "values": [],
+        "capacity": 5
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int knapsack(int[] weights, int[] values, int capacity) {\n        int[] dp = new int[capacity + 1];\n        for (int i = 0; i < weights.length; i++) {\n            for (int c = capacity; c >= weights[i]; c--) {\n                dp[c] = Math.max(dp[c], dp[c - weights[i]] + values[i]);\n            }\n        }\n        return dp[capacity];\n    }\n}",
+    "explanation": "# 0/1 背包\n\n按容量逆序更新，读取上一轮物品的状态。正序会重复选择同一件物品。时间 O(n × capacity)，空间 O(capacity)。\n\n边界用例覆盖组合优于单件、不可重复、零容量、空物品。"
+  }
+}

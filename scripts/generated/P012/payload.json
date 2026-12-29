@@ -1,0 +1,107 @@
+{
+  "problemId": "P012",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "最长无重复子串",
+    "statement": "求 s 中不含重复字符的连续子串最大长度。长度按 Java char 计，空串返回 0。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "String"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "s"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "s 长度 0 至 2000 个 Unicode 码点"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "滑动窗口",
+      "哈希表"
+    ],
+    "template": "public class Solution {\n    public static int solve(String s) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P012-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "abcabcbb"
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P012-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "abba"
+      },
+      "expected": 2,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P012-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": ""
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P012-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(String s) {\n        Map<Character, Integer> next = new HashMap<>();\n        int start = 0, best = 0;\n        for (int i = 0; i < s.length(); i++) {\n            Integer after = next.put(s.charAt(i), i + 1);\n            if (after != null) start = Math.max(start, after);\n            best = Math.max(best, i - start + 1);\n        }\n        return best;\n    }\n}",
+    "explanation": "# 最长无重复子串\n\n记录上一次出现位置的下一格。窗口左端只前进，避免在 abba 上误算。平均时间 O(n)。\n\n边界用例覆盖窗口收缩、不能回退、空串、全部相同。"
+  }
+}

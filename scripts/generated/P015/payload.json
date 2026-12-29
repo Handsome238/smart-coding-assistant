@@ -1,0 +1,139 @@
+{
+  "problemId": "P015",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "下一个更大元素",
+    "statement": "对每个位置，返回右侧第一个严格更大的元素值，不存在时填 -1。结果与 nums 等长。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int[]"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": -2147483648,
+        "maximum": 2147483647
+      }
+    },
+    "constraints": [
+      "nums 长度 0 至 1000，元素范围 Java int 全范围"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "单调栈",
+      "数组"
+    ],
+    "template": "public class Solution {\n    public static int[] solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P015-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          2,
+          1,
+          3,
+          2
+        ]
+      },
+      "expected": [
+        3,
+        3,
+        -1,
+        -1
+      ],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P015-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          1
+        ]
+      },
+      "expected": [
+        -1,
+        -1
+      ],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P015-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": []
+      },
+      "expected": [],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P015-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          -3,
+          0,
+          5
+        ]
+      },
+      "expected": [
+        0,
+        5,
+        -1
+      ],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int[] solve(int[] nums) {\n        int[] out = new int[nums.length];\n        Arrays.fill(out, -1);\n        Deque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) out[stack.pop()] = nums[i];\n            stack.push(i);\n        }\n        return out;\n    }\n}",
+    "explanation": "# 下一个更大元素\n\n存尚未找到答案的下标。每个下标最多入栈、出栈一次，时间 O(n)。\n\n边界用例覆盖交替、相等、空数组、递增。"
+  }
+}

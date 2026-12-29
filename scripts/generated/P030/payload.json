@@ -1,0 +1,138 @@
+{
+  "problemId": "P030",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "两数之和",
+    "statement": "判断是否存在两个不同下标，其对应元素之和等于 target。请用平均 O(n) 时间完成。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "hasTwoSum",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "returnType": "boolean"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "target": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "nums",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "boolean"
+    },
+    "constraints": [
+      "nums 长度 0 至 1000，元素范围 Java int 全范围",
+      "target 为 -2147483648 至 2147483647 的整数"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "哈希表",
+      "数组"
+    ],
+    "template": "public class Solution {\n    public static boolean hasTwoSum(int[] nums, int target) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P030-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          2,
+          7,
+          11,
+          15
+        ],
+        "target": 9
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P030-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          2147483647,
+          1
+        ],
+        "target": -2147483648
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P030-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          3,
+          3
+        ],
+        "target": 6
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P030-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          5
+        ],
+        "target": 10
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static boolean hasTwoSum(int[] nums, int target) {\n        Set<Long> seen = new HashSet<>();\n        for (int x : nums) {\n            if (seen.contains((long) target - x)) return true;\n            seen.add((long) x);\n        }\n        return false;\n    }\n}",
+    "explanation": "# 两数之和\n\n先查补数后插入，保证下标不同。用 long 避免计算补数时溢出。\n\n边界用例覆盖补数、防止溢出、相同值、不能复用。"
+  }
+}

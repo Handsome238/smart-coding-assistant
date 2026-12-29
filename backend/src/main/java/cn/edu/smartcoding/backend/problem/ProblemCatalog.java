@@ -41,12 +41,16 @@ public class ProblemCatalog {
                     }
                 }
             }
-            for (var key : metadata.path("strictlyIncreasing")) {
+            sorted(value,"nonDecreasing",false);
+            sorted(value,"strictlyIncreasing",true);
+        }
+        private void sorted(JsonNode value,String rule,boolean strict) {
+            for (var key : metadata.path(rule)) {
                 var array = value.path(key.asText());
                 if (!array.isArray()) throw bad("input");
                 for (int i=1; i<array.size(); i++) {
-                    if (!array.get(i).isInt() || !array.get(i-1).isInt() || array.get(i).intValue() <= array.get(i-1).intValue())
-                        throw new ApiException(400,"INPUT_INVALID","数组必须严格递增");
+                    if (!array.get(i).isInt() || !array.get(i-1).isInt() || Integer.compare(array.get(i).intValue(),array.get(i-1).intValue()) < (strict ? 1 : 0))
+                        throw new ApiException(400,"INPUT_INVALID",strict ? "数组必须严格递增" : "数组必须非递减");
                 }
             }
         }

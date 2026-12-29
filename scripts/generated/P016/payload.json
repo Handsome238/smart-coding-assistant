@@ -1,0 +1,105 @@
+{
+  "problemId": "P016",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "有效括号",
+    "statement": "仅当所有圆括号、方括号和花括号按正确顺序配对时返回 true。空串合法，其他字符非法。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "String"
+        }
+      ],
+      "returnType": "boolean"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "s"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "boolean"
+    },
+    "constraints": [
+      "s 长度 0 至 2000 个 Unicode 码点"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "栈",
+      "字符串"
+    ],
+    "template": "public class Solution {\n    public static boolean solve(String s) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P016-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "([]){}"
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P016-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "s": "([)]"
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P016-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": "("
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P016-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "s": ""
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static boolean solve(String s) {\n        Deque<Character> stack = new ArrayDeque<>();\n        for (char c : s.toCharArray()) {\n            int i = \"([{\".indexOf(c);\n            if (i >= 0) stack.push(\")]}\".charAt(i));\n            else if (stack.isEmpty() || stack.pop() != c) return false;\n        }\n        return stack.isEmpty();\n    }\n}",
+    "explanation": "# 有效括号\n\n栈中记录待匹配的右括号，遇到闭括号就与栈顶比较。时间 O(n)。\n\n边界用例覆盖嵌套、交叉、未闭合、空串。"
+  }
+}

@@ -21,7 +21,9 @@
       "type": "object",
       "properties": {
         "s": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
         }
       },
       "required": [
@@ -33,10 +35,10 @@
       "type": "boolean"
     },
     "constraints": [
-      "1 <= s.length() <= 100000",
+      "1 <= s.length() <= 2000",
       "s 仅包含小写英文字母 a-z"
     ],
-    "constraintsConfirmed": true,
+    "constraintsConfirmed": false,
     "constraintSchema": null
   },
   "metadata_json": {
@@ -46,7 +48,7 @@
       "双指针",
       "条件判断"
     ],
-    "template": "class Solution {\n    public static boolean solve(String s) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+    "template": "public class Solution {\n    public static boolean solve(String s) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
   },
   "suite_json": [
     {

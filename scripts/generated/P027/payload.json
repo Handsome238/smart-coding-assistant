@@ -1,0 +1,117 @@
+{
+  "problemId": "P027",
+  "problemVersion": 1,
+  "testVersion": 1,
+  "definition_json": {
+    "title": "判断是否为素数",
+    "statement": "给定非负整数 n，判断它是不是素数。0 和 1 均不属于素数。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "isPrime",
+      "parameters": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returnType": "boolean"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "boolean"
+    },
+    "constraints": [
+      "n 为 0 至 1000000 的整数"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "数学",
+      "循环与整除判断"
+    ],
+    "template": "public class Solution {\n    public static boolean isPrime(int n) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P027-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "n": 2
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P027-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "n": 1
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P027-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "n": 17
+      },
+      "expected": true,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P027-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "n": 21
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P027-T05",
+      "visibility": "HIDDEN",
+      "input": {
+        "n": 0
+      },
+      "expected": false,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "public class Solution {\n    public static boolean isPrime(int n) {\n        if (n < 2) return false;\n                for (int i = 2; i <= n / i; i++) if (n % i == 0) return false;\n                return true;\n    }\n}",
+    "explanation": "# P027 判断是否为素数——参考解验证记录\n\n## 1. 基本信息\n\n- 题号：P027\n- 题目名称：判断是否为素数\n- 难度：核心\n- 题目版本：1\n- 测试版本：1\n- 发布状态：`DRAFT`\n- 反例生成：关闭（`counterexampleEnabled=false`）\n\n## 2. 题意与入口检查\n\n题目要求：给定整数 n，若 n 是素数返回 true，否则返回 false。保证 0 <= n <= 1000000000。\n\n- Java 类：`Solution`\n- 方法：`isPrime`\n- 参数：`int n`\n- 返回类型：`boolean`\n\n## 3. 参考算法说明\n\n参考实现采用数学相关的循环与整除判断方法。实现直接对应题目定义，未引入额外输入输出格式。\n\n## 4. 候选固定测试用例\n\n`cases.json` 当前包含 5 条人工设计的候选用例，用于覆盖常见输入、边界情况及典型分支。\n\n| 用例 | 场景 | 预期结果 |\n|---|---|---|\n| P027-T01 | 候选测试场景1 | `true` |\n| P027-T02 | 候选测试场景2 | `false` |\n| P027-T03 | 候选测试场景3 | `true` |\n| P027-T04 | 候选测试场景4 | `false` |\n| P027-T05 | 候选测试场景5 | `false` |\n\n## 5. 验证状态\n\n| 检查项目 | 状态 | 说明 |\n|---|---|---|\n| 题意与入口定义 | 已完成（文档层面） | 仍需与项目题库规范核对 |\n| Java 参考解编写 | 已完成（源码层面） | 未实际编译运行 |\n| 固定测试数据设计 | 已完成（候选数据） | 未由项目导入工具验证 |\n| 正常与边界用例执行 | 待验证 | 尚无 Runner 执行证据 |\n| 导入工具兼容性 | 待验证 | 需按实际 schema 确认 |\n| 发布审核 | 未进行 | 保持 `DRAFT` |\n\n## 6. 交接说明\n\n本文件记录的是源码审阅和测试设计，不代表测试已通过。实际编译、运行、导入及发布审核完成后，需将命令、环境、实际输出和结果补充到本文件。"
+  }
+}

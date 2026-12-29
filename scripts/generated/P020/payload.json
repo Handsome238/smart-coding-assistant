@@ -1,0 +1,161 @@
+{
+  "problemId": "P020",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "合并两个有序数组",
+    "statement": "给定两个非递减整数数组 a 和 b，返回包含全部元素的非递减新数组。保留重复值。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "b",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int[]"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "b": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": -2147483648,
+        "maximum": 2147483647
+      }
+    },
+    "constraints": [
+      "a 长度 0 至 1000，元素范围 Java int 全范围",
+      "b 长度 0 至 1000，元素范围 Java int 全范围"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "双指针",
+      "归并"
+    ],
+    "template": "public class Solution {\n    public static int[] solve(int[] a, int[] b) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n",
+    "nonDecreasing": [
+      "a",
+      "b"
+    ]
+  },
+  "suite_json": [
+    {
+      "caseId": "P020-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "a": [
+          1,
+          4
+        ],
+        "b": [
+          2,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P020-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "a": [
+          0
+        ],
+        "b": [
+          0
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P020-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "a": [],
+        "b": [
+          -2
+        ]
+      },
+      "expected": [
+        -2
+      ],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P020-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "a": [],
+        "b": []
+      },
+      "expected": [],
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int[] solve(int[] a, int[] b) {\n        int[] out = new int[a.length + b.length];\n        int i = 0, j = 0;\n        for (int k = 0; k < out.length; k++) {\n            out[k] = j == b.length || (i < a.length && a[i] <= b[j]) ? a[i++] : b[j++];\n        }\n        return out;\n    }\n}",
+    "explanation": "# 合并两个有序数组\n\n每次选剩余部分的较小首项。两个指针总共移动 n+m 次。\n\n边界用例覆盖交错、相等、左空、全空。"
+  }
+}

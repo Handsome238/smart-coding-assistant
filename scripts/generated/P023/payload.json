@@ -1,0 +1,128 @@
+{
+  "problemId": "P023",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "最少跳跃次数",
+    "statement": "从下标 0 出发，在位置 i 可向左或向右恰好跳 nums[i] 格，不可越界。返回到最后位置的最少跳数，不可达返回 -1。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "nums"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "nums 长度 1 至 1000，元素范围 0 至 1000"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "ADVANCED",
+    "topics": [
+      "图",
+      "BFS",
+      "最短路"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] nums) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P023-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          2,
+          3,
+          1,
+          0,
+          0
+        ]
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P023-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          0,
+          1
+        ]
+      },
+      "expected": -1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P023-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P023-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          2,
+          1,
+          0
+        ]
+      },
+      "expected": 1,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(int[] nums) {\n        int[] dist = new int[nums.length];\n        Arrays.fill(dist, -1);\n        Queue<Integer> q = new ArrayDeque<>();\n        q.add(0);\n        dist[0] = 0;\n        while (!q.isEmpty()) {\n            int i = q.remove();\n            if (i == nums.length - 1) return dist[i];\n            for (int j : new int[]{i + nums[i], i - nums[i]}) {\n                if (j >= 0 && j < nums.length && dist[j] < 0) {\n                    dist[j] = dist[i] + 1;\n                    q.add(j);\n                }\n            }\n        }\n        return -1;\n    }\n}",
+    "explanation": "# 最少跳跃次数\n\n将下标作为顶点，每条边代价为一。首次入队时确定距离并标记，防止循环。时间和空间 O(n)。\n\n边界用例覆盖需要回跳、自环、起点即终点、直接到达。"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "problemId": "P013",
+  "problemVersion": 2,
+  "testVersion": 2,
+  "definition_json": {
+    "title": "和为 k 的连续子数组数量",
+    "statement": "统计元素和等于 k 的非空连续子数组数量。不同起止下标分别计数，允许负数。",
+    "entrySpec": {
+      "mode": "JAVA_METHOD",
+      "className": "Solution",
+      "methodName": "solve",
+      "parameters": [
+        {
+          "name": "nums",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returnType": "int"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nums": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -1000000,
+            "maximum": 1000000
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "k": {
+          "type": "integer",
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "nums",
+        "k"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "constraints": [
+      "nums 长度 0 至 1000，元素范围 -1000000 至 1000000",
+      "k 为 -1000000000 至 1000000000 的整数"
+    ],
+    "constraintsConfirmed": false,
+    "constraintSchema": null
+  },
+  "metadata_json": {
+    "difficulty": "CORE",
+    "topics": [
+      "前缀和",
+      "哈希表"
+    ],
+    "template": "public class Solution {\n    public static int solve(int[] nums, int k) {\n        // TODO: 在此实现算法\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}\n"
+  },
+  "suite_json": [
+    {
+      "caseId": "P013-T01",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          1,
+          -1,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P013-T02",
+      "visibility": "PUBLIC",
+      "input": {
+        "nums": [
+          0,
+          0
+        ],
+        "k": 0
+      },
+      "expected": 3,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P013-T03",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [
+          1,
+          2
+        ],
+        "k": 5
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    },
+    {
+      "caseId": "P013-T04",
+      "visibility": "HIDDEN",
+      "input": {
+        "nums": [],
+        "k": 0
+      },
+      "expected": 0,
+      "comparator": {
+        "type": "EXACT_JSON",
+        "ignoreOneFinalNewline": false
+      }
+    }
+  ],
+  "reference_json": {
+    "source": "import java.util.*;\n\npublic class Solution {\n    public static int solve(int[] nums, int k) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        freq.put(0, 1);\n        int prefix = 0, total = 0;\n        for (int x : nums) {\n            prefix += x;\n            total += freq.getOrDefault(prefix - k, 0);\n            freq.merge(prefix, 1, Integer::sum);\n        }\n        return total;\n    }\n}",
+    "explanation": "# 和为 k 的连续子数组数量\n\n在更新频数前统计 prefix-k 的出现次数，初始空前缀记一次。平均时间和额外空间均为 O(n)。\n\n边界用例覆盖负数与重叠、重复前缀、无解、空数组。"
+  }
+}
