@@ -489,6 +489,9 @@ def prepare_one(
                                 for a, b in zip(arrays[0], arrays[0][1:]))
                 require(valid, f"{case['caseId']} 违反 {rule}")
         metadata[rule] = groups
+    if confirm_constraints:
+        require(problem.get("publicationStatus") == "REVIEWED",
+                f"{problem_id} 尚未人工审核，不能生成确认版。")
     if reviewed_search and problem.get("counterexampleStrategy"):
         require(confirm_constraints and problem.get("publicationStatus") == "REVIEWED"
                 and problem_id in {"P001","P004"} and problem["counterexampleStrategy"] == "array-v1",

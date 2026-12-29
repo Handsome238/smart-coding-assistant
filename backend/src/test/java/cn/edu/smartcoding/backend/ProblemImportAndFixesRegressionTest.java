@@ -326,9 +326,9 @@ class ProblemImportAndFixesRegressionTest extends WorkspaceRequests {
         request(get("/api/" + path + "/extractions?draftRevision=3"), 404);
     }
 
-    // F handoff check — execute real scripts/generated/import-problems.sql and verify P001-P006 API + zero hidden leak.
+    // F handoff check — execute real scripts/generated/import-problems.sql and verify P001-P030 API + zero hidden leak.
     @Test
-    void importedFirstSixProblemsExposeOnlyPublicSamplesAndRejectDuplicateImport() throws Exception {
+    void previewAllThirtyProblemsWithoutFormalJudgingAndRejectDuplicateImport() throws Exception {
         Path sql = repoRoot().resolve("scripts/generated/import-problems.sql").normalize();
         assertThat(sql).isRegularFile();
         var encodedSql = new EncodedResource(new FileSystemResource(sql), StandardCharsets.UTF_8);
@@ -341,6 +341,7 @@ class ProblemImportAndFixesRegressionTest extends WorkspaceRequests {
         for (int i=1;i<=30;i++) {
             String id="P%03d".formatted(i);
             var detail=read("problems/"+id+"?language=java");
+            assertThat(detail.at("/capabilities/judge").booleanValue()).isFalse();
             assertThat(detail.path("examples")).as(id).hasSize(2);
             assertThat(detail.path("template").asText()).startsWith("public class Solution");
             assertThat(detail.has("reference") || detail.has("cases")).isFalse();

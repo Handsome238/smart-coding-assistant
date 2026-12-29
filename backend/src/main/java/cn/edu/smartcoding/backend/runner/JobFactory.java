@@ -67,6 +67,8 @@ public class JobFactory {
         boolean curated = binding.problem()!=null;
         if (binding.definition()==null || curated == scope.equals("USER_TESTS")) throw unsupported();
         var def = binding.definition();
+        // Preview imports have no verified answers and must never produce a reviewed verdict.
+        if (curated && !Boolean.TRUE.equals(def.constraintsConfirmed())) throw unsupported();
         var suite = context(sub).put("suiteId",uid("suite"));
         suite.set("inputSchema",def.inputSchema());
         suite.set("outputSchema",def.outputSchema());

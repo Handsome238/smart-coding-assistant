@@ -35,7 +35,8 @@ public class ProblemController {
         var result = select(p.metadata(),"difficulty topics").put("id",p.id()).put("version",p.version())
                 .put("title",p.definition().title());
         result.putArray("languages").add("java");
-        result.putObject("capabilities").put("run",runner.available()).put("judge",runner.available() && !p.cases().isEmpty())
+        result.putObject("capabilities").put("run",runner.available()).put("judge",runner.available() && !p.cases().isEmpty()
+                        && Boolean.TRUE.equals(p.definition().constraintsConfirmed()))
                 .put("trace",runner.traceAvailable()).put("prediction",false).put("counterexample",search.strategy(p).isPresent());
         return result;
     }

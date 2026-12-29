@@ -51,6 +51,7 @@ def write_problem(
     problem_dir.mkdir(parents=True)
     problem = {
         "id": problem_id,
+        "publicationStatus": "REVIEWED",
         "title": "求和",
         "statement": "给定整数数组，返回元素之和。",
         "problemVersion": 1,
@@ -262,6 +263,16 @@ class ValidateCaseTypesTests(unittest.TestCase):
 
 
 class PrepareOneIntegrationTests(unittest.TestCase):
+    def test_no_confirmation_for_drafts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = write_problem(Path(tmp), "P900", long_entry(), {"cases": [long_case()]})
+            spec = folder / "problem.json"
+            draft = json.loads(spec.read_text(encoding="utf8"))
+            draft["publicationStatus"] = "DRAFT"
+            spec.write_text(json.dumps(draft), encoding="utf8")
+            with self.assertRaisesRegex(ppi.ImportPreparationError, "尚未人工审核"):
+                ppi.prepare_one(folder, 1, "BASIC", True)
+
     def test_prepare_one_public_template_long_schema_and_public_samples(self):
         with tempfile.TemporaryDirectory() as tmp:
             problem_dir = write_problem(
