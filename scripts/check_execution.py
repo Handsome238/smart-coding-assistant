@@ -1,4 +1,4 @@
-"""Exercise two packaged services with a throwaway in-memory H2 database and one reviewed test fixture."""
+"""Exercise two packaged services with a throwaway in-memory H2 database and 30 isolated test fixtures."""
 from contextlib import contextmanager
 import json
 import os
@@ -42,19 +42,32 @@ def port():
 
 
 def fixture(folder):
-    # Approval applies only to this isolated test database, never to the repository payload.
-    p = json.loads((ROOT / "scripts/generated/P001/payload.json").read_text(encoding="utf8"))
-    p["definition_json"]["constraintsConfirmed"] = True
-    p["metadata_json"].update(
-        strategySet="array-v1",
-        oracle=dict(oracleId="fixture", oracleVersion=1, oracleType="REVIEWED_REFERENCE", oracleStatus="REVIEWED"),
-        inputDomain=dict(sourceType="CURATED", resourceId="P001", resourceVersion=1, constraintVersion=1))
-    cols = ["definition_json", "metadata_json", "suite_json", "reference_json"]
-    strings = ["'" + json.dumps(p[k], ensure_ascii=False).replace("'", "''") + "'" for k in cols]
-    sql = "INSERT INTO published_problem (problem_id,problem_version,test_version," + ",".join(cols)
-    sql += ") VALUES ('P001',1,1," + ",".join(strings) + ");\n"
-    (folder / "V900__test_fixture.sql").write_text(sql, encoding="utf8")
-    return p["reference_json"]["source"]
+    # These test doubles only exist in the throwaway H2 migration. Never write
+    # approvals back to source files or to an operator's configured database.
+    rows = []
+    solution = None
+    for i in range(1, 31):
+        key = f"P{i:03d}"
+        p = json.loads((ROOT / f"scripts/generated/{key}/payload.json").read_text(encoding="utf8"))
+        version = p["problemVersion"]
+        check(p["problemId"] == key, "problem ID mismatch")
+        if i == 1:
+            solution = p["reference_json"]["source"]
+        p["definition_json"]["constraintsConfirmed"] = True
+        if key in {"P001", "P004"}:
+            p["metadata_json"].update(
+                strategySet="array-v1",
+                oracle=dict(oracleId="fixture-" + key, oracleVersion=version,
+                            oracleType="REVIEWED_REFERENCE", oracleStatus="REVIEWED"),
+                inputDomain=dict(sourceType="CURATED", resourceId=key,
+                                 resourceVersion=version, constraintVersion=version))
+        cols = ["definition_json", "metadata_json", "suite_json", "reference_json"]
+        strings = ["'" + json.dumps(p[k], ensure_ascii=False).replace("'", "''") + "'" for k in cols]
+        sql = "INSERT INTO published_problem (problem_id,problem_version,test_version," + ",".join(cols)
+        sql += f") VALUES ('{key}',{version},{p['testVersion']}," + ",".join(strings) + ");"
+        rows.append(sql)
+    (folder / "V900__test_fixture.sql").write_text("\n".join(rows), encoding="utf8")
+    return solution
 
 
 @contextmanager
@@ -106,6 +119,9 @@ def exercise(base, solution):
         raise RuntimeError("execution timed out")
 
     auth["Authorization"] = "Bearer " + api("sessions", {"displayName": "smoke"})["accessToken"]
+    items = api("problems?limit=100")["items"]
+    check(len(items) == 30 and all(x["capabilities"]["judge"] for x in items), "fixture catalog")
+    check({x["id"] for x in items if x["capabilities"]["counterexample"]} == {"P001", "P004"}, "search scope")
     detail = api("problems/P001?language=java")
     ctx = dict(language="java", sourceType="CURATED", problemId="P001", problemVersion=1, testVersion=1,
                exerciseId=None, exerciseVersion=None, entrySpec=detail["entrySpec"])
@@ -165,7 +181,8 @@ def exercise(base, solution):
     print("PASS reproducible counterexample", result["input"], result["shrink"])
 
 
-def main():
+@contextmanager
+def services(model_port=None):
     with tempfile.TemporaryDirectory() as td:
         folder = Path(td)
         source = fixture(folder)
@@ -180,8 +197,16 @@ def main():
                    MODEL_PROMPT_VERSION="v0", SPRING_PROFILES_ACTIVE="dev",
                    SPRING_DATASOURCE_URL="jdbc:h2:mem:execution;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
                    SPRING_FLYWAY_LOCATIONS="classpath:db/migration,filesystem:" + folder.as_posix())
+        if model_port:
+            env.update(MODEL_ENABLED="true", MODEL_NAME="offline-fixture", MODEL_PROMPT_VERSION="v3",
+                       MODEL_BASE_URL=f"http://127.0.0.1:{int(model_port)}", MODEL_API_KEY="local-fixture-only")
         with service("runner-java", url, env), service("backend", base, env):
-            exercise(base, source)
+            yield base, source
+
+
+def main():
+    with services() as (base, source):
+        exercise(base, source)
 
 
 if __name__ == "__main__":
