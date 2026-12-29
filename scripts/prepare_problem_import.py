@@ -17,6 +17,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -348,12 +349,19 @@ def compact_json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
+def review_digest(folder: Path) -> str:
+    sources = {name: read_text(folder / name) for name in
+               ("problem.json", "Solution.java", "cases.json", "verification.md")}
+    return hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
+
+
 def prepare_one(
     problem_dir: Path,
     public_count: int,
     default_difficulty: str,
     confirm_constraints: bool,
     reviewed_search: bool = False,
+    approvals: dict | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     problem_id = problem_dir.name
     warnings: list[str] = []
@@ -489,11 +497,20 @@ def prepare_one(
                                 for a, b in zip(arrays[0], arrays[0][1:]))
                 require(valid, f"{case['caseId']} 违反 {rule}")
         metadata[rule] = groups
+    reviewed = problem.get("publicationStatus") == "REVIEWED"
+    if approvals is not None:
+        reviewer = approvals.get("reviewer")
+        records = approvals.get("approved")
+        require(confirm_constraints and public_count == 2 and isinstance(reviewer, str)
+                and 0 < len(reviewer.strip()) <= 100 and isinstance(records, dict)
+                and records.get(problem_id) == review_digest(problem_dir),
+                f"{problem_id} 缺少审核记录或内容已变更，请按当前版本重新核对。")
+        metadata["review"] = {"reviewer": reviewer.strip(), "digest": records[problem_id]}
+        reviewed = True
     if confirm_constraints:
-        require(problem.get("publicationStatus") == "REVIEWED",
-                f"{problem_id} 尚未人工审核，不能生成确认版。")
+        require(reviewed, f"{problem_id} 尚未人工审核，不能生成确认版。")
     if reviewed_search and problem.get("counterexampleStrategy"):
-        require(confirm_constraints and problem.get("publicationStatus") == "REVIEWED"
+        require(confirm_constraints and reviewed
                 and problem_id in {"P001","P004"} and problem["counterexampleStrategy"] == "array-v1",
                 f"{problem_id} 缺少人工审核、约束确认或匹配的反例策略")
         metadata.update(strategySet="array-v1",
@@ -549,7 +566,18 @@ def main() -> int:
                         help="确认题目约束已人工复核；否则 constraintsConfirmed=false。")
     parser.add_argument("--reviewed-search", action="store_true",
                         help="仅为已人工审核并确认约束的策略题开启反例搜索。")
+    parser.add_argument("--review-file", type=Path, help="使用题库审核页导出的本批签认记录。")
     args = parser.parse_args()
+    approvals = None
+    if args.review_file:
+        if not args.review_file.is_file() or not args.confirm_constraints:
+            parser.error("审核记录需要已存在的文件及 --confirm-constraints")
+        try:
+            approvals = json.loads(args.review_file.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            parser.error("无法读取审核记录")
+        if not isinstance(approvals, dict):
+            parser.error("审核记录须为 JSON 对象")
     if args.problem and not re.fullmatch(r"P[0-9]{3}", args.problem):
         parser.error("--problem 格式为 P 加三位数字")
 
@@ -576,6 +604,7 @@ def main() -> int:
                 default_difficulty=args.difficulty,
                 confirm_constraints=args.confirm_constraints,
                 reviewed_search=args.reviewed_search,
+                approvals=approvals,
             )
             prepared.append(payload)
             all_warnings.extend(warnings)
@@ -599,7 +628,8 @@ def main() -> int:
         )
 
     sql_lines = [
-        "-- REVIEW ONLY: 本文件由 prepare_problem_import.py 生成。",
+        ("-- 已确认约束的题库发布包，需在事务中导入。" if args.confirm_constraints
+         else "-- REVIEW ONLY: 本文件由 prepare_problem_import.py 生成。"),
         "-- 执行前请确认题目内容、难度、PUBLIC/HIDDEN 划分、参考答案和约束均已审核。",
         "-- 使用普通 INSERT；若相同 (problem_id, problem_version) 已存在，数据库会报主键冲突。",
         "",

@@ -263,6 +263,25 @@ class ValidateCaseTypesTests(unittest.TestCase):
 
 
 class PrepareOneIntegrationTests(unittest.TestCase):
+    def test_review_form_binds_all_four_files_and_visibility(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = write_problem(Path(tmp), "P900", long_entry(), {"cases": [long_case()]})
+            spec = folder / "problem.json"
+            draft = json.loads(spec.read_text(encoding="utf8"))
+            draft["publicationStatus"] = "DRAFT"
+            spec.write_text(json.dumps(draft), encoding="utf8")
+            record = dict(reviewer="fixture", approved={"P900": ppi.review_digest(folder)})
+            payload, _ = ppi.prepare_one(folder, 2, "BASIC", True, approvals=record)
+            self.assertTrue(payload["definition_json"]["constraintsConfirmed"])
+            for bad in ({}, dict(record, reviewer=" "), dict(record, approved={})):
+                with self.assertRaises(ppi.ImportPreparationError):
+                    ppi.prepare_one(folder, 2, "BASIC", True, approvals=bad)
+            with self.assertRaises(ppi.ImportPreparationError):
+                ppi.prepare_one(folder, 1, "BASIC", True, approvals=record)
+            (folder / "verification.md").write_text("changed", encoding="utf8")
+            with self.assertRaises(ppi.ImportPreparationError):
+                ppi.prepare_one(folder, 2, "BASIC", True, approvals=record)
+
     def test_no_confirmation_for_drafts(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = write_problem(Path(tmp), "P900", long_entry(), {"cases": [long_case()]})
