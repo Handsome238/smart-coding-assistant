@@ -23,9 +23,14 @@ public class Counterexamples {
     private final List<CounterexampleStrategy> strategies;
     private final AppProperties config;
     private final RunnerClient runner;
+    private final ProblemCatalog catalog;
+    private final String version;
 
     public Counterexamples(WorkspaceStore store, Contexts contexts, CodeService codes, TaskEngine engine,
-                           List<CounterexampleStrategy> strategies, AppProperties config, RunnerClient runner) {
+                           List<CounterexampleStrategy> strategies, AppProperties config, RunnerClient runner,
+                           ProblemCatalog catalog, @org.springframework.beans.factory.annotation.Value("${app.runner.version:java-21-r1}") String version) {
+        this.catalog=catalog;
+        this.version=version;
         this.store=store; this.contexts=contexts; this.codes=codes; this.engine=engine;
         this.strategies=strategies; this.config=config; this.runner=runner;
     }
@@ -34,7 +39,10 @@ public class Counterexamples {
                 || !"REVIEWED_REFERENCE".equals(p.metadata().at("/oracle/oracleType").asText())) return Optional.empty();
         return strategies.stream().filter(s -> s.name().equals(p.metadata().path("strategySet").asText()) && s.supports(p)).findFirst();
     }
-    public boolean available() { return runner.available() && !strategies.isEmpty(); }
+    public boolean available() {
+        return runner.available() && !strategies.isEmpty() &&
+                catalog.published().stream().anyMatch(key -> strategy(catalog.read(key,null)).isPresent());
+    }
 
     @PostMapping("/api/submissions/{key}/counterexamples")
     @ResponseStatus(HttpStatus.ACCEPTED)
@@ -68,11 +76,16 @@ public class Counterexamples {
                     var evidence=select(sub,CONTEXT+" submissionId codeHash").put("taskId",task).put("evidenceId",ev)
                             .put("toolName","searchCounterexample").put("toolStatus","SUCCESS").put("truncated",false)
                             .put("durationMs",(System.nanoTime()-start)/1000000).putNull("error")
-                            .put("verdict",verdict).putNull("runnerVersion");
+                            .put("verdict",verdict).put("runnerVersion",version);
                     evidence.set("data",data);
+                    var audit=select(sub,CONTEXT+" submissionId codeHash").put("taskId",task).put("seed",seed)
+                            .put("strategySet",strategy.name()).put("comparator","EXACT_JSON").put("evidenceId",ev)
+                            .put("runnerVersion",version);
+                    audit.setAll(select(data,"candidatesTried confirmations shrink stopReason"));
                     return new TaskEngine.Product("EVIDENCE",ev,() -> {
                         if (found) data.set("inputRef",codes.input(user,sub,data.get("input"),"COUNTEREXAMPLE").get("inputRef"));
                         store.insert(user,"evidence",ev,key,"COUNTEREXAMPLE",evidence);
+                        store.insert(user,"tool_call",uid("call"),task,"COUNTEREXAMPLE",audit);
                     });
                 }
             });
