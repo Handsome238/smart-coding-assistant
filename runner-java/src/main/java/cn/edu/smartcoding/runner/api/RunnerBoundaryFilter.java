@@ -64,8 +64,6 @@ public class RunnerBoundaryFilter extends OncePerRequestFilter {
             reject(response, 413, "PAYLOAD_TOO_LARGE", "内部请求正文超过 4 MiB", requestId);
             return;
         }
-        // No execution endpoint reads a body at this stage. A bounded streaming decoder
-        // must replace this header-only early check when task acceptance is implemented.
         chain.doFilter(request, response);
     }
 

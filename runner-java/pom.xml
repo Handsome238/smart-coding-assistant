@@ -11,7 +11,7 @@
   </parent>
   <artifactId>runner-java</artifactId>
   <name>Java execution worker</name>
-  <description>Trusted worker boundary; student-code execution is not enabled yet.</description>
+  <description>Authenticated Java 21 worker with container-isolated execution.</description>
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>

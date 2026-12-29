@@ -109,7 +109,12 @@ public class RunnerClient {
     public boolean cancel(String key) {
         try {
             var body = mapper.createObjectNode().put("attemptId","attempt-1").put("reason","PARENT_TERMINATED");
-            var data = call("/"+id(key)+"/cancel",body,Instant.now().plusSeconds(5));
+            Instant end=Instant.now().plusSeconds(7);
+            var data=call("/"+id(key)+"/cancel",body,end);
+            while ("PENDING".equals(data.path("cleanupState").asText()) && Instant.now().isBefore(end)) {
+                Thread.sleep(100);
+                data=call("/"+id(key),null,end);
+            }
             return key.equals(str(data,"jobId")) && "CLEANED".equals(str(data,"cleanupState"));
         } catch (Exception e) { return false; }
     }

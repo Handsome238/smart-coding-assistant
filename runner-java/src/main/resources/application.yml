@@ -20,4 +20,7 @@ management:
     health:
       show-details: never
 runner:
+  enabled: ${RUNNER_ENABLED:false}
+  trace-enabled: ${RUNNER_TRACE_ENABLED:false}
+  version: ${RUNNER_VERSION:java-21-r1}
   service-token: ${RUNNER_SERVICE_TOKEN:}

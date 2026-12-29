@@ -33,6 +33,9 @@ public class ExecutionService {
                 });
         ObjectNode data;
         ArrayNode events;
+        if (mode.equals("TRACE") && "COMPILE_ERROR".equals(snapshot.path("executionStatus").asText())) {
+            throw new ApiException(409,"COMPILE_ERROR","代码编译失败，先运行编译检查查看诊断。");
+        }
         if (mode.equals("TRACE")) {
             var traceId=job.at("/traceOptions/traceId").asText();
             if (!traceId.equals(snapshot.at("/result/traceId").asText()) || !"NOT_APPLICABLE".equals(str(snapshot,"verdict")))
@@ -46,11 +49,10 @@ public class ExecutionService {
             for (var e : events) {
                 if ("TRUNCATION".equals(e.path("kind").asText())) {
                     truncated=true;
-                    reason=e.path("truncationReason").asText(events.size()>=job.at("/traceOptions/maxEvents").asInt()
-                            ? "EVENT_LIMIT" : "TRACE_DEADLINE");
+                    reason=e.path("truncationReason").asText("TRACE_DEADLINE");
                 } else if (e.path("truncated").asBoolean()) {
                     truncated=true;
-                    reason="VALUE_LIMIT";
+                    reason=e.path("truncationReason").asText("VALUE_LIMIT");
                 }
             }
             data.put("truncated",truncated).put("status",truncated ? "TRUNCATED" : "COMPLETE")
