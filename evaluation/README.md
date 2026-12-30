@@ -14,7 +14,7 @@
 | [backend/.../EvaluationContractRegressionTest.java](../backend/src/test/java/cn/edu/smartcoding/backend/EvaluationContractRegressionTest.java) | E 后端契约测试，使用独立 H2 库和本机 HTTP 桩核对版本、判题、错题、反例、辅导和档案隔离 |
 | [backend/.../ProblemImportAndFixesRegressionTest.java](../backend/src/test/java/cn/edu/smartcoding/backend/ProblemImportAndFixesRegressionTest.java) | E 复验与题包测试，核对 `E-01`/`E-02`/`E-06` 修复、无证据对照模式、真实 `import-problems.sql` 防泄露，以及 `P001`–`P030` 全量 30 题 172 条用例实编批跑 |
 | [runner-java/.../RunnerContractBoundaryTest.java](../runner-java/src/test/java/cn/edu/smartcoding/runner/RunnerContractBoundaryTest.java) | E 执行器契约测试，通过随机端口 HTTP 请求核对四条内部路由、错误响应、请求编号和 4 MiB 上限 |
-| `scripts/` | 案例、样本、评分模板与文档校验（`validate_evaluation.py`），30 题题库契约与实编巡检（`audit_problem_bank.py`），16×3 模型对照采集（`run_model_eval.py`），以及四口径统计汇总（`summarize_results.py`） |
+| `scripts/` | 案例、样本、评分模板与文档校验（`validate_evaluation.py`），30 题题库契约与实编巡检（`audit_problem_bank.py`、`check_release_cases.py`），60 条冻结回归端到端执行（`run_frozen_regression.py`），16×3 模型对照采集（`run_model_eval.py`），以及四口径统计汇总（`summarize_results.py`） |
 | [E-handoff.md](E-handoff.md) | E 部分跨模块交接文档（问题优先速查表、分成员待修清单、实测基线与一键复现命令） |
 | [defects.md](defects.md) | 源码缺陷、跨模块契约差异和复验状态 |
 | [results/](results/README.md) | 本地原始记录与脱敏汇总，生成文件默认由 Git 忽略 |
@@ -32,11 +32,15 @@ python evaluation/scripts/validate_evaluation.py --strict-docs
 # 2. 全量巡检 problem-bank/ 30 题 API 契约并用 JDK 21 真实编译执行全部固定用例（加 --strict 作门禁）
 python evaluation/scripts/audit_problem_bank.py --compile-and-run
 
-# 3. 离线校验 16 条模型对照场景与提问隔离性
+# 3. 校验 60 条冻结回归映射并执行本机非 Docker 端到端回归（生成 evaluation/results/frozen-regression-results.json）
+python evaluation/scripts/run_frozen_regression.py --dry-run
+python evaluation/scripts/run_frozen_regression.py --run --batch-id batch-20261230-e
+
+# 4. 离线校验 16 条模型对照场景与提问隔离性
 python evaluation/scripts/run_model_eval.py --dry-run
 
-# 4. 汇总工程单测与各独立评测记录（可按需传 --model-results evaluation/rubric/model_scoring_template_48.json）
-python evaluation/scripts/summarize_results.py --output-dir evaluation/results
+# 5. 汇总工程单测与各独立评测记录
+python evaluation/scripts/summarize_results.py --regression-results evaluation/results/frozen-regression-results.json --model-results evaluation/rubric/model_scoring_template_48.json --output-dir evaluation/results
 ```
 
 按三组冻结配置执行真实模型对照采集时（每组须按 `docs/A-后端交接.md` 切换 `MODEL_PROMPT_VERSION` 与 `MODEL_EVIDENCE_ENABLED` 并重启后端）：
