@@ -85,7 +85,7 @@ watch(user, () => load(false, true), { immediate: true })
       <div class="pair" v-if="data">
         <section class="card panel">
           <h2>最近活动</h2>
-          <p class="hint">最近 20 条运行与辅导 · 自由代码仅记录活动</p>
+          <p class="hint">最近 20 条运行与辅导 · 自由代码不计入题目完成进度</p>
           <p v-if="!data.recentActivities.length">暂无活动</p>
           <article v-for="a in data.recentActivities" :key="a.taskId" class="history-row">
             <b>{{ a.activityType === 'RUN' ? '运行' : '辅导' }} · {{ label(a) }}</b>
@@ -98,7 +98,7 @@ watch(user, () => load(false, true), { immediate: true })
         </section>
         <section class="card panel">
           <h2>练习进度</h2>
-          <p class="hint">用户测试仅反映已填写的用例。查看审核参考解计为第 4 级提示。</p>
+          <p class="hint">用户测试仅反映已填写的用例。查看参考解计为第 4 级提示。</p>
           <p v-if="!data.recentCompletions.length">暂无完成记录</p>
           <article v-for="a in data.recentCompletions" :key="a.submissionId" class="history-row">
             <b>{{ label(a) }}</b>

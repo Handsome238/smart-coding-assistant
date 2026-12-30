@@ -9,6 +9,9 @@ export interface ProblemQuery {
   limit?: number
   cursor?: string
 }
+export interface ProblemFilter extends Pick<ProblemQuery, 'language' | 'difficulty'> {
+  topic?: string
+}
 export interface ProblemSummary {
   id: string
   version: number
@@ -77,4 +80,30 @@ export const problemApi = {
       throw new ApiError('题目、语言或版本不一致，请重新选择。', 'INVALID_RESPONSE', 200)
     return data
   },
+}
+
+// §3.4 的 topicId 只接受编号。预览题库的 topics 也可能直接给出中文名称。
+export async function searchProblems(
+  token: string,
+  filter: ProblemFilter,
+  cursor?: string,
+): Promise<Page<ProblemSummary>> {
+  const { topic, ...criteria } = filter
+  const name = topic?.trim()
+  if (!name || validId(name)) {
+    return problemApi.list(token, { ...criteria, topicId: name, cursor, limit: 10 })
+  }
+  // 只拉题目摘要，保留服务端的语言、难度和顺序。中间页没有匹配时继续找。
+  const seen = new Set<string>()
+  if (cursor) seen.add(cursor)
+  while (true) {
+    const page = await problemApi.list(token, { ...criteria, cursor, limit: 100 })
+    const items = page.items.filter((item) => item.topics.includes(name))
+    if (!page.hasMore) return { items, hasMore: false, nextCursor: null }
+    if (!page.nextCursor || seen.has(page.nextCursor))
+      throw new ApiError('题库分页信息异常，请重新筛选。', 'INVALID_RESPONSE', 200)
+    if (items.length) return { ...page, items }
+    cursor = page.nextCursor
+    seen.add(cursor)
+  }
 }

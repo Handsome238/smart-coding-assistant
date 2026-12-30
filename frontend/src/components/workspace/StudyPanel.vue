@@ -86,7 +86,7 @@ async function reveal() {
     busy.value ||
     !p.ready ||
     !window.confirm(
-      '查看审核参考解会登记第 4 级提示，此题后续完成方式会标记为查看参考解后完成。确认查看？',
+      '查看参考解会登记第 4 级提示，此题后续完成方式会标记为查看参考解后完成。确认查看？',
     )
   )
     return
@@ -293,7 +293,7 @@ async function result(t: Task) {
         寻找反例
       </button>
       <button v-if="!reference" class="secondary-button" :disabled="busy || !ready" @click="reveal">
-        查看审核参考解
+        查看参考解
       </button>
     </div>
     <details v-if="reference" open>

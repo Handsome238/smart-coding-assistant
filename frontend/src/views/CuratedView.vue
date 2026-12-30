@@ -4,8 +4,9 @@ import { useRoute } from 'vue-router'
 import { session, connectionState, capabilities } from '../state/session'
 import {
   problemApi,
+  searchProblems,
   type ProblemSummary,
-  type ProblemQuery,
+  type ProblemFilter,
   type ProblemDetail,
   type Difficulty,
 } from '../api/problems'
@@ -27,13 +28,12 @@ const active = computed(() => (connectionState.value === 'connected' ? session.v
 const java = computed(() =>
   capabilities.value?.languages.some((lang) => lang.id === 'java' && lang.enabled),
 )
-const filter = computed<ProblemQuery>(() => ({
+const filter = computed<ProblemFilter>(() => ({
   language: language.value || undefined,
   difficulty: difficulty.value || undefined,
-  topicId: topic.value.trim() || undefined,
-  limit: 10,
+  topic: topic.value.trim() || undefined,
 }))
-const applied = ref<ProblemQuery>()
+const applied = ref<ProblemFilter>()
 let generation = 0
 async function load(more = false) {
   const ticket = ++generation
@@ -58,10 +58,11 @@ async function load(more = false) {
         next.value = null
         applied.value = filter.value
       }
-      const page = await problemApi.list(owner.accessToken, {
-        ...applied.value,
-        cursor: next.value ?? undefined,
-      })
+      const page = await searchProblems(
+        owner.accessToken,
+        applied.value ?? filter.value,
+        next.value ?? undefined,
+      )
       if (ticket !== generation) return
       items.value.push(...page.items)
       next.value = page.hasMore ? page.nextCursor : null
@@ -141,10 +142,16 @@ watch(
             </select></label
           >
           <label
-            >知识点编号<input v-model="topic" placeholder="例如 binary-search" maxlength="64"
+            >知识点名称或编号<input
+              v-model="topic"
+              placeholder="完整名称，如数组或 BFS"
+              maxlength="64"
           /></label>
           <button class="primary-button" :disabled="busy">筛选题目</button>
         </form>
+        <p v-if="applied?.topic && !busy && !error && items.length" role="status" class="hint">
+          知识点「{{ applied.topic }}」 · {{ next ? '已加载' : '共' }} {{ items.length }} 道题
+        </p>
         <div v-if="!busy && !error && !items.length" class="empty-content">
           <h2>暂无符合条件的已发布题目</h2>
           <p>请调整筛选条件，或先用自己的题目练习。</p>

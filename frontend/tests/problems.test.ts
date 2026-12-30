@@ -1,5 +1,5 @@
 import { expect, it, vi, afterEach } from 'vitest'
-import { problemApi } from '../src/api/problems'
+import { problemApi, searchProblems } from '../src/api/problems'
 import { freeEntrySpec, mainEntry, methodEntry, codeTemplate } from '../src/state/entry'
 afterEach(() => vi.unstubAllGlobals())
 const response = (data: unknown) =>
@@ -55,4 +55,55 @@ it('C06 三种自由代码入口，片段清空执行字段', () => {
   })
   expect(freeEntrySpec(mainEntry(), false).mode).toBe('JAVA_MAIN')
   expect(freeEntrySpec(method, false).mode).toBe('JAVA_METHOD')
+})
+
+it('C06 中文名称按完整标签匹配，跳过无匹配页，沿用语言、难度和游标', async () => {
+  const item = { id: 'P019', topics: ['动态规划', '背包'] }
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      response({ items: [{ id: 'P001', topics: ['完全背包'] }], hasMore: true, nextCursor: 'a+b' }),
+    )
+    .mockResolvedValueOnce(response({ items: [item], hasMore: true, nextCursor: 'next' }))
+    .mockResolvedValueOnce(
+      response({ items: [{ id: 'P025', topics: ['字符串'] }], hasMore: false, nextCursor: null }),
+    )
+  vi.stubGlobal('fetch', send)
+  const filter = { language: 'java', difficulty: 'ADVANCED', topic: ' 背包 ' } as const
+  const page = await searchProblems('token', filter)
+  expect(page).toEqual({ items: [item], hasMore: true, nextCursor: 'next' })
+  expect(await searchProblems('token', filter, page.nextCursor!)).toEqual({
+    items: [],
+    hasMore: false,
+    nextCursor: null,
+  })
+  expect(send.mock.calls.map(([url]) => url)).toEqual([
+    '/api/problems?language=java&difficulty=ADVANCED&limit=100',
+    '/api/problems?language=java&difficulty=ADVANCED&cursor=a%2Bb&limit=100',
+    '/api/problems?language=java&difficulty=ADVANCED&cursor=next&limit=100',
+  ])
+})
+it('C06 编号和空条件仍用服务端分页，禁止把中文当作 topicId 发送', async () => {
+  const page = { items: [], hasMore: false, nextCursor: null }
+  const send = vi.fn().mockImplementation(() => Promise.resolve(response(page)))
+  vi.stubGlobal('fetch', send)
+  await searchProblems('token', { topic: ' BFS ' })
+  await searchProblems('token', { topic: '  ' }, 'a+b')
+  await expect(problemApi.list('token', { topicId: '数组' })).rejects.toMatchObject({
+    code: 'VALIDATION_ERROR',
+  })
+  expect(send.mock.calls.map(([url]) => url)).toEqual([
+    '/api/problems?topicId=BFS&limit=10',
+    '/api/problems?cursor=a%2Bb&limit=10',
+  ])
+})
+it('C06 跳过空页时拒绝缺少或重复的题库游标', async () => {
+  for (const nextCursor of [null, 'same']) {
+    const send = vi.fn().mockResolvedValue(response({ items: [], hasMore: true, nextCursor }))
+    vi.stubGlobal('fetch', send)
+    await expect(searchProblems('token', { topic: '数组' }, 'same')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    })
+    expect(send).toHaveBeenCalledTimes(1)
+  }
 })
