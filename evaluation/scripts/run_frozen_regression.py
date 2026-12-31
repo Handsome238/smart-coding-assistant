@@ -1,18 +1,9 @@
-"""60 条冻结功能回归（frozen-regression-60.json）端到端 HTTP 执行脚本。
-
-设计原则：
-1. 仅使用 Python 3 标准库，直接启动真实打包的 backend / runner-java JAR 与临时内存 H2 数据库。
-2. 无 Docker 环境只执行 100% 不依赖容器执行器与在线付费模型的冻结用例（22 条）；
-   凡有任一断言需要真实容器判题、反例搜索、JDI 回放或在线模型回复的用例，一律诚实标为 BLOCKED，
-   绝不借桩或模拟执行虚报通过率。
-3. 结束前自动撤销所有测试会话，输出 JSON 不包含任何令牌或密钥，可直接传入
-   evaluation/scripts/summarize_results.py --regression-results 汇总。
-"""
+"""Run the frozen HTTP scenarios against packaged services and disposable H2 databases."""
 
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from datetime import datetime, timezone
 import http.client
 import http.server
@@ -33,6 +24,11 @@ import uuid
 
 sys.dont_write_bytecode = True
 
+if __package__:
+    from . import frozen_cases as extended
+else:
+    import frozen_cases as extended
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 EVALUATION_DIR = SCRIPT_DIR.parent
 ROOT = EVALUATION_DIR.parent
@@ -51,25 +47,14 @@ NON_DOCKER_CASE_IDS = (
     "REG-SEC-02", "REG-SEC-03", "REG-SEC-05", "REG-SEC-06", "REG-SEC-07",
 )
 
-# 3 条需要真实在线大模型响应（不可用本地离线模拟替代）的冻结用例。
-LIVE_MODEL_CASE_IDS = (
-    "REG-CUR-16",
-    "REG-CUS-02",
-    "REG-FREE-03",
-)
-
-# 其余 35 条至少包含一项真实容器执行、反例搜索或 JDI 回放断言，无 Docker 时诚实标 BLOCKED。
-DOCKER_RUNNER_CASE_IDS = (
-    "REG-CUR-01", "REG-CUR-02", "REG-CUR-03", "REG-CUR-04", "REG-CUR-05",
-    "REG-CUR-06", "REG-CUR-07", "REG-CUR-08", "REG-CUR-09", "REG-CUR-10",
-    "REG-CUR-11", "REG-CUR-13",
-    "REG-CUS-05", "REG-CUS-06", "REG-CUS-07", "REG-CUS-08", "REG-CUS-09",
-    "REG-CUS-15", "REG-CUS-16", "REG-CUS-19", "REG-CUS-20",
-    "REG-FREE-01", "REG-FREE-02", "REG-FREE-05", "REG-FREE-07",
-    "REG-CT-01", "REG-CT-02", "REG-CT-03", "REG-CT-05", "REG-CT-06",
-    "REG-CT-07", "REG-CT-08",
-    "REG-SEC-01", "REG-SEC-04", "REG-SEC-08",
-)
+# 依赖允许重叠。先检查运行、版本和工具调用，再检查模型回复。
+LIVE_MODEL_CASE_IDS = frozenset({
+    "REG-CUR-01", "REG-CUR-02", "REG-CUR-04", "REG-CUR-05", "REG-CUR-06", "REG-CUR-07", "REG-CUR-16",
+    "REG-CUS-02", "REG-CUS-05", "REG-CUS-06", "REG-CUS-08", "REG-CUS-09", "REG-CUS-20",
+    "REG-FREE-01", "REG-FREE-02", "REG-FREE-03", "REG-FREE-05",
+})
+MODEL_ONLY = frozenset({"REG-CUS-02", "REG-CUS-09", "REG-FREE-03"})
+DOCKER_RUNNER_CASE_IDS = extended.CASES.keys() - MODEL_ONLY
 
 
 def now_iso() -> str:
@@ -152,7 +137,7 @@ def check(cond: bool, msg: str) -> None:
         raise AssertionError(msg)
 
 
-def write_fixture_sql(folder: Path) -> None:
+def write_fixture_sql(folder: Path, negative_token: str | None = None) -> None:
     """在临时 H2 中导入 30 道预览题及冻结契约所需的精选测试题（绝不写入仓库文件）。"""
     rows = []
     for i in range(1, 31):
@@ -239,21 +224,28 @@ def write_fixture_sql(folder: Path) -> None:
         "explanation": "一维 dp 逆序遍历容量防止重复选取。",
     }
 
-    for pid, d, m, s, r in [
-        ("binary-search-01", bs_def, bs_meta, bs_suite, bs_ref),
-        ("knapsack-01", kp_def, kp_meta, kp_suite, kp_ref),
+    bs_meta.update(strategySet="array-v1",
+                   oracle=dict(oracleId="frozen-binary", oracleVersion=1, oracleType="REVIEWED_REFERENCE",
+                               oracleStatus="REVIEWED"),
+                   inputDomain=dict(sourceType="CURATED", resourceId=extended.BS, resourceVersion=1, constraintVersion=1))
+    if negative_token:
+        rows.extend(extended.failed_evidence_sql(negative_token))
+    for pid, version, d, m, s, r in [
+        *extended.fixtures(bs_def, main_echo_definition()),
+        ("binary-search-01", 1, bs_def, bs_meta, bs_suite, bs_ref),
+        ("knapsack-01", 1, kp_def, kp_meta, kp_suite, kp_ref),
     ]:
         vals = ["'" + json.dumps(obj, ensure_ascii=False).replace("'", "''") + "'" for obj in (d, m, s, r)]
         rows.append(
             "INSERT INTO published_problem (problem_id,problem_version,test_version,"
-            f"definition_json,metadata_json,suite_json,reference_json) VALUES ('{pid}',1,1,{','.join(vals)});"
+            f"definition_json,metadata_json,suite_json,reference_json) VALUES ('{pid}',{version},{version},{','.join(vals)});"
         )
     (folder / "V900__frozen_regression_fixtures.sql").write_text("\n".join(rows), encoding="utf-8")
 
 
 @contextmanager
 def mock_contract_model():
-    """仅用于契约用例（REG-CUS-03 / REG-CUS-10）的确定性回环提取桩，不用于任何模型质量评分。"""
+    """仅用于提取来源契约及重复补测请求，不评判模型质量。"""
     port = free_port()
     extraction_payload = {
         "proposedDefinition": {
@@ -291,8 +283,23 @@ def mock_contract_model():
             pass
 
         def do_POST(self):
-            n = int(self.headers.get("Content-Length", "0"))
-            _ = self.rfile.read(n)
+            if self.headers.get("Transfer-Encoding", "").lower() == "chunked":
+                raw = bytearray()
+                while True:
+                    size = int(self.rfile.readline().split(b";", 1)[0], 16)
+                    if size == 0:
+                        self.rfile.readline()
+                        break
+                    raw.extend(self.rfile.read(size))
+                    self.rfile.read(2)
+            else:
+                raw = self.rfile.read(int(self.headers["Content-Length"]))
+            request = json.loads(raw)
+            prompt = json.loads(request["messages"][-1]["content"])
+            payload = extraction_payload
+            if "submission" in prompt:
+                payload = {"runTests": {"submissionId": prompt["submission"]["submissionId"],
+                                        "testScope": "ALL" if prompt["evidence"] else "SAMPLE"}}
             body = json.dumps(
                 {
                     "id": "chatcmpl-contract",
@@ -301,7 +308,7 @@ def mock_contract_model():
                     "model": "contract-fixture",
                     "choices": [{
                         "index": 0,
-                        "message": {"role": "assistant", "content": json.dumps(extraction_payload, ensure_ascii=False)},
+                        "message": {"role": "assistant", "content": json.dumps(payload, ensure_ascii=False)},
                         "finish_reason": "stop",
                     }],
                     "usage": {"prompt_tokens": 10, "completion_tokens": 20, "total_tokens": 30},
@@ -1129,7 +1136,16 @@ def validate_coverage() -> list[dict]:
     frozen = json.loads(FROZEN_PATH.read_text(encoding="utf-8"))
     cases = frozen["cases"]
     all_ids = [c["caseId"] for c in cases]
-    covered = list(NON_DOCKER_CASE_IDS) + list(DOCKER_RUNNER_CASE_IDS) + list(LIVE_MODEL_CASE_IDS)
+    covered = list(NON_DOCKER_CASE_IDS) + list(extended.CASES)
+    if len(all_ids) != 60 or len(set(all_ids)) != 60:
+        raise RuntimeError("冻结清单应含 60 个唯一编号")
+    if not MODEL_ONLY <= LIVE_MODEL_CASE_IDS <= extended.CASES.keys():
+        raise RuntimeError("模型依赖映射不完整")
+    if len(set(extended.CASES.values())) != 38 or not all(map(callable, extended.CASES.values())):
+        raise RuntimeError("新增场景必须各自绑定可执行函数")
+    for case in cases:
+        if case.get("fixtureRef") and not (ROOT / case["fixtureRef"]).is_file():
+            raise RuntimeError(f"缺少样例 {case['fixtureRef']}")
     if len(covered) != len(set(covered)):
         raise RuntimeError("内部用例分类存在重复 caseId")
     if set(all_ids) != set(covered):
@@ -1139,134 +1155,150 @@ def validate_coverage() -> list[dict]:
     return cases
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="运行 60 条冻结功能回归并生成标准统计记录。")
-    parser.add_argument("--dry-run", action="store_true", help="仅校验 60 条映射完整性，不启动服务。")
-    parser.add_argument("--run", action="store_true", help="启动真实打包的 backend 与 runner-java 执行回归。")
-    parser.add_argument("--java-home", default=None, help="显式指定 JDK 21 安装目录。")
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="输出 regression-results JSON 路径。")
-    parser.add_argument("--batch-id", default=None, help="批次编号，默认按 UTC 日期生成。")
-    args = parser.parse_args()
+def docker_ready():
+    try:
+        return subprocess.run(["docker", "image", "inspect", "smart-coding-jdk:21"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
-    cases = validate_coverage()
-    if args.dry_run or not args.run:
-        print(f"[通过] 冻结回归 60 条映射完整：{len(NON_DOCKER_CASE_IDS)} 条无 Docker 端到端 HTTP + "
-              f"{len(DOCKER_RUNNER_CASE_IDS)} 条需 Docker 执行器 + {len(LIVE_MODEL_CASE_IDS)} 条需在线模型")
-        return 0
 
-    batch_id = args.batch_id or f"frozen-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
-    java_bin = find_java_bin(args.java_home)
+def run_extended(offline, contract, live, proxy, token, docker):
+    results = {}
+    for cid, handler in extended.CASES.items():
+        uses_docker = cid in DOCKER_RUNNER_CASE_IDS
+        uses_live = cid in LIVE_MODEL_CASE_IDS
+        if uses_docker and not docker:
+            results[cid] = dict(status="BLOCKED", blockedReason="REQUIRES_DOCKER_RUNNER",
+                                note="未启用 Docker 或引擎和本地 smart-coding-jdk:21 镜像尚未就绪。")
+            continue
+        if not live and cid in MODEL_ONLY and cid != "REG-CUS-09":
+            results[cid] = dict(status="BLOCKED", blockedReason="REQUIRES_LIVE_MODEL", note="尚未启用在线模型。")
+            continue
+        api = offline
+        if uses_live and live:
+            api = live
+        elif cid == "REG-CUS-09":
+            api = contract
+        proxy.probe = extended.Probe()
+        mode = "DOCKER" if uses_docker else "HTTP"
+        if api is live:
+            mode += "_LIVE_MODEL"
+        if cid == "REG-CUR-16" or api is contract:
+            mode += "_CONTRACT"
+        start = time.monotonic()
+        print(f"  [RUN] {cid} {mode}", flush=True)
+        try:
+            params = (ex101_definition(), main_echo_definition(), token)
+            scenario = extended.Scenario(api, proxy.probe, api is live, *params)
+            if cid == "REG-CUR-16":
+                scenario.contract = extended.Scenario(contract, proxy.probe, False, *params)
+            handler(scenario)
+            if uses_live and not live:
+                raise extended.NeedsModel()
+            results[cid] = dict(status="PASSED", note="场景断言通过")
+        except extended.NeedsModel:
+            results[cid] = dict(status="BLOCKED", blockedReason="REQUIRES_LIVE_MODEL",
+                                note="已完成前置断言，仍需真实模型回复。", prerequisiteChecks="PASSED")
+        except Exception as exc:
+            results[cid] = dict(status="FAILED", note=f"{type(exc).__name__}: {exc}"[:500])
+        finally:
+            proxy.probe.release.set()
+        results[cid].update(mode=mode, runnerJobs=len(proxy.probe.jobs),
+                            durationMs=int((time.monotonic()-start)*1000))
+        print(f"  [{results[cid]['status']}] {cid} {results[cid]['note']}", flush=True)
+    return results
+
+
+def execute(java, docker, model):
     runner_token = secrets.token_hex(24)
+    negative_token = secrets.token_urlsafe(32)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("MODEL_", "APP_MODEL_", "RUNNER_"))}
+    with ExitStack() as stack:
+        folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="e-frozen-reg-")))
+        write_fixture_sql(folder, negative_token)
 
-    with tempfile.TemporaryDirectory(prefix="e-frozen-reg-") as td:
-        sql_dir = Path(td)
-        write_fixture_sql(sql_dir)
-        p_offline = free_port()
-        p_contract = free_port()
-        p_runner_unconf = free_port()
-        p_runner_auth = free_port()
+        def launch(module, config):
+            port = free_port()
+            base = f"http://127.0.0.1:{port}"
+            key = "BACKEND_PORT" if module == "backend" else "RUNNER_PORT"
+            stack.enter_context(start_jar(java, module, base + "/actuator/health",
+                                          {**env, **config, key: str(port)}))
+            return base, port
 
-        base_env = os.environ.copy()
-        flyway_loc = "classpath:db/migration,filesystem:" + sql_dir.as_posix()
+        unconf, _ = launch("runner-java", dict(RUNNER_BIND_ADDRESS="127.0.0.1", RUNNER_SERVICE_TOKEN=""))
+        runner, port = launch("runner-java", dict(RUNNER_BIND_ADDRESS="127.0.0.1", RUNNER_SERVICE_TOKEN=runner_token,
+                                                  RUNNER_ENABLED=str(docker).lower(), RUNNER_TRACE_ENABLED=str(docker).lower()))
+        proxy = stack.enter_context(extended.observe_runner(port))
+        mock_url = stack.enter_context(mock_contract_model())
 
-        env_offline = {
-            **base_env,
-            "SERVER_ADDRESS": "127.0.0.1", "BACKEND_PORT": str(p_offline),
-            "SPRING_PROFILES_ACTIVE": "dev",
-            "SPRING_DATASOURCE_URL": f"jdbc:h2:mem:frozen_off_{p_offline};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-            "SPRING_FLYWAY_LOCATIONS": flyway_loc,
-            "RUNNER_ENABLED": "false", "MODEL_ENABLED": "false", "MODEL_PROMPT_VERSION": "v0",
-        }
-        env_runner_unconf = {
-            **base_env,
-            "RUNNER_BIND_ADDRESS": "127.0.0.1", "RUNNER_PORT": str(p_runner_unconf),
-            "RUNNER_SERVICE_TOKEN": "",
-        }
-        env_runner_auth = {
-            **base_env,
-            "RUNNER_BIND_ADDRESS": "127.0.0.1", "RUNNER_PORT": str(p_runner_auth),
-            "RUNNER_SERVICE_TOKEN": runner_token,
-        }
+        def backend(name, settings):
+            config = dict(SERVER_ADDRESS="127.0.0.1", SPRING_PROFILES_ACTIVE="dev",
+                          SPRING_DATASOURCE_URL=f"jdbc:h2:mem:{name};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
+                          SPRING_FLYWAY_LOCATIONS="classpath:db/migration,filesystem:" + folder.as_posix(),
+                          RUNNER_ENABLED=str(docker).lower(), RUNNER_TRACE_ENABLED=str(docker).lower(),
+                          RUNNER_SERVICE_TOKEN=runner_token, RUNNER_BASE_URL=f"http://127.0.0.1:{proxy.server_port}",
+                          MODEL_ENABLED=str(bool(settings)).lower(), MODEL_PROMPT_VERSION="v3",
+                          MODEL_EVIDENCE_ENABLED="true")
+            config.update(settings)
+            base, _ = launch("backend", config)
+            api = ApiClient(base)
+            stack.callback(api.revoke_all)
+            return api
 
-        with mock_contract_model() as mock_url:
-            env_contract = {
-                **base_env,
-                "SERVER_ADDRESS": "127.0.0.1", "BACKEND_PORT": str(p_contract),
-                "SPRING_PROFILES_ACTIVE": "dev",
-                "SPRING_DATASOURCE_URL": f"jdbc:h2:mem:frozen_con_{p_contract};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-                "SPRING_FLYWAY_LOCATIONS": flyway_loc,
-                "RUNNER_ENABLED": "false",
-                "MODEL_ENABLED": "true", "MODEL_BASE_URL": mock_url,
-                "MODEL_NAME": "contract-fixture", "MODEL_API_KEY": "local-contract-only",
-                "MODEL_PROMPT_VERSION": "v0",
-            }
-            print("正在启动真实 backend (x2) 与 runner-java (x2) 实例...", flush=True)
-            with (
-                start_jar(java_bin, "backend", f"http://127.0.0.1:{p_offline}/actuator/health", env_offline),
-                start_jar(java_bin, "backend", f"http://127.0.0.1:{p_contract}/actuator/health", env_contract),
-                start_jar(java_bin, "runner-java", f"http://127.0.0.1:{p_runner_unconf}/actuator/health", env_runner_unconf),
-                start_jar(java_bin, "runner-java", f"http://127.0.0.1:{p_runner_auth}/actuator/health", env_runner_auth),
-            ):
-                offline_api = ApiClient(f"http://127.0.0.1:{p_offline}")
-                contract_api = ApiClient(f"http://127.0.0.1:{p_contract}")
-                try:
-                    executed_map = run_non_docker_suite(
-                        offline_api,
-                        contract_api,
-                        f"http://127.0.0.1:{p_runner_unconf}",
-                        f"http://127.0.0.1:{p_runner_auth}",
-                        runner_token,
-                    )
-                finally:
-                    offline_api.revoke_all()
-                    contract_api.revoke_all()
+        offline = backend("frozen_off", {})
+        contract = backend("frozen_contract", dict(MODEL_NAME="contract-fixture", MODEL_API_KEY="local-contract-only",
+                                                   MODEL_BASE_URL=mock_url, MODEL_PROMPT_VERSION="v0"))
+        original = run_non_docker_suite(offline, contract, unconf, runner, runner_token)
+        if set(original) != set(NON_DOCKER_CASE_IDS):
+            raise RuntimeError("基础场景执行映射不完整")
+        results = {cid: dict(status=status, mode="LOCAL_REAL_JARS_NO_DOCKER", note=note)
+                   for cid, (status, note) in original.items()}
+        live = backend("frozen_live", model) if model else None
+        results.update(run_extended(offline, contract, live, proxy, negative_token, docker))
+        return results
 
-    docker_set = set(DOCKER_RUNNER_CASE_IDS)
-    live_set = set(LIVE_MODEL_CASE_IDS)
-    records = []
-    ts = now_iso()
-    for c in cases:
-        cid = c["caseId"]
-        if cid in executed_map:
-            status, note = executed_map[cid]
-            records.append({
-                "caseId": cid,
-                "group": c["group"],
-                "status": status,
-                "batchId": batch_id,
-                "executedAt": ts,
-                "mode": "LOCAL_REAL_JARS_NO_DOCKER",
-                "note": note,
-            })
-        elif cid in docker_set:
-            records.append({
-                "caseId": cid,
-                "group": c["group"],
-                "status": "BLOCKED",
-                "batchId": batch_id,
-                "executedAt": ts,
-                "blockedReason": "REQUIRES_DOCKER_RUNNER",
-                "note": "本机未安装 Docker 引擎，该用例含真实容器执行、反例搜索或 JDI 回放断言，诚实保持未执行。",
-            })
-        elif cid in live_set:
-            records.append({
-                "caseId": cid,
-                "group": c["group"],
-                "status": "BLOCKED",
-                "batchId": batch_id,
-                "executedAt": ts,
-                "blockedReason": "REQUIRES_LIVE_MODEL",
-                "note": "该用例需真实在线大模型响应，本批次未接入外部付费模型密钥，诚实保持未执行。",
-            })
 
+def main() -> int:
+    parser = argparse.ArgumentParser(description="执行 60 条冻结功能回归")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--dry-run", action="store_true", help="只核对清单、处理函数及样例")
+    action.add_argument("--run", action="store_true", help="启动打包服务执行回归")
+    runner = parser.add_mutually_exclusive_group()
+    runner.add_argument("--docker", action="store_true", help="要求 Docker 及本地执行镜像就绪")
+    runner.add_argument("--no-docker", action="store_true", help="跳过容器执行，默认自动检测")
+    parser.add_argument("--live-model", action="store_true", help="显式允许调用在线模型，可能产生费用")
+    parser.add_argument("--java-home", help="JDK 21 安装目录")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--batch-id")
+    args = parser.parse_args()
+    cases = validate_coverage()
+    if not args.run:
+        print(f"已核对 {len(cases)} 条冻结场景，其中 {len(extended.CASES)} 条新增。"
+              f"{len(DOCKER_RUNNER_CASE_IDS)} 条需要 Docker，{len(LIVE_MODEL_CASE_IDS)} 条需要模型，"
+              f"两者重叠 {len(DOCKER_RUNNER_CASE_IDS & LIVE_MODEL_CASE_IDS)} 条。")
+        return 0
+    model = {}
+    if args.live_model:
+        for key in ("MODEL_NAME", "MODEL_BASE_URL", "MODEL_API_KEY"):
+            val = os.environ.get(key, "").strip()
+            if not val:
+                parser.error(f"--live-model 需要设置 {key}")
+            model[key] = val
+    docker = not args.no_docker and docker_ready()
+    if args.docker and not docker:
+        parser.error("Docker 引擎或 smart-coding-jdk:21 镜像不可用，请检查 docker image inspect smart-coding-jdk:21")
+    batch = args.batch_id or datetime.now(timezone.utc).strftime("frozen-%Y%m%d-%H%M%S")
+    print(f"启动临时服务，Docker={docker}，在线模型={bool(model)}", flush=True)
+    results = execute(find_java_bin(args.java_home), docker, model)
+    records = [dict(caseId=c["caseId"], group=c["group"], batchId=batch, executedAt=now_iso(),
+                    **results[c["caseId"]]) for c in cases]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    passed = sum(1 for r in records if r["status"] == "PASSED")
-    failed = sum(1 for r in records if r["status"] == "FAILED")
-    blocked = sum(1 for r in records if r["status"] == "BLOCKED")
-    print(f"\n完成冻结回归批次 {batch_id}：已执行 {passed + failed}/60（通过 {passed}，失败 {failed}），阻塞未执行 {blocked}/60")
-    print(f"结果已写入：{args.output}")
+    passed, failed, blocked = (sum(r["status"] == tag for r in records) for tag in ("PASSED", "FAILED", "BLOCKED"))
+    partial = sum("prerequisiteChecks" in r for r in records)
+    print(f"{batch} 通过 {passed}，失败 {failed}，阻塞 {blocked}（其中 {partial} 条已完成前置检查）")
+    print(f"已写入 {args.output}")
     return 1 if failed else 0
 
 
