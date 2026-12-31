@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/** Bounded search over two reviewed array problems. No reference runs in the backend JVM. */
+/** Bounded search over reviewed array problems. No reference runs in the backend JVM. */
 @Component
 final class ArraySearch implements CounterexampleStrategy {
     private final RunnerClient client;
@@ -34,12 +34,19 @@ final class ArraySearch implements CounterexampleStrategy {
         var meta=p.metadata();
         var input=meta.path("inputDomain");
         var entry=p.definition().entrySpec();
-        return Set.of("P001","P004").contains(p.id()) && Boolean.TRUE.equals(p.definition().constraintsConfirmed())
+        boolean strictSearch="binary-search-01".equals(p.id()) && "search".equals(entry.methodName())
+                && "JAVA_METHOD".equals(entry.mode()) && "Solution".equals(entry.className())
+                && "nums".equals(meta.at("/strictlyIncreasing/0").asText())
+                && entry.parameters().size()==2 && "nums".equals(entry.parameters().getFirst().name())
+                && "int[]".equals(entry.parameters().getFirst().type())
+                && "target".equals(entry.parameters().getLast().name()) && "int".equals(entry.parameters().getLast().type());
+        boolean solve=Set.of("P001","P004").contains(p.id()) && "solve".equals(entry.methodName());
+        return (solve || strictSearch) && Boolean.TRUE.equals(p.definition().constraintsConfirmed())
                 && "REVIEWED".equals(meta.at("/oracle/oracleStatus").asText())
                 && "REVIEWED_REFERENCE".equals(meta.at("/oracle/oracleType").asText())
                 && name().equals(meta.path("strategySet").asText())
                 && p.reference().path("source").isTextual() && !p.reference().get("source").asText().isBlank()
-                && "solve".equals(entry.methodName()) && "int".equals(entry.returnType())
+                && "int".equals(entry.returnType())
                 && "CURATED".equals(input.path("sourceType").asText()) && p.id().equals(input.path("resourceId").asText())
                 && p.version()==input.path("resourceVersion").asLong()
                 && p.version()==meta.at("/oracle/oracleVersion").asLong();
@@ -83,6 +90,12 @@ final class ArraySearch implements CounterexampleStrategy {
         int x=rng.nextInt(-8,-2);
         if (p.id().equals("P001")) return List.of(candidate(new int[]{x-1,x,x-2},null),
                 candidate(new int[]{1,2,7},null),candidate(new int[]{0},null),candidate(new int[]{4,1},null));
+        if (p.id().equals("binary-search-01")) {
+            // Vary the interval length without introducing duplicate keys.
+            int[] interval=rng.nextBoolean() ? new int[]{x,x+2} : new int[]{x,x+2,x+4};
+            return List.of(candidate(interval,x+1),candidate(new int[]{},x),
+                    candidate(new int[]{x},x),candidate(new int[]{x,x+2},x+2));
+        }
         return List.of(candidate(new int[]{x,x,x},x),candidate(new int[]{1,3},3),
                 candidate(new int[]{x},x+1),candidate(new int[]{1,3,5},2));
     }
