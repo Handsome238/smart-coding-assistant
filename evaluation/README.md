@@ -32,9 +32,11 @@ python evaluation/scripts/validate_evaluation.py --strict-docs
 # 2. 全量巡检 problem-bank/ 30 题 API 契约并用 JDK 21 真实编译执行全部固定用例（加 --strict 作门禁）
 python evaluation/scripts/audit_problem_bank.py --compile-and-run
 
-# 3. 校验 60 条冻结回归映射并执行本机非 Docker 端到端回归（生成 evaluation/results/frozen-regression-results.json）
-python evaluation/scripts/run_frozen_regression.py --dry-run
-python evaluation/scripts/run_frozen_regression.py --run --batch-id batch-20261230-e
+# 3. 检查冻结清单，运行脚本单测，再用 JDK 21 打包并运行
+python -B -X utf8 evaluation/scripts/run_frozen_regression.py --dry-run
+python -B -X utf8 evaluation/scripts/test_frozen_regression.py
+.\mvnw.cmd verify
+python -B -X utf8 evaluation/scripts/run_frozen_regression.py --run
 
 # 4. 离线校验 16 条模型对照场景与提问隔离性
 python evaluation/scripts/run_model_eval.py --dry-run
@@ -42,6 +44,36 @@ python evaluation/scripts/run_model_eval.py --dry-run
 # 5. 汇总工程单测与各独立评测记录
 python evaluation/scripts/summarize_results.py --regression-results evaluation/results/frozen-regression-results.json --model-results evaluation/rubric/model_scoring_template_48.json --output-dir evaluation/results
 ```
+
+### 运行 60 条冻结回归
+
+入口脚本负责启动临时服务、加载 H2 样例并生成结果。[frozen_cases.py](scripts/frozen_cases.py) 包含新增的 38 个场景。请在仓库根目录使用 Python 3.10 及以上版本和 JDK 21。Linux 下打包用 `./mvnw verify`。构建或更新执行器 JAR 后需重建镜像。
+
+```powershell
+# 明确只跑本机离线检查
+python -B -X utf8 evaluation/scripts/run_frozen_regression.py --run --no-docker
+
+# Linux 容器模式，使用本地 Docker 引擎
+docker build -t smart-coding-jdk:21 runner-java
+python -B -X utf8 evaluation/scripts/run_frozen_regression.py --run --docker
+
+# 已配置模型且允许产生调用费用时，执行全部场景
+python -B -X utf8 evaluation/scripts/run_frozen_regression.py --run --docker --live-model
+```
+
+| 启用的依赖 | 可完整执行 | 其余案例 |
+| --- | ---: | --- |
+| 仅本机服务 | 22 | 38 条阻塞，其中 CUS-09 可检查建议来源继承 |
+| 本机服务和 Docker | 43 | 17 条等待模型，其中 15 条可检查前置流程 |
+| 本机服务和真实模型 | 25 | 35 条等待 Docker |
+| 本机服务、Docker 和真实模型 | 60 | 以实际断言为准 |
+
+- `--run` 自动检查 Docker 引擎及本地镜像。指定 `--docker` 时缺少依赖会立即报错。GitHub Actions 使用此选项，禁止调用外部模型。脚本只在本机回环地址启动服务，数据库和样例均为临时数据，公共题库保持原样。
+- 仅 `--live-model` 会读取环境变量 `MODEL_BASE_URL`、`MODEL_NAME`、`MODEL_API_KEY` 调用真实模型。请使用可信的模型端点。模型接收固定题面、样例代码和本次公开证据。真实回复检查会核对提示等级、证据编号、关键内容和禁止结论。文字匹配可能受措辞影响，教学质量评分仍使用独立量表。
+- 35 条需要容器，17 条需要模型，两类重叠 14 条。CUR-16 同时检查可重复触发的二次补测拒绝和真实模型补测。CUS-09 离线使用固定提取建议检查来源继承。这些固定响应不会替代在线断言。CUR-03、CT-02、CUS-19、SEC-01 在回环转发层分别模拟套件中断、预算不足、执行器拒绝和取消顺序。SEC-04 使用临时库中的失败证据检查拒绝逻辑。
+- 默认结果在 `evaluation/results/frozen-regression-results.json`。重复运行会覆盖同一路径，可用 `--output` 分批保存并指定 `--batch-id`。缺依赖时保留 `BLOCKED` 和原因，已完成前置断言的案例另有 `prerequisiteChecks=PASSED`。任何已执行的断言出错均为 `FAILED`，进程退出码为 1。只有阻塞时退出码为 0，完整验收需核对 60 条均为 `PASSED`。
+
+### 模型对照采集
 
 按三组冻结配置执行真实模型对照采集时（每组须按 `docs/A-后端交接.md` 切换 `MODEL_PROMPT_VERSION` 与 `MODEL_EVIDENCE_ENABLED` 并重启后端）：
 
