@@ -20,6 +20,7 @@ jobs:
         run: |
           python3 -B -X utf8 scripts/test_prepare_problem_import.py
           python3 -B -X utf8 evaluation/scripts/validate_evaluation.py --strict-docs
+          python3 -B -X utf8 evaluation/scripts/test_frozen_regression.py
           python3 -B -X utf8 evaluation/scripts/audit_problem_bank.py --strict
       - name: Replay DEV extraction requests with offline responses
         run: python3 -B -X utf8 scripts/check_extraction.py
@@ -29,6 +30,9 @@ jobs:
           docker build -t smart-coding-jdk:21 runner-java
           ./mvnw --batch-mode -pl runner-java -Dtest=RunnerFlowTest -DdockerTests=true test
           python3 -B -X utf8 scripts/check_execution.py
+      - name: Run frozen regression with Docker and no external model
+        timeout-minutes: 15
+        run: python3 -B -X utf8 evaluation/scripts/run_frozen_regression.py --run --docker --batch-id ci-${{ github.run_id }}
   frontend:
     runs-on: ubuntu-latest
     defaults:
