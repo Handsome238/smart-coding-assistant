@@ -176,6 +176,11 @@ public final class TraceMain {
         if (value instanceof BooleanValue b) return JSON.valueToTree(b.value());
         if (value instanceof StringReference s) return new TextNode(s.value().substring(0,Math.min(512,s.value().length())));
         if (value instanceof PrimitiveValue v) return new TextNode(v.toString());
+        if (value instanceof ObjectReference ref) {
+            // JDI identity only. Never invoke methods or read fields of student objects.
+            return JSON.createObjectNode().put("objectId","o-"+ref.uniqueID())
+                    .put("type",ref.referenceType().name()).put("displayStatus","UNSUPPORTED");
+        }
         return NullNode.instance;
     }
     private void variables(ObjectNode row,StackFrame top,String key) throws Exception {
@@ -184,8 +189,7 @@ public final class TraceMain {
             for (var v:top.visibleVariables()) {
                 Value val=top.getValue(v);
                 boolean array=v.typeName().endsWith("[]");
-                if (v.typeName().endsWith("[][]") || (val instanceof ObjectReference && !(val instanceof StringReference)
-                        && !(val instanceof ArrayReference))) continue;
+                if (v.typeName().endsWith("[][]")) continue;
                 var meta=row.withObject("/variableMeta").putObject(v.name())
                         .put("scopeId",key).put("type",v.typeName()).put("truncated",false);
                 JsonNode data;

@@ -30,10 +30,12 @@ final class Grader {
             var diagnostics=result.putArray("diagnostics");
             if (!"COMPLETED".equals(compile.status())) {
                 if (compile.exitCode()!=1) throw new IOException("Compiler unavailable");
-                var matcher=Pattern.compile("(?m)^"+Pattern.quote(file)+":(\\d+): (.+)$").matcher(compile.stderr());
+                var matcher=Pattern.compile("(?m)^"+Pattern.quote(file)+":(\\d+): (.+)$(?:\\R[^\\r\\n]*\\R([ \\t]*)\\^)?").matcher(compile.stderr());
                 while (matcher.find() && diagnostics.size()<20) {
-                    diagnostics.addObject().put("source",file).put("line",Integer.parseInt(matcher.group(1)))
+                    var diagnostic=diagnostics.addObject().put("source",file).put("line",Integer.parseInt(matcher.group(1)))
                             .putNull("column").put("code","JAVAC").put("severity","ERROR").put("message",matcher.group(2));
+                    // javac echoes the source line followed by an indented caret.
+                    if (matcher.group(3)!=null) diagnostic.put("column",matcher.group(3).length()+1);
                 }
                 if (diagnostics.isEmpty()) throw new IOException("Compiler failed without student diagnostics");
                 fields.put("executionStatus","COMPILE_ERROR").put("verdict","COMPILE_ERROR");
