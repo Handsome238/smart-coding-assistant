@@ -37,9 +37,23 @@ class Sandbox {
         }
     }
     void remove(Path dir) throws CleanupFailed {
-        try (var paths=Files.walk(dir.getParent())) {
-            for (var path:paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
-        } catch (IOException e) { throw new CleanupFailed(); }
+        boolean interrupted=Thread.interrupted();
+        try {
+            for (int attempt=0;attempt<5;attempt++) {
+                if (attempt>0) sleepUninterruptibly(100L * attempt);
+                try {
+                    if (!Files.exists(dir.getParent())) return;
+                    try (var paths=Files.walk(dir.getParent())) {
+                        for (var path:paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
+                    }
+                    return;
+                } catch (IOException retry) {
+                    if (attempt==4) throw new CleanupFailed();
+                }
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
     }
     List<String> command(String name,Path dir,boolean compile,List<String> args) {
         var cmd=new ArrayList<>(List.of("docker","run","--pull=never","--rm","-i","--name",name,
@@ -53,19 +67,40 @@ class Sandbox {
     String classpath(Path dir) { return "/opt/worker/classes:/opt/worker/lib/*:/work"; }
 
     void terminate(Process process,String name) throws Exception {
-        process.destroyForcibly();
-        if (!process.waitFor(3,TimeUnit.SECONDS)) throw new CleanupFailed();
-        ensureRemoved(name);
+        boolean interrupted=Thread.interrupted();
+        try {
+            process.destroyForcibly();
+            long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+            while (true) {
+                long left=end-System.nanoTime();
+                if (left<=0) throw new CleanupFailed();
+                try {
+                    if (process.waitFor(left,TimeUnit.NANOSECONDS)) break;
+                    throw new CleanupFailed();
+                } catch (InterruptedException e) {
+                    interrupted=true;
+                }
+            }
+            ensureRemoved(name);
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
     }
 
-    // --rm may already be disposing the container when the output limit is hit.
-    // A failed rm is harmless only if the daemon subsequently confirms absence.
+    // --rm may already be disposing the container when the output limit or timeout is hit.
+    // Confirm removal uninterruptibly so cancellation cannot falsely trip fail-closed health.
     void ensureRemoved(String name) throws Exception {
-        for (int attempt=0;attempt<4;attempt++) {
-            if (attempt>0) Thread.sleep(50L << attempt);
-            if (removeContainer(name) || containerAbsent(name)) return;
+        boolean interrupted=Thread.interrupted();
+        try {
+            long[] delays={0, 100, 200, 400, 600, 800};
+            for (int attempt=0;attempt<delays.length;attempt++) {
+                if (delays[attempt]>0 && sleepUninterruptibly(delays[attempt])) interrupted=true;
+                if (removeContainer(name) || containerAbsent(name)) return;
+            }
+            throw new CleanupFailed();
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
         }
-        throw new CleanupFailed();
     }
 
     boolean removeContainer(String name) throws Exception {
@@ -80,11 +115,34 @@ class Sandbox {
         var cmd=new ArrayList<>(List.of("docker"));
         cmd.addAll(List.of(arguments));
         var cleanup=new ProcessBuilder(cmd).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        boolean interrupted=Thread.interrupted();
         try {
-            if (!cleanup.waitFor(3,TimeUnit.SECONDS)) throw new CleanupFailed();
+            long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(8);
+            while (true) {
+                long left=end-System.nanoTime();
+                if (left<=0) throw new CleanupFailed();
+                try {
+                    if (!cleanup.waitFor(left,TimeUnit.NANOSECONDS)) throw new CleanupFailed();
+                    break;
+                } catch (InterruptedException e) {
+                    interrupted=true;
+                }
+            }
             return cleanup.exitValue()==0 && ("rm".equals(arguments[0]) || cleanup.getInputStream().read()==-1);
         } finally {
             if (cleanup.isAlive()) cleanup.destroyForcibly();
+            if (interrupted) Thread.currentThread().interrupt();
+        }
+    }
+
+    private static boolean sleepUninterruptibly(long millis) {
+        boolean interrupted=false;
+        long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(millis);
+        while (true) {
+            long left=TimeUnit.NANOSECONDS.toMillis(end-System.nanoTime());
+            if (left<=0) return interrupted;
+            try { Thread.sleep(left); return interrupted; }
+            catch (InterruptedException e) { interrupted=true; }
         }
     }
 

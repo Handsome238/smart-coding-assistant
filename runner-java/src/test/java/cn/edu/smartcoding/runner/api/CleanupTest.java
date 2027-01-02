@@ -20,4 +20,16 @@ class CleanupTest {
         var worker=new RacingSandbox();
         assertThatThrownBy(()->worker.ensureRemoved("coding-test")).isInstanceOf(Sandbox.CleanupFailed.class);
     }
+    @Test void interruptedWorkerStillConfirmsCleanupAndPreservesInterrupt() throws Exception {
+        var worker=new RacingSandbox();
+        worker.gone=true;
+        Thread.currentThread().interrupt();
+        try {
+            worker.ensureRemoved("coding-test");
+            assertThat(worker.tries).isEqualTo(2);
+            assertThat(Thread.currentThread().isInterrupted()).isTrue();
+        } finally {
+            Thread.interrupted();
+        }
+    }
 }

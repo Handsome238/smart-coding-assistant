@@ -8,6 +8,7 @@
 
     .\mvnw.cmd verify
     docker build -t smart-coding-jdk:21 runner-java
+    # 若直连 Docker Hub 受限，可改用：docker build --build-arg BASE_IMAGE=m.daocloud.io/docker.io/library/eclipse-temurin:21-jdk -t smart-coding-jdk:21 runner-java
     .\mvnw.cmd -pl runner-java -Dtest=RunnerFlowTest -DdockerTests=true test
     python -B -X utf8 scripts/check_execution.py
 
