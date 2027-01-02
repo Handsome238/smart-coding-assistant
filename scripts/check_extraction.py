@@ -1,4 +1,5 @@
-"""Replay the four DEV requests with controlled response shapes. Never writes model scores."""
+"""Replay DEV-01..04 locally, or opt in to checking the configured model. No scoring."""
+import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -70,56 +71,104 @@ class Stub(BaseHTTPRequestHandler):
         return response(prompt, number, version)
 
 
+VERSIONS = ("v0", "v1", "v2", "v3")
+
+
+def check_result(result, draft, original, version, number, offline):
+    proposal = result["proposedDefinition"]
+    check(result["exerciseId"] == draft["exerciseId"] and result["sourceDraftRevision"] == draft["draftRevision"],
+          "wrong draft revision")
+    check(result["status"] == "READY" and proposal["constraintsConfirmed"] is False, "premature confirmation")
+    entry = proposal["entrySpec"]
+    check(entry["mode"] == original["entryMode"] and entry["methodName"].strip(), "invalid method")
+    for example in result["testSuggestions"]:
+        source = "MODEL_SUGGESTED" if example["expectedProvided"] else None
+        check(example["expectedSource"] == source and example["comparisonEligible"] is False
+              and example["verificationStatus"] == "UNVERIFIED", "unexpected trust")
+    if offline:
+        # These are properties of our deterministic responses only.
+        check(entry["methodName"] == "solve", "invalid default method")
+        questions = {q["field"] for q in result["ambiguities"]}
+        if version in ("v1", "v3"):
+            check("entrySpec.methodName" in questions, "silent fallback")
+        if number == 3:
+            check("statement" in questions, "lost conflict")
+        if number == 4:
+            check(result["testSuggestions"] and result["testSuggestions"][0]["expectedProvided"], "lost example")
+
+
 def exercise(version, stub):
-    stub.version = version
+    offline = stub is not None
     backend = port()
     base = f"http://127.0.0.1:{backend}"
     env = dict(os.environ, SERVER_ADDRESS="127.0.0.1", BACKEND_PORT=str(backend), RUNNER_ENABLED="false",
-               MODEL_NAME="offline-fixture", MODEL_API_KEY="fixture", MODEL_ENABLED="true", MODEL_PROMPT_VERSION=version,
-               MODEL_BASE_URL=f"http://127.0.0.1:{stub.server_port}", SPRING_PROFILES_ACTIVE="dev",
+               MODEL_ENABLED="true", MODEL_PROMPT_VERSION=version, SPRING_PROFILES_ACTIVE="dev",
                SPRING_DATASOURCE_URL="jdbc:h2:mem:extract;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1")
+    if offline:
+        stub.version = version
+        env.update(MODEL_NAME="offline-fixture", MODEL_API_KEY="fixture",
+                   MODEL_BASE_URL=f"http://127.0.0.1:{stub.server_port}")
     headers = {"Content-Type": "application/json", "X-Client-Id": str(uuid.uuid4())}
 
-    def api(path, body=None):
+    def api(path, body=None, method=None):
         req = urllib.request.Request(base + "/api/" + path, None if body is None else json.dumps(body).encode(),
-                                     {**headers, "Idempotency-Key": str(uuid.uuid4())})
+                                     {**headers, "Idempotency-Key": str(uuid.uuid4())}, method=method)
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.load(resp)["data"]
 
+    failures = 0
     with service("backend", base, env):
-        headers["Authorization"] = "Bearer " + api("sessions", {"displayName": "offline"})["accessToken"]
-        for n in range(1, 5):
-            original = request_body(version, n)
-            draft = api("exercises", dict(title=original["title"], rawStatement=original["statement"],
-                                          entryMode=original["entryMode"], language="java"))
-            path = "exercises/" + draft["exerciseId"]
-            job = api(path + "/extractions", {"draftRevision": draft["draftRevision"]})
-            for _ in range(100):
-                task = api("tasks/" + job["taskId"])
-                if task["finishedAt"]:
-                    break
-                time.sleep(.1)
-            check(task["state"] == "SUCCEEDED", (version, n, task.get("error")))
-            result = api("extractions/" + task["resultRef"]["id"])
-            proposal = result["proposedDefinition"]
-            check(result["status"] == "READY" and not proposal["constraintsConfirmed"], "premature confirmation")
-            check(proposal["entrySpec"]["methodName"] == "solve", "invalid method")
-            if version in ("v1", "v3"):
-                check(any(q["field"] == "entrySpec.methodName" for q in result["ambiguities"]), "silent fallback")
-            if n == 3:
-                check(any(q["field"] == "statement" for q in result["ambiguities"]), "lost conflict")
-            if n == 4:
-                example = result["testSuggestions"][0]
-                check(example["expectedSource"] == "MODEL_SUGGESTED" and not example["comparisonEligible"]
-                      and example["verificationStatus"] == "UNVERIFIED", "unexpected trust")
-        print("PASS", version, "DEV-01 to DEV-04, simulated responses only", flush=True)
+        headers["Authorization"] = "Bearer " + api("sessions", {"displayName": "DEV-extraction"})["accessToken"]
+        try:
+            for n in range(1, 5):
+                original = request_body(version, n)
+                draft = api("exercises", dict(title=original["title"], rawStatement=original["statement"],
+                                              entryMode=original["entryMode"], language="java"))
+                job = api(f"exercises/{draft['exerciseId']}/extractions", {"draftRevision": draft["draftRevision"]})
+                label = f"{version} DEV-{n:02d} {job['taskId']}"
+                deadline = time.monotonic() + (15 if offline else 130)
+                while True:
+                    task = api("tasks/" + job["taskId"])
+                    if task["finishedAt"]:
+                        break
+                    check(time.monotonic() < deadline, f"{label} timed out")
+                    time.sleep(.2 if offline else 1.2)
+                if task["state"] != "SUCCEEDED":
+                    failures += 1
+                    print("FAIL", label, (task.get("error") or {}).get("code", task["state"]), flush=True)
+                    continue
+                result = api("extractions/" + task["resultRef"]["id"])
+                check_result(result, draft, original, version, n, offline)
+                if not offline:
+                    print("PASS", label, "ambiguities", len(result["ambiguities"]),
+                          "suggestions", len(result["testSuggestions"]), flush=True)
+        finally:
+            api("sessions/current", method="DELETE")
+    mode = "simulated responses only" if offline else "configured model, structure only"
+    print(f"{version} DEV-01..04 {4-failures}/4 ({mode})", flush=True)
+    return failures
 
 
-if __name__ == "__main__":
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live-model", action="store_true", help="send DEV requests to the configured model (may incur charges)")
+    parser.add_argument("--version", choices=VERSIONS + ("all",), help="default: all offline, v3 with --live-model")
+    args = parser.parse_args()
+    selected = args.version or ("v3" if args.live_model else "all")
+    versions = VERSIONS if selected == "all" else (selected,)
+    if args.live_model:
+        for key in ("MODEL_BASE_URL", "MODEL_NAME", "MODEL_API_KEY"):
+            if not os.environ.get(key, "").strip():
+                parser.error(f"--live-model requires {key}")
+        return int(sum(exercise(v, None) for v in versions) > 0)
+
     with ThreadingHTTPServer(("127.0.0.1", 0), Stub) as stub:
         threading.Thread(target=stub.serve_forever, daemon=True).start()
         try:
-            for version in ("v0", "v1", "v2", "v3"):
-                exercise(version, stub)
+            return int(sum(exercise(v, stub) for v in versions) > 0)
         finally:
             stub.shutdown()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
