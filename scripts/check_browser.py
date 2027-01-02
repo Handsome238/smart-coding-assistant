@@ -42,9 +42,23 @@ class Model(Stub):
                           fieldSources=[dict(field="title", origin="USER_TEXT", quote=prompt["title"])],
                           testSuggestions=[dict(input={"nums": [-2, -3]}, expectedProvided=True, expected=-2)])
         else:
-            answer = dict(diagnosis="先检查初始值。", hintLevel=prompt["hintLevel"],
-                          hintText="考虑所有元素都为负数时的情况。", sourceRefs=[],
-                          evidenceRefs=[e["evidenceId"] for e in prompt.get("evidence", [])[:1]],
+            # Check what Spring AI actually sends, including the second submission.
+            sub = prompt["submission"]
+            evidence, = prompt["evidence"]
+            test.check(not prompt["previousTurns"], "conversation leaked another submission's history")
+            for key in ("submissionId", "codeHash", "exerciseId", "exerciseVersion", "testVersion"):
+                test.check(evidence[key] == sub[key], "mismatched tutor evidence: " + key)
+            test.check(evidence["toolStatus"] == "SUCCESS" and evidence["data"]["scope"] == "USER_TESTS",
+                       "missing user test evidence")
+            wrong = prompt["text"] == "为什么全负数出错？"
+            expected = "EXPECTED_MISMATCH" if wrong else "PASSED_USER_TESTS"
+            test.check(evidence["verdict"] == expected, "stale verdict sent to tutor")
+            case = evidence["data"]["cases"][0]
+            test.check(case["expected"] == -2 and case["actual"]["value"] == (0 if wrong else -2),
+                       "tutor missing the actual comparison")
+            answer = dict(diagnosis="先检查初始值。" if wrong else "当前用户用例已匹配。",
+                          hintLevel=prompt["hintLevel"], sourceRefs=[], evidenceRefs=[evidence["evidenceId"]],
+                          hintText="考虑所有元素都为负数时的情况。" if wrong else "再试试只有一个元素的数组。",
                           nextAction=dict(type="NONE", label="继续思考"))
         return answer
 
@@ -145,21 +159,35 @@ def exercise(page, url, solution):
     page.get_by_label("我已核对本例").first.check()
     click("确认题意并创建版本")
     click("编写代码")
-    submit(WRONG_PREFIX)
-    click("我的测试")
-    see("与所填期望不符")
-    page.get_by_placeholder("哪一步让我漏掉了答案？").fill("为什么全负数出错？")
-    click("发送问题")
-    see("考虑所有元素都为负数时的情况")
-    see("证据来源")
-    submit(PREFIX)
-    click("我的测试")
-    see("通过用户提供的测试用例")
+
+    def run_and_ask(code, verdict, question, hint):
+        submit(code)
+        with page.expect_response(lambda res: "/api/evidence/" in res.url and res.ok, timeout=40000) as result:
+            click("我的测试")
+        see(verdict)
+        evidence = result.value.json()["data"]
+        page.get_by_placeholder("哪一步让我漏掉了答案？").fill(question)
+        click("发送问题")
+        see(hint)
+        see("证据来源　" + evidence["evidenceId"])
+        return evidence
+
+    previous = run_and_ask(WRONG_PREFIX, "与所填期望不符", "为什么全负数出错？", "考虑所有元素都为负数时的情况")
+    current = run_and_ask(PREFIX, "通过用户提供的测试用例", "修改后还应该测试什么？", "再试试只有一个元素的数组")
+    for key in ("submissionId", "codeHash", "evidenceId"):
+        test.check(previous[key] != current[key], "correction reused " + key)
+    print("PASS tutor received and cited the correct evidence before and after correction", flush=True)
     page.reload()
     click("编写代码")
     page.locator(".monaco-editor .view-line").first.wait_for()
     restored = page.locator(".monaco-editor .view-lines").first.inner_text().replace("\xa0", " ")
     test.check("best = nums[0]" in restored, "stale draft after reload")
+    # The latest task is the tutor reply. Reopen the run it cited from history.
+    see("再试试只有一个元素的数组")
+    see("证据来源　" + current["evidenceId"])
+    page.locator(".history-row").filter(has_text="执行 · SUCCEEDED").get_by_role("button", name="查看任务").click()
+    see(current["taskId"])
+    see("证据 " + current["evidenceId"])
     see("通过用户提供的测试用例")
     print("PASS custom exercise: draft, suggestion, error, evidence, correction, reload", flush=True)
 

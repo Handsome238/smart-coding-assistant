@@ -199,6 +199,7 @@ def services(model_port=None):
                    SPRING_FLYWAY_LOCATIONS="classpath:db/migration,filesystem:" + folder.as_posix())
         if model_port:
             env.update(MODEL_ENABLED="true", MODEL_NAME="offline-fixture", MODEL_PROMPT_VERSION="v3",
+                       MODEL_EVIDENCE_ENABLED="true",
                        MODEL_BASE_URL=f"http://127.0.0.1:{int(model_port)}", MODEL_API_KEY="local-fixture-only")
         with service("runner-java", url, env), service("backend", base, env):
             yield base, source
