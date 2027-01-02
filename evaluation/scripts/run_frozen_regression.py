@@ -1264,6 +1264,8 @@ def main() -> int:
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--dry-run", action="store_true", help="只核对清单、处理函数及样例")
     action.add_argument("--run", action="store_true", help="启动打包服务执行回归")
+    action.add_argument("--write-fixtures", type=Path, metavar="NEW_DIR",
+                        help="导出冻结题目的本地 H2 迁移脚本，不启动服务")
     runner = parser.add_mutually_exclusive_group()
     runner.add_argument("--docker", action="store_true", help="要求 Docker 及本地执行镜像就绪")
     runner.add_argument("--no-docker", action="store_true", help="跳过容器执行，默认自动检测")
@@ -1273,6 +1275,13 @@ def main() -> int:
     parser.add_argument("--batch-id")
     args = parser.parse_args()
     cases = validate_coverage()
+    if args.write_fixtures:
+        if args.write_fixtures.exists():
+            parser.error("--write-fixtures 需要一个尚不存在的目录")
+        args.write_fixtures.mkdir(parents=True, exist_ok=False)
+        write_fixture_sql(args.write_fixtures)
+        print(f"已导出冻结数据，请仅在独立临时 H2 库使用 {args.write_fixtures.resolve()}")
+        return 0
     if not args.run:
         print(f"已核对 {len(cases)} 条冻结场景，其中 {len(extended.CASES)} 条新增。"
               f"{len(DOCKER_RUNNER_CASE_IDS)} 条需要 Docker，{len(LIVE_MODEL_CASE_IDS)} 条需要模型，"

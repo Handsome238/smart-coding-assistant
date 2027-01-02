@@ -85,6 +85,13 @@ python -B -X utf8 evaluation/scripts/run_frozen_regression.py --run --docker --l
 
 ### 模型对照采集
 
+模型子集使用二分查找、背包和最大值三道冻结题。可以导出含这些题目的迁移脚本，配合本机临时 H2 库启动后端。请仅在独立评测库运行此迁移。
+
+    python evaluation/scripts/run_frozen_regression.py --write-fixtures .local/model-eval-fixtures
+    $env:SPRING_PROFILES_ACTIVE = 'dev'
+    $env:SPRING_DATASOURCE_URL = 'jdbc:h2:mem:model_eval;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1'
+    $env:SPRING_FLYWAY_LOCATIONS = 'classpath:db/migration,filesystem:' + (Resolve-Path .local/model-eval-fixtures).Path
+
 按三组冻结配置执行真实模型对照采集时（每组须按 `docs/A-后端交接.md` 切换 `MODEL_PROMPT_VERSION` 与 `MODEL_EVIDENCE_ENABLED` 并重启后端）：
 
 ```powershell
