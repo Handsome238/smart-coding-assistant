@@ -1,0 +1,6 @@
+# Python helper & evaluation scripts dependencies
+#
+# 本项目主体由 Java (pom.xml + Maven Wrapper) 与 Vue/TypeScript (frontend/package-lock.json) 构成。
+# 题库校验、导入、冻结回归与统计汇总脚本仅依赖 Python 3.10+ 标准库，无需额外第三方包。
+# 仅在运行端到端浏览器验收脚本 scripts/check_browser.py 时需要以下可选依赖：
+playwright==1.52.0
