@@ -4,7 +4,7 @@ Java 编程与算法学习的课程项目，提供精选题库、自定义练习
 
 后端已支持匿名会话、个人练习版本管理、代码草稿、固定提交、输入、对话、任务与学习记录。前端已接入个人练习、版本、代码提交及输入。功能和验收进度见[当前实现范围](docs/implementation-status.md)。
 
-先看[工作台后端联调](docs/workspace-api.md)。模型和执行默认关闭。启用 Java 判题、运行和回放请按[执行器说明](runner-java/README.md)构建 Docker 镜像。30 道题已生成[试导入数据](docs/problem-bank-import.md)，正式判题和两道题的自动反例还需要人工审核。
+先看[工作台后端联调](docs/workspace-api.md)。模型和执行默认关闭。启用 Java 判题、运行和回放请按[执行器说明](runner-java/README.md)构建 Docker 镜像。30 道题已在审核机器上[完成核验与发布](docs/problem-bank-run-record.md)。仓库内附带的是[预览数据](docs/problem-bank-import.md)，换机时需导入正式发布包才能启用正式判题和 P001、P004 的反例搜索。
 
 ## 从这里开始
 
