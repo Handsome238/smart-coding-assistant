@@ -214,7 +214,7 @@ class LearningWorkflowTest extends WorkspaceRequests {
         String ext=awaitTask(task).at("/resultRef/id").asText();
         var audit=body(db.queryForObject("SELECT payload FROM workspace_record WHERE kind='model_call' AND group_id=?",
                 String.class,str(task,"taskId")));
-        assertThat(audit.path("promptVersion").asText()).isEqualTo("v0");
+        assertThat(audit.path("promptVersion").asText()).isEqualTo("v3");
         assertThat(audit.path("model").asText()).isEqualTo("fixture");
         assertThat(audit.path("totalTokens").asInt()).isEqualTo(25);
         assertThat(audit.path("durationMs").asLong(-1)).isNotNegative();

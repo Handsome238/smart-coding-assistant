@@ -31,7 +31,7 @@ public class SpringModelGateway implements ModelGateway {
                               @Value("${app.model.base-url:}") String url,
                               @Value("${app.model.api-key:}") String key,
                               @Value("${app.model.name:}") String name,
-                              @Value("${app.model.prompt-version:v0}") String version,
+                              @Value("${app.model.prompt-version:v3}") String version,
                               @Value("${app.model.evidence-enabled:true}") boolean evidenceEnabled) throws java.io.IOException {
         if (!version.matches("v[0-3]")) throw new IllegalArgumentException("MODEL_PROMPT_VERSION must be v0..v3");
         this.version=version;

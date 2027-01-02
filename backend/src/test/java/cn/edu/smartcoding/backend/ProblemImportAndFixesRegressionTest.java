@@ -506,7 +506,7 @@ class ProblemImportAndFixesRegressionTest extends WorkspaceRequests {
         assertThat(reply.at("/content/evidenceRefs")).isEmpty();
         assertThat(reply.at("/content/hintLevel").asInt()).isEqualTo(1);
 
-        // Audit record in workspace_record must show evidenceEnabled=false and promptVersion=v0.
+        // Audit record in workspace_record must show evidenceEnabled=false and promptVersion=v3.
         Integer audits = db.queryForObject(
                 "SELECT COUNT(*) FROM workspace_record WHERE kind='model_call' AND group_id=?",
                 Integer.class, str(task, "taskId"));

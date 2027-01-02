@@ -38,7 +38,7 @@
 
 ## 配置后联调
 
-- `MODEL_PROMPT_VERSION` 默认 v0，允许 v0 至 v3。打包前在 prompts/extraction 和 prompts/tutor 放入对应的同名非空 Markdown 文件。缺少所选版本会导致启动失败。
+- `MODEL_PROMPT_VERSION` 默认 v3，允许 v0 至 v3（对照实验时可显式切换）。打包前在 prompts/extraction 和 prompts/tutor 放入对应的同名非空 Markdown 文件。缺少所选版本会导致启动失败。
 - `MODEL_EVIDENCE_ENABLED=false` 供无证据对照使用，关闭历史对话、测试用例、证据注入及自动补测。默认 true。显式引用即使被排除也须通过权限检查。
 - 配置模型后可显式运行 `./scripts/workspace-smoke.ps1 -CheckModel`。脚本会调用配置的模型进行一次题意提取和三个等级的提示检查，可能产生费用。默认不发模型请求。
 
