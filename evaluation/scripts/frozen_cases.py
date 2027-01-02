@@ -106,10 +106,9 @@ class Probe:
         if method != "GET" or not reply or "jobId" not in reply:
             return
         job = reply["jobId"]
-        # One candidate takes student + reference + repeat. Let the first shrink
-        # finish (two complete triples) before withholding the third candidate.
-        if self.fault == "budget" and len(self.jobs) > 6 and job == self.jobs[6]["jobId"]:
-            # Delay visibility of the next probe until the real search deadline.
+        # After two student/reference/repeat triples let the next student
+        # timeout reach the backend, then hold its reference until the deadline.
+        if self.fault == "budget" and len(self.jobs) >= 8 and job == self.jobs[7]["jobId"]:
             self.injected = True
             reply.update(status="RUNNING", result=None)
         elif reply.get("status") == "SUCCEEDED" and reply.get("cleanupState") == "CLEANED":
@@ -736,6 +735,40 @@ def free_07(s):
         s.request(s.path + "/runs", {"scope": scope}, error=(409, "CAPABILITY_UNSUPPORTED"))
 
 
+def verify_timeout_history(jobs, responses, sid, data):
+    """Verify each accepted step for the looping binary-search fixture."""
+    trials = []
+    for job in jobs:
+        if job["submissionId"] != sid:
+            continue
+        value = job["input"]
+        if not trials or trials[-1][0] != value:
+            trials.append((value, set()))
+        if responses.get(job["jobId"]) == "TIME_LIMIT":
+            trials[-1][1].add(job["jobId"])
+
+    require(trials, "缺少学生提交的搜索记录")
+    before = len(trials[0][0]["nums"])
+    after = len(data["input"]["nums"])
+    fields(data["shrink"], beforeSize=before, afterSize=after)
+    for index, (value, timeouts) in enumerate(trials):
+        size = len(value["nums"])
+        if index:
+            require(size < len(trials[index-1][0]["nums"]), "反例未按长度缩减")
+        require(len(timeouts) >= 2, f"长度 {size} 的反例只有 {len(timeouts)} 次独立超时")
+        if value != data["input"]:
+            continue
+        # A deadline can interrupt the *next* trial before its repeat. Only
+        # the last confirmed input may be returned in that case.
+        pending = trials[index+1:]
+        if pending:
+            require(data["stopReason"] == "BUDGET_REACHED" and len(pending) == 1
+                    and len(pending[0][0]["nums"]) < after and len(pending[0][1]) < 2,
+                    "返回反例与最后确认的输入不一致")
+        return
+    raise AssertionError("返回的反例不在当前提交的搜索记录中")
+
+
 def search(s, seed, found=True):
     start = len(s.probe.jobs)
     ev = s.evidence(s.request(s.path + "/counterexamples", {"seed": seed}), "TIME_LIMIT" if found else "INCOMPLETE")
@@ -757,10 +790,7 @@ def search(s, seed, found=True):
         nums = data["input"]["nums"]
         target = data["input"]["target"]
         fields(data, expected=nums.index(target) if target in nums else -1)
-        confirmed = [j["input"] for j in jobs if j["submissionId"] == s.sid and
-                     s.probe.responses.get(j["jobId"]) == "TIME_LIMIT"]
-        require(confirmed.count(data["input"]) >= 2 and all(confirmed.count(c) >= 2 for c in confirmed),
-                "缩减前后都需要真实重复确认")
+        verify_timeout_history(jobs, s.probe.responses, s.sid, data)
     return data
 
 
@@ -784,6 +814,9 @@ def ct_02(s):
         require(shrink["attempts"] > 0 and shrink["beforeSize"] > shrink["afterSize"] == len(data["input"]["nums"]),
                 "未保留已确认的较小反例")
     require(s.probe.injected, "未触发预算分支")
+    pending = s.probe.jobs[6]
+    require(s.probe.responses.get(pending["jobId"]) == "TIME_LIMIT" and pending["input"] != data["input"],
+            "预算耗尽前应有一次未被采纳的更小输入超时")
 
 
 def ct_03(s):

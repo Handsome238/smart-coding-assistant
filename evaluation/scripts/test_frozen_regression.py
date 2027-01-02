@@ -58,6 +58,54 @@ class FrozenRegressionTest(unittest.TestCase):
         self.assertEqual("PASSED", results["REG-CUR-03"]["status"])
         self.assertEqual("REQUIRES_LIVE_MODEL", results["REG-FREE-03"]["blockedReason"])
 
+    def timeout_history(self, sizes, selected=2, reason="BUDGET_REACHED"):
+        # For each size, the strategy runs student, reference, then the student again.
+        def candidate(n):
+            return {"nums": [1, 3, 5][:n], "target": 2}
+
+        jobs = [dict(jobId=str(i), submissionId="student", input=candidate(n))
+                for i, n in enumerate(sizes)]
+        statuses = {j["jobId"]: "TIME_LIMIT" for j in jobs}
+        data = dict(input=candidate(selected), stopReason=reason,
+                    shrink=dict(beforeSize=3, afterSize=selected))
+        return jobs, statuses, data
+
+    def test_budget_can_interrupt_the_next_smaller_trial(self):
+        # The last singleton timed out once, but only the pair was accepted.
+        jobs, statuses, data = self.timeout_history([3, 3, 2, 2, 1])
+        cases.verify_timeout_history(jobs, statuses, "student", data)
+        data["stopReason"] = "FOUND"
+        with self.assertRaises(AssertionError):
+            cases.verify_timeout_history(jobs, statuses, "student", data)
+
+    def test_every_accepted_step_requires_two_separate_student_timeouts(self):
+        for sizes in ([3, 2, 2, 1], [3, 3, 2, 1, 1], [3, 3, 1, 1]):
+            with self.subTest(sizes=sizes), self.assertRaises(AssertionError):
+                jobs, statuses, data = self.timeout_history(sizes)
+                cases.verify_timeout_history(jobs, statuses, "student", data)
+
+    def test_budget_cannot_discard_a_confirmed_smaller_input(self):
+        jobs, statuses, data = self.timeout_history([3, 3, 2, 2, 1, 1])
+        with self.assertRaises(AssertionError):
+            cases.verify_timeout_history(jobs, statuses, "student", data)
+
+    def test_reference_duplicate_or_other_outcome_cannot_confirm_timeout(self):
+        for mutation in ("reference", "duplicate", "different"):
+            jobs, statuses, data = self.timeout_history([3, 3, 2, 2])
+            if mutation == "reference":
+                jobs[-1]["submissionId"] = "ref"
+            elif mutation == "duplicate":
+                jobs[-1]["jobId"] = jobs[-2]["jobId"]
+            else:
+                statuses[jobs[-1]["jobId"]] = "RUNTIME_ERROR"
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
+                cases.verify_timeout_history(jobs, statuses, "student", data)
+
+    def test_confirmed_full_shrink_and_no_shrink(self):
+        for sizes, selected, reason in [([3, 3, 2, 2, 1, 1], 1, "FOUND"), ([3, 3], 3, "BUDGET_REACHED")]:
+            jobs, statuses, data = self.timeout_history(sizes, selected, reason)
+            cases.verify_timeout_history(jobs, statuses, "student", data)
+
     def test_missing_fields_and_boolean_integer_mixups_fail(self):
         with self.assertRaises(AssertionError):
             cases.fields({}, actual=None)
