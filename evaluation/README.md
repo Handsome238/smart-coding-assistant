@@ -73,6 +73,16 @@ python -B -X utf8 evaluation/scripts/run_frozen_regression.py --run --docker --l
 - 35 条需要容器，17 条需要模型，两类重叠 14 条。CUR-16 同时检查可重复触发的二次补测拒绝和真实模型补测。CUS-09 离线使用固定提取建议检查来源继承。这些固定响应不会替代在线断言。CUR-03、CT-02、CUS-19、SEC-01 在回环转发层分别模拟套件中断、预算不足、执行器拒绝和取消顺序。SEC-04 使用临时库中的失败证据检查拒绝逻辑。
 - 默认结果在 `evaluation/results/frozen-regression-results.json`。重复运行会覆盖同一路径，可用 `--output` 分批保存并指定 `--batch-id`。缺依赖时保留 `BLOCKED` 和原因，已完成前置断言的案例另有 `prerequisiteChecks=PASSED`。任何已执行的断言出错均为 `FAILED`，进程退出码为 1。只有阻塞时退出码为 0，完整验收需核对 60 条均为 `PASSED`。
 
+### 固定 Java 样本专项
+
+使用 JDK 21，先构建 runner-java 的可执行 JAR，再运行以下命令。每次使用新的输出目录。
+
+    .\mvnw.cmd -pl runner-java -am package
+    python evaluation/scripts/run_specialized.py --output-dir evaluation/results/local-jdk
+    python evaluation/scripts/summarize_results.py --trace-results evaluation/results/local-jdk/trace.json --counterexample-results evaluation/results/local-jdk/search.json
+
+专项脚本只运行内置校验值覆盖的固定 Java 样本。回放调用项目的 JDI 实现，反例实验在本机用固定种子和预算比较三种候选生成策略。每个检出的输入都再次用参考解和错误程序执行两次。实验数据仅覆盖这些样本和此次参数，生产 API 的回放传输、运行隔离、候选策略和预算仍由冻结端到端回归验证。
+
 ### 模型对照采集
 
 按三组冻结配置执行真实模型对照采集时（每组须按 `docs/A-后端交接.md` 切换 `MODEL_PROMPT_VERSION` 与 `MODEL_EVIDENCE_ENABLED` 并重启后端）：
