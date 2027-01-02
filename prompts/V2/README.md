@@ -10,7 +10,7 @@
 上传至仓库 `prompts/V2/`，不要覆盖 V0、V1。
 
 ## 实验状态
-V2 提示词文本已经编写，但 20 个案例的 V0/V1/V2 真实对照尚未运行。记录表是待执行计划，不是实验结果。不得虚构输出、评分或效果结论。
+本目录保存 V2 设计稿；后端实际加载的运行版提示词位于 `prompts/extraction/v2.md` 与 `prompts/tutor/v2.md`。20 个开发案例的 V1/V2 实测对照（批次 `dev-20261229`）与评分已记录于 [ITER-02_V1-to-V2.md](../iteration-records/ITER-02_V1-to-V2.md) 和 [prompt-comparison-score-sheet.md](../scoring/prompt-comparison-score-sheet.md)。
 
 ## 对照控制
 对同一案例的不同 Prompt 版本，固定模型版本、系统上下文、接口权限、工具可用性和预算；保存原始输入与完整输出。若某版本使用了额外工具或不同预算，应单独标注，不能将差异全部归因于 Prompt。
