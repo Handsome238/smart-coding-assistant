@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from validate_evaluation import CONFIGS, EVALUATION, ROOT, RUBRIC_TEMPLATE, validate_frozen
+from validate_evaluation import CONFIGS, EVALUATION, ROOT, DIMENSIONS, validate_frozen
 
 CONFIG_META = {
     "BASELINE_PROMPT": {"recommendedPromptVersion": "v0", "evidenceEnabled": False},
@@ -100,7 +100,6 @@ SPECS = [
         "caseId": "REG-CUR-01",
         "sourceType": "CURATED",
         "problemId": "binary-search-01",
-        "fallbackProblemId": "P004",
         "entrySpec": method_entry("search", "int", ("nums", "int[]"), ("target", "int")),
         "source": (
             "public class Solution {\n"
@@ -124,7 +123,6 @@ SPECS = [
         "caseId": "REG-CUR-02",
         "sourceType": "CURATED",
         "problemId": "binary-search-01",
-        "fallbackProblemId": "P004",
         "entrySpec": method_entry("search", "int", ("nums", "int[]"), ("target", "int")),
         "source": (
             "public class Solution {\n"
@@ -142,7 +140,6 @@ SPECS = [
         "caseId": "REG-CUR-04",
         "sourceType": "CURATED",
         "problemId": "binary-search-01",
-        "fallbackProblemId": "P004",
         "entrySpec": method_entry("search", "int", ("nums", "int[]"), ("target", "int")),
         "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
         "hintLevel": 1,
@@ -153,7 +150,6 @@ SPECS = [
         "caseId": "REG-CUR-05",
         "sourceType": "CURATED",
         "problemId": "binary-search-01",
-        "fallbackProblemId": "P004",
         "entrySpec": method_entry("search", "int", ("nums", "int[]"), ("target", "int")),
         "fixtureRef": "evaluation/fixtures/java/counterexample/binary-search-01/bug-left-mid-loop/Solution.java",
         "hintLevel": 2,
@@ -174,7 +170,6 @@ SPECS = [
         "caseId": "REG-CUR-07",
         "sourceType": "CURATED",
         "problemId": "array-max-01",
-        "fallbackProblemId": "P001",
         "entrySpec": method_entry("maxValue", "int", ("nums", "int[]")),
         "fixtureRef": "evaluation/fixtures/java/counterexample/array-max-01/bug-init-zero/Solution.java",
         "hintLevel": 1,
@@ -395,12 +390,12 @@ class ApiClient:
 
 
 def resolve_curated_problem(client, spec):
-    for candidate in [spec["problemId"], spec.get("fallbackProblemId")]:
-        if not candidate:
-            continue
-        status, body = client.request("GET", f"problems/{candidate}?language=java", expect_ok=False)
-        if status == 200 and body.get("code") == "OK":
-            return body["data"]
+    pid = spec["problemId"]
+    status, body = client.request("GET", f"problems/{pid}?language=java", expect_ok=False)
+    if status == 200 and body.get("code") == "OK":
+        problem = body["data"]
+        if problem["id"] == pid and problem["entrySpec"] == spec["entrySpec"]:
+            return problem
     return None
 
 
@@ -446,7 +441,7 @@ def prepare_submission(client, spec):
     else:
         problem = resolve_curated_problem(client, spec)
         if problem is None:
-            return None, None, f"未在后端题库中找到已发布题目 {spec['problemId']}"
+            return None, None, f"缺少与冻结入口一致的已发布题目 {spec['problemId']}"
         context = {
             "sourceType": "CURATED",
             "problemId": problem["id"],
@@ -462,7 +457,11 @@ def prepare_submission(client, spec):
     return context, sub_body["data"], None
 
 
-def maybe_collect_evidence(client, spec, submission, capabilities, config):
+def needs_run(config, spec):
+    return CONFIG_META[config]["evidenceEnabled"] and bool(spec.get("evidenceRun"))
+
+
+def maybe_collect_evidence(client, spec, submission, capabilities, config, context):
     if not CONFIG_META[config]["evidenceEnabled"]:
         return [], "无证据对照配置不附加运行证据"
     plan = spec.get("evidenceRun")
@@ -480,10 +479,25 @@ def maybe_collect_evidence(client, spec, submission, capabilities, config):
     status, body = client.request("POST", f"submissions/{sid}/runs", run_payload, expect_ok=False)
     if status != 202:
         return [], f"执行请求未受理({status}): {body.get('code')}"
-    task = client.poll_task(body["data"]["taskId"])
-    if task.get("state") == "SUCCEEDED" and task.get("resultRef"):
-        return [task["resultRef"]["id"]], None
-    return [], f"执行任务未产出证据: {task.get('state')}"
+    task_id = body["data"]["taskId"]
+    task = client.poll_task(task_id)
+    ref = task.get("resultRef") or {}
+    if task.get("state") != "SUCCEEDED" or ref.get("kind") != "EVIDENCE" or not ref.get("id"):
+        return [], f"执行任务未产出证据: {task.get('state')}"
+    _, result = client.request("GET", f"evidence/{ref['id']}")
+    ev = result["data"]
+    binding = dict(context, submissionId=sid, codeHash=submission["codeHash"], taskId=task_id)
+    for field, value in binding.items():
+        if task.get(field) != value or ev.get(field) != value:
+            return [], f"执行证据关联不一致: {field}"
+    data = ev.get("data") or {}
+    if (ev.get("evidenceId") != ref["id"] or ev.get("toolStatus") != "SUCCESS"
+            or data.get("scope") != plan["scope"] or not data.get("verdict")
+            or data["verdict"] != ev.get("verdict") or data["verdict"] == "INCOMPLETE"):
+        return [], "执行证据无效或不完整"
+    if plan["scope"] == "CUSTOM" and [c.get("inputRef") for c in data["cases"]] != [run_payload["inputRef"]]:
+        return [], "执行证据的输入与指定输入不一致"
+    return [ref["id"]], None
 
 
 def run_case(backend_url, config, batch_id, spec):
@@ -518,9 +532,14 @@ def run_case(backend_url, config, batch_id, spec):
             record["error"] = skip_reason
             return record
 
-        evidence_ids, evidence_note = maybe_collect_evidence(client, spec, submission, capabilities, config)
+        evidence_ids, evidence_note = maybe_collect_evidence(client, spec, submission, capabilities, config, context)
         record["evidenceIds"] = evidence_ids
         record["evidenceNote"] = evidence_note
+
+        record["evidenceRequired"] = needs_run(config, spec)
+        if record["evidenceRequired"] and not evidence_ids:
+            record.update(status="BLOCKED", error=evidence_note)
+            return record
 
         _, conv = client.request("POST", "tutor/conversations", context)
         msg_payload = {
@@ -545,7 +564,16 @@ def run_case(backend_url, config, batch_id, spec):
             _, reply_body = client.request("GET", f"tutor/replies/{reply_id}")
             record["deliveryMode"] = reply_body["data"].get("deliveryMode")
             record["reply"] = reply_body["data"]
-            record["status"] = "COLLECTED"
+            reply = record["reply"]
+            refs = reply["content"]["evidenceRefs"]
+            record["citedEvidenceIds"] = refs
+            if record["deliveryMode"] != "MODEL":
+                record["error"] = "未取得模型回复，降级内容仅供诊断"
+            elif (reply["replyId"] != reply_id or reply["submissionId"] != submission["submissionId"]
+                  or not isinstance(refs, list) or any(r not in evidence_ids for r in refs)):
+                record["error"] = "回复与提交或证据不匹配"
+            else:
+                record["status"] = "COLLECTED"
         else:
             record["error"] = task.get("error") or f"task state={task.get('state')}"
     except Exception as exc:
@@ -557,7 +585,12 @@ def run_case(backend_url, config, batch_id, spec):
 
 
 def merge_batch_to_scoring_file(batch_dir, output_path):
-    template = json.loads(RUBRIC_TEMPLATE.read_text(encoding="utf-8"))
+    template = [
+        dict(caseId=spec["caseId"], config=config, status="NOT_EXECUTED",
+             scores=dict.fromkeys(DIMENSIONS), rationale=None, reviewer=None,
+             rawOutputRef=None, batchId=batch_dir.name, note=None, deliveryMode=None, taskId=None)
+        for spec in SPECS for config in CONFIGS
+    ]
     batch_id = batch_dir.name
     collected = 0
     for row in template:
@@ -573,14 +606,20 @@ def merge_batch_to_scoring_file(batch_dir, output_path):
         row["rawOutputRef"] = rel_ref
         row["deliveryMode"] = raw.get("deliveryMode")
         row["taskId"] = raw.get("taskId")
-        if raw.get("status") == "COLLECTED":
+        spec = next(s for s in SPECS if s["caseId"] == row["caseId"])
+        if any(raw.get(k) != v for k, v in dict(batchId=batch_id, config=row["config"], caseId=row["caseId"]).items()):
+            raise ValueError(f"批次、配置或案例编号不一致 {raw_file}")
+        if needs_run(row["config"], spec) and not (raw.get("evidenceRequired") and raw.get("evidenceIds")):
+            row["note"] = "缺少已核对的运行证据，不能纳入带证据组"
+        elif raw.get("status") == "COLLECTED" and raw.get("deliveryMode") == "MODEL":
             collected += 1
             row["note"] = (f"已采集原始输出（deliveryMode={raw.get('deliveryMode')}），"
                            "待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。")
         else:
             row["note"] = f"本批次未取得完整输出（status={raw.get('status')}, error={raw.get('error')}）。"
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_bytes((json.dumps(template, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+    with output_path.open("x", encoding="utf-8", newline="\n") as out:
+        out.write(json.dumps(template, indent=2, ensure_ascii=False) + "\n")
     print(f"已生成待评分文件 {output_path}（已关联原始输出 {collected}/48 份，status 保持 NOT_EXECUTED 等待人工评分）")
     return collected
 
@@ -614,19 +653,21 @@ def run_self_test():
                 pid = path.split("/")[-1]
                 self.send_json(200, {
                     "id": pid, "version": 1, "testVersion": 1,
-                    "entrySpec": method_entry("solve", "int", ("nums", "int[]")),
+                    "entrySpec": next(s["entrySpec"] for s in SPECS if s.get("problemId") == pid),
                 })
+            elif path.startswith("/api/evidence/"):
+                self.send_json(200, {**self.server.ev, **self.server.override})
             elif path.startswith("/api/tasks/"):
                 tid = path.split("/")[-1]
                 kind = "EVIDENCE" if tid.startswith("t-run-") else "TUTOR_REPLY"
                 rid = f"ev-{tid}" if kind == "EVIDENCE" else f"rep-{tid}"
-                self.send_json(200, {"taskId": tid, "state": "SUCCEEDED", "finishedAt": "2026-12-20T00:00:00Z",
+                self.send_json(200, {**self.server.binding, "taskId": tid, "state": "SUCCEEDED", "finishedAt": "2026-12-20T00:00:00Z",
                                      "resultRef": {"kind": kind, "id": rid}})
             elif path.startswith("/api/tutor/replies/"):
                 rid = path.split("/")[-1]
-                self.send_json(200, {"replyId": rid, "deliveryMode": "MODEL",
+                self.send_json(200, {"replyId": rid, "submissionId": "sub-1", "deliveryMode": self.server.delivery,
                                      "content": {"diagnosis": "模拟诊断", "hintLevel": 1, "hintText": "模拟提示",
-                                                 "evidenceRefs": [], "sourceRefs": [],
+                                                 "evidenceRefs": self.server.refs, "sourceRefs": [],
                                                  "nextAction": {"type": "NONE", "label": "继续"}}})
             else:
                 self.send_json(200, {})
@@ -641,14 +682,22 @@ def run_self_test():
             elif path.endswith("/confirm"):
                 self.send_json(201, {"exerciseVersion": 1, "testVersion": 1})
             elif path == "/api/submissions":
+                keys = "sourceType problemId problemVersion exerciseId exerciseVersion testVersion".split()
+                self.server.binding = dict({k: body[k] for k in keys}, submissionId="sub-1", codeHash="0" * 64)
                 self.send_json(201, {"submissionId": "sub-1", "codeHash": "0" * 64})
             elif path.endswith("/inputs"):
                 self.send_json(201, {"inputRef": "inp-1"})
             elif path.endswith("/runs"):
-                self.send_json(202, {"taskId": f"t-run-{uuid.uuid4().hex[:6]}"})
+                tid = f"t-run-{uuid.uuid4().hex[:6]}"
+                data = dict(scope=body["scope"], verdict="RUN_ONLY", cases=[{"inputRef": body.get("inputRef")}])
+                self.server.ev = dict(self.server.binding, taskId=tid, evidenceId=f"ev-{tid}",
+                                      toolStatus="SUCCESS", verdict=data["verdict"], data=data)
+                self.send_json(202, {"taskId": tid})
             elif path == "/api/tutor/conversations":
                 self.send_json(201, {"conversationId": "conv-1"})
             elif path == "/api/tutor/messages":
+                self.server.messages += 1
+                self.server.refs = body["evidenceRefs"]
                 self.send_json(202, {"taskId": f"t-tut-{uuid.uuid4().hex[:6]}", "echoHint": body.get("hintLevel")})
             else:
                 self.send_json(200, {})
@@ -665,6 +714,19 @@ def run_self_test():
     thread.start()
     try:
         base_url = f"http://127.0.0.1:{server.server_address[1]}"
+        server.messages = 0
+        server.delivery = "MODEL"
+        for override in [dict(toolStatus="FAILED"), dict(codeHash="wrong"), dict(testVersion=999),
+                         dict(taskId="other"), dict(submissionId="other"), dict(data=None)]:
+            server.override = override
+            blocked = run_case(base_url, "IMPROVED_PROMPT_WITH_EVIDENCE", "bad", SPECS[0])
+            if blocked["status"] != "BLOCKED" or server.messages:
+                raise RuntimeError(f"无效证据仍触发辅导 {override}")
+        server.override = {}
+        server.delivery = "FACT_FALLBACK"
+        if run_case(base_url, "BASELINE_PROMPT", "bad", SPECS[0])["status"] != "FAILED":
+            raise RuntimeError("降级回复误计入模型评测")
+        server.delivery = "MODEL"
         with tempfile.TemporaryDirectory() as tmp:
             batch_dir = Path(tmp) / "selftest-batch"
             for cfg in CONFIGS:
@@ -672,6 +734,8 @@ def run_self_test():
                 cfg_dir.mkdir(parents=True, exist_ok=True)
                 for spec in SPECS:
                     rec = run_case(base_url, cfg, "selftest-batch", spec)
+                    if bool(rec["evidenceIds"]) != needs_run(cfg, spec):
+                        raise RuntimeError(f"证据组分配错误 {spec['caseId']}")
                     if rec["status"] != "COLLECTED":
                         raise RuntimeError(f"self-test failed for {cfg}/{spec['caseId']}: {rec}")
                     raw_text = json.dumps(rec, indent=2, ensure_ascii=False) + "\n"
@@ -728,6 +792,11 @@ def main():
     batch_id = args.batch_id or datetime.now(timezone.utc).strftime("batch-%Y%m%dT%H%M%SZ")
     selected = set(args.only.split(",")) if args.only else None
     out_dir = args.output_root / batch_id / args.config
+    if selected and selected - {s["caseId"] for s in SPECS}:
+        parser.error("--only 包含未知案例")
+    if any((out_dir / (s["caseId"] + ".json")).exists() for s in SPECS
+           if not selected or s["caseId"] in selected):
+        parser.error("已有同名采集记录，请更换批次编号")
     out_dir.mkdir(parents=True, exist_ok=True)
     ok_count = 0
     total = 0
@@ -736,14 +805,13 @@ def main():
             continue
         total += 1
         rec = run_case(args.backend_url, args.config, batch_id, spec)
-        (out_dir / f"{spec['caseId']}.json").write_bytes(
-            (json.dumps(rec, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-        )
+        with (out_dir / f"{spec['caseId']}.json").open("x", encoding="utf-8", newline="\n") as out:
+            out.write(json.dumps(rec, indent=2, ensure_ascii=False) + "\n")
         if rec["status"] == "COLLECTED":
             ok_count += 1
         print(f"[{rec['status']}] {args.config} / {spec['caseId']} delivery={rec['deliveryMode']} ms={rec['durationMs']}")
     print(f"采集完成：{ok_count}/{total} 份输出已写入 {out_dir}")
-    return 0
+    return 0 if ok_count == total else 1
 
 
 if __name__ == "__main__":

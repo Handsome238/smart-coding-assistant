@@ -79,13 +79,15 @@ python -B -X utf8 evaluation/scripts/run_frozen_regression.py --run --docker --l
 
 ```powershell
 # 分别在对应配置启动后端后采集三组原始输出
-python evaluation/scripts/run_model_eval.py --run --config BASELINE_PROMPT --batch-id batch-01
-python evaluation/scripts/run_model_eval.py --run --config IMPROVED_PROMPT --batch-id batch-01
-python evaluation/scripts/run_model_eval.py --run --config IMPROVED_PROMPT_WITH_EVIDENCE --batch-id batch-01
+python evaluation/scripts/run_model_eval.py --config BASELINE_PROMPT --batch-id batch-01
+python evaluation/scripts/run_model_eval.py --config IMPROVED_PROMPT --batch-id batch-01
+python evaluation/scripts/run_model_eval.py --config IMPROVED_PROMPT_WITH_EVIDENCE --batch-id batch-01
 
 # 合并三组采集结果为待 D 人工打分的 48 份评分表（不预填分数）
-python evaluation/scripts/run_model_eval.py --merge-template evaluation/results/model-eval/batch-01
+python evaluation/scripts/run_model_eval.py --merge-batch evaluation/results/model-eval/batch-01
 ```
+
+使用 --self-test 在本机验证模拟采集与合并。正式采集使用与冻结案例同名、入口一致的题目。第三组有 14 条需要运行证据，另外两条按设计不运行。脚本会核对提交、版本、任务和输入，证据不足时停止该条辅导。evidenceIds 记录发送给辅导接口的证据，citedEvidenceIds 记录回复实际引用的证据。降级回复保留供排查，不能评分。采集不完整时进程返回非零。请使用独立批次号，合并只创建新文件，所有分数都留空。
 
 校验脚本检查案例引用、样本清单、源码 UTF-8 LF SHA-256、48 份评分模板结构，并与 API 的三份提交示例交叉核对。案例、样本、模板或哈希错误返回非零；追加 `--strict-docs` 可让文档问题也返回非零。
 
