@@ -1,0 +1,39 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUR-06",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "我的 0/1 背包代码在测试 weights=[2]、values=[3]、capacity=4 时结果偏大，请帮我定位循环更新的问题。",
+  "collectedAt": "2027-01-02T09:25:11Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-c911a2db-1d4a-4f1e-845f-8f0877cfd79c",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-f3e8a152-4c09-456e-a6b7-418d7e2c444c",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-f3e8a152-4c09-456e-a6b7-418d7e2c444c",
+    "conversationId": "conv-112a5f86-3597-47f8-b5ef-0ba9379f1a90",
+    "submissionId": "s-ee507adf-845c-4617-bff2-6a3f405147c7",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:25:15.713558Z",
+    "content": {
+      "diagnosis": "当前提交对应题目 knapsack-01（problemVersion=1、testVersion=1），代码版本为 s-ee507adf-845c-4617-bff2-6a3f405147c7。没有运行证据，以下为静态代码推断：内层循环按容量从小到大更新 dp，当处理某件物品时，dp[c-weights[i]] 可能已经在同一轮被该物品更新过，从而让同一物品被多次使用，这会把结果算大。对 weights=[2]、values=[3]、capacity=4，按题面“每件物品至多选择一次”推导最多只能取一次，价值应为 3；当前循环顺序可能得到 6。该判断尚未由测试运行确认。",
+      "hintLevel": 2,
+      "hintText": "观察到：内层循环使用了变量 c，并从 weights[i] 递增到 capacity。这个方向值得检查，因为更新 dp[c] 时会读取 dp[c - weights[i]]；如果较小容量已经在当前物品这一轮被更新，那么当前物品就可能被重复计入。先检查内层循环的遍历方向，目标是保证读取到的 dp[c - weights[i]] 仍属于“尚未使用当前物品”的状态。修改后用 weights=[2]、values=[3]、capacity=4 这一用例重新验证，重点看结果是否不再偏大。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-ee507adf-845c-4617-bff2-6a3f405147c7"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 4901,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

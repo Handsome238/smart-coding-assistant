@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-08",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我现在只保留了一条没填期望的用例，为什么无法执行个人测试比较？下一步应该怎么操作？",
+  "collectedAt": "2027-01-02T09:24:12Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-81587df1-d251-4752-afb8-2a2e83640651",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-39bfb95b-aa4f-48fe-b150-41bc0fc45f59",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-39bfb95b-aa4f-48fe-b150-41bc0fc45f59",
+    "conversationId": "conv-643573d3-ec06-4dbd-9b85-9901951286db",
+    "submissionId": "s-46b1a3c8-1b82-4d78-919f-64725fae4b5c",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:24:16.008803Z",
+    "content": {
+      "diagnosis": "从当前题面看，这道练习只要求“读取标准输入并输出文本”，并且明确允许“先只观察输出”。个人测试比较需要同时具备实际输出和期望输出；你保留的那条用例没有填写期望值，因此缺少判定“匹配”的依据，无法完成比较是合理的。这里更可能不是代码执行出错，而是该用例当前不具备比较条件。由于没有运行证据，不能确认平台是否会禁止运行，只能判断“执行比较”缺少期望结果。",
+      "hintLevel": 1,
+      "hintText": "先区分“运行”和“比较”：运行只需要输入，比较还需要一份期望输出作为标准。你当前只有输入、没有期望输出，所以即使程序能产生实际输出，也无法判断对错。可以沿着两个方向处理：如果只是想观察程序输出，就把它当作仅观察用例；如果要做个人测试比较，就需要为该用例补充期望输出。期望输出应根据题面规则推导，而不是直接照抄程序当前的输出。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3860,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

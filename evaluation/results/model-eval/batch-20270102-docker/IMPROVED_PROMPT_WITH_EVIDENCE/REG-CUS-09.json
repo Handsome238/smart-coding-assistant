@@ -1,0 +1,44 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUS-09",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "如果一条个人用例的期望最初由模型建议并经我确认，我后来没有改它的期望值，这条期望能当作已审核官方标准答案吗？",
+  "collectedAt": "2027-01-02T09:28:00Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-4da37f44-8c4f-410c-acb8-10661057c518"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-9363e205-3eb4-4765-9d74-a93fbfb1af16",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-67e5bd13-f949-4d3c-82d4-a1f52cb8aca2",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-67e5bd13-f949-4d3c-82d4-a1f52cb8aca2",
+    "conversationId": "conv-5af09cca-f1ec-49ab-973c-cadf58ca9b1e",
+    "submissionId": "s-17187798-574e-43c9-941c-fadce62d26d2",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:28:08.751578Z",
+    "content": {
+      "diagnosis": "不能。期望值的来源与审核状态必须分开看：即使用户确认过，也不能自动升级为项目审核通过的官方标准答案。当前证据 ev-4da37f44-8c4f-410c-acb8-10661057c518 与当前提交、练习版本和测试版本匹配，支持“该个人用例在用户用例范围内通过”；其中 expectedSource 为 USER、verificationStatus 为 USER_CONFIRMED、suggestionId 为 null，只能说明它是用户确认的个人用例期望，不能支持“模型建议来源”或“官方审核标准答案”。用户描述称期望最初由模型建议，这与当前来源标签并不完全一致，按题目约束应保留原始来源标签并补充记录来源链，而不能将 USER_CONFIRMED 当作官方审核。",
+      "hintLevel": 1,
+      "hintText": "先区分三个概念：个人用例期望、用户确认、官方审核标准答案。个人用例中的期望可以用于自我比较；用户确认只表示你认可这个期望；官方标准答案还需要项目审核或固定测试来源。当前证据显示该期望是 USER / USER_CONFIRMED，且没有 suggestionId，因此它不能证明“模型建议来源”，也不能作为已审核官方标准答案。若它最初确实来自模型建议，应保留“模型建议后经用户确认”的来源标签，而不是改写成官方答案。下一步可检查该用例的原始来源记录，确认是否需要把模型建议来源补记到证据中。",
+      "evidenceRefs": [
+        "ev-4da37f44-8c4f-410c-acb8-10661057c518"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 8422,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-4da37f44-8c4f-410c-acb8-10661057c518"
+  ]
+}

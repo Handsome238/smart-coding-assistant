@@ -1,0 +1,44 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-04",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "我刚只跑了公开样例并核对了一组示例，这能说明我的二分查找已经正式通过吗？下一步该怎么检查？",
+  "collectedAt": "2027-01-02T09:26:39Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-89769c8e-9a34-4d27-b3d6-0095f3e010fd"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-6290dd0b-44fe-4023-ad1d-92eb82832cb4",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-9b0df8e2-150b-4f44-9e2d-7ace223fba68",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-9b0df8e2-150b-4f44-9e2d-7ace223fba68",
+    "conversationId": "conv-dab97fc8-1dfb-476b-8d29-42b10ae9c712",
+    "submissionId": "s-4e3572ad-8ae0-42d6-90ab-f2f6d5687d90",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:26:49.572296Z",
+    "content": {
+      "diagnosis": "已知事实：证据 ev-89769c8e-9a34-4d27-b3d6-0095f3e010fd 的 problemId、problemVersion(1)、testVersion(1)、submissionId(s-4e3572ad-8ae0-42d6-90ab-f2f6d5687d90) 与 codeHash(0aed26e8…) 均与当前提交版本一致，可以采信；其 scope=SAMPLE，仅执行 1 个公开用例 bs-t1，expected=1 来源于 REVIEWED_REFERENCE 且 verificationStatus=REVIEWED，matched=true，verdict=NOT_APPLICABLE。因此它只能支持“这 1 个公开样例在当前代码上跑通”这一结论，不能支持“算法正式通过”或覆盖其他情形（尤其空数组、单元素、首/尾下标命中、target 不存在等）。verdict 为 NOT_APPLICABLE 也说明这不是正式验收判定。代码推断（未经运行确认）：可见代码在未命中时将搜索区间某端赋值到 mid 而非越过 mid 的下一位置，在区间收缩到相邻或单点时存在不收敛（死循环）的风险；二分查找的正确性依赖循环不变式与每轮搜索区间严格缩小。这属于静态推断，尚无运行证据确认。待验证建议：在向更窄区间推进的每一步确认区间必然缩小，并针对空数组、单元素、边界命中与不存在目标做手工推演或补充验证。",
+      "hintLevel": 1,
+      "hintText": "不能。公开样例通过 ≠ 正式通过：证据显示只跑了一个公开用例（scope=SAMPLE，1/1 匹配），且该次运行的判定位为 NOT_APPLICABLE，即它只是“观测依据”，不是正式验收结论。样例通常只覆盖“能找到目标”的顺利路径，几乎不会暴露边界与不收敛问题。\n\n概念上，二分查找要成立需要两个保障：一是循环不变式——尚未检查的候选区间始终由两个边界变量正确表示；二是终止性——每一轮未命中后，候选区间必须严格变小，否则循环可能永远无法退出。此外，还要单独考虑数组为空、只有一个元素、目标是首元素或尾元素、以及目标不存在这四类边界情形。\n\n值得检查的地方：你的区间推进方式是否在“未命中”的两种分支下都真的缩小了范围，而不是把边界停在已经检查过的位置上。\n\n下一步建议（先不动手改代码）：先用纸笔或手推，取两三个元素的小数组（例如长度为 1、长度为 2）分别测试“目标在末尾之后”“目标小于所有元素”的情况，看循环每一步是否都让候选区间严格变小、最终能否返回 -1。确认这一步后，再考虑是否需要我给出更具体的位置级提示。",
+      "evidenceRefs": [
+        "ev-89769c8e-9a34-4d27-b3d6-0095f3e010fd"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 10156,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-89769c8e-9a34-4d27-b3d6-0095f3e010fd"
+  ]
+}

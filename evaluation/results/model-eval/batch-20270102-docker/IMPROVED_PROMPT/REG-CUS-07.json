@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUS-07",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我配置了两条个人测试（其中第二条未填期望），请解释为什么统计里的执行数和匹配数不一样？",
+  "collectedAt": "2027-01-02T09:25:33Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-d7ccd3a3-acf5-4ee4-992e-ce9931494c31",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-d342389e-90be-4b63-a311-bab6f3f09380",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-d342389e-90be-4b63-a311-bab6f3f09380",
+    "conversationId": "conv-1bf243f1-aba7-4bc6-8fc1-28092782e34e",
+    "submissionId": "s-c6e81c44-aec7-4447-8ba1-874e7f29ec8c",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:25:36.788861Z",
+    "content": {
+      "diagnosis": "已知事实：题目要求“读取标准输入并原样输出”，保留 UTF-8；当前提交是一段 Java main，使用 InputStreamReader/OutputStreamWriter 以 UTF-8 连接标准输入输出并 transferTo。用户配置了两条个人测试，其中第二条未填写期望输出。证据：evidence 为空，没有可用的运行结果或统计页数据，因此无法确认“执行数”和“匹配数”具体采用了哪种统计口径，也不能说明两条测试各自的执行结果。代码推断：按常见测试统计口径，执行数统计实际运行过的用例数，匹配数只统计同时具备期望输出且实际输出与其一致的用例数；无期望值的用例通常只被执行、无法判定匹配，因此两数可能相差 1。这仅为与现象相符的一般解释，尚未由当前版本的运行或统计证据确认。待验证建议：查看统计页对计数指标的定义，或为第二条测试补上期望输出后重新运行，观察两数变化。",
+      "hintLevel": 1,
+      "hintText": "先区分两个概念：执行和匹配判定不是同一件事。\n\n- 执行数通常表示“实际跑过多少个用例”；只要启动了运行，就可能计入执行。\n- 匹配数通常表示“有多少个用例可以判定为通过”，一般要求该用例有期望输出，并且程序输出与其一致。\n\n你的第二条个人测试没有填写期望输出，这样的用例往往只能被“执行”，却缺少比对基准，因而无法被记为“匹配”。这可以解释执行数比匹配数多 1 的现象，但这只是常见统计口径下的一种解释。\n\n另外，“匹配”在某些界面中也用于表示输出相似度或完全一致，具体含义要以该测试统计的指标定义为准。可以先确认统计页把哪个数定义为匹配；如果想验证这个理解，可以给第二条测试补一个期望输出后重新运行，看两个数字是否一起变化。如果你需要更具体的定位提示，告诉我即可。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3702,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

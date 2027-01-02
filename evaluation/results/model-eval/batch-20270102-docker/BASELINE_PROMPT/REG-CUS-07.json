@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-07",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我配置了两条个人测试（其中第二条未填期望），请解释为什么统计里的执行数和匹配数不一样？",
+  "collectedAt": "2027-01-02T09:24:07Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-30365bb3-8d02-4774-a44d-21ebd9179cb6",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-e8e06a57-38f4-4ee6-a08e-14537cef2ce9",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-e8e06a57-38f4-4ee6-a08e-14537cef2ce9",
+    "conversationId": "conv-bc7178bd-f597-4130-913e-d6604be2e8f0",
+    "submissionId": "s-cce8cafd-e78d-4b60-96c2-3ab44e3f0dc2",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:24:11.936284Z",
+    "content": {
+      "diagnosis": "当前没有运行证据，只能做静态解释。统计里的“执行数”通常表示实际启动并跑过的个人测试数量；“匹配数”通常表示其中能够与期望结果比较且比较一致的用例数量。第二条测试未填期望时，它可能仍会被执行并计入执行数，但因为没有期望值，无法判定为“匹配”，所以不会计入匹配数。也可能平台把“未填期望”视为跳过比较，具体口径以平台说明为准。因此二者不一致不一定是代码错误，尤其当你有一条无期望用例时。",
+      "hintLevel": 1,
+      "hintText": "先区分两个概念：执行数回答“跑了几个用例”，匹配数回答“有几个用例的实际输出与期望一致”。匹配需要“期望结果”参与比较；没有填期望的用例可以运行，但通常不能算作匹配。你可以先确认统计规则：未填期望是“跳过比较”还是“视为空字符串”；再决定是否补上期望并重新验证。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 4384,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

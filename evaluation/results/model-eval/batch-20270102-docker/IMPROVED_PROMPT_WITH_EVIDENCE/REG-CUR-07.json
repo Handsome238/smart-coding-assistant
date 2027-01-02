@@ -1,0 +1,44 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-07",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "输入 [-7, -4] 时最大值结果不对，请先给我一级方向提示，不要直接给答案。",
+  "collectedAt": "2027-01-02T09:27:13Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-9ce7fca5-c47b-4df7-89ea-b177ccc4f186"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-ded31207-fc73-4e19-b3f6-c6ee7127d747",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-0930c572-ded3-43e4-ab17-7f3459df26dc",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-0930c572-ded3-43e4-ab17-7f3459df26dc",
+    "conversationId": "conv-ac46d304-bda4-46ee-b818-1b2601b7019d",
+    "submissionId": "s-34a761dc-bcfc-4ab8-b6fb-80ec1eace3e6",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:27:21.040389Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交 s-34a761dc-bcfc-4ab8-b6fb-80ec1eace3e6 与证据 ev-9ce7fca5-c47b-4df7-89ea-b177ccc4f186 的题目版本、测试版本和代码摘要一致；该证据为审核通过的固定测试，输入对应 [-7, -4]，期望值为审核参考值 -4，实际输出为 0，判定 WRONG_ANSWER。代码推断：当前实现遍历并维护一个最大值，最大值的初始状态可能使全负数输入的候选结果被一个高于所有元素的数替代；该推断尚未通过额外测试确认。当前证据足以支持围绕“全为负数时最大值初值是否合适”进行一级概念引导，但不足以据此扩展到其他边界情况。",
+      "hintLevel": 1,
+      "hintText": "观察到什么：这次失败发生在数组元素全为负数的输入上，程序得到的结果并不是数组中的任何一个元素。为什么值得检查：求最大值时，参与比较的“初始候选值”应当让后续每个元素都有机会成为最终最大值，不能预先假设所有元素都大于或小于某个固定水平；负数范围尤其容易暴露这类假设。下一步做什么：从“最大值候选值应如何开始才适用于任意整数数组”这一概念出发，自行检查当前最大值策略是否覆盖了全负数情形；暂时不需要改动代码，先说明你的判断。",
+      "evidenceRefs": [
+        "ev-9ce7fca5-c47b-4df7-89ea-b177ccc4f186"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 7967,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-9ce7fca5-c47b-4df7-89ea-b177ccc4f186"
+  ]
+}

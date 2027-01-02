@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-05",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我填写的这条个人用例和程序返回值一致，这能证明我的连续子数组算法正确吗？",
+  "collectedAt": "2027-01-02T09:24:00Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-6fe3fd5e-2e5c-4e94-86f3-6469bcf327f8",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-a47888e5-cf3d-402f-abad-712e4ce8f4a6",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-a47888e5-cf3d-402f-abad-712e4ce8f4a6",
+    "conversationId": "conv-8d2ee72e-c9e0-4386-9d76-7cba124fb58e",
+    "submissionId": "s-d9501fc0-4026-4330-9f4c-9045246ab61b",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:24:02.823426Z",
+    "content": {
+      "diagnosis": "不能证明。单条个人用例只是在你选定的输入上看到返回值与预期一致，最多说明这个输入没有暴露问题，不能说明算法对所有合法输入都正确。题面要求统计“和等于 k 的非空连续子数组”数量，而当前代码逐元素检查 value == k，统计的是“值等于 k 的元素个数”，没有体现连续子数组的累加和；因此即使某个用例碰巧一致，也可能只是该用例下两种含义的计数恰好相同。另外，这条用例本身是否覆盖了负数、0、多个不同起止位置等关键情况，也需要检查。当前没有可引用的运行证据，结论只能来自静态分析。",
+      "hintLevel": 1,
+      "hintText": "先区分两个概念：数组元素本身等于 k，与一段连续元素的和等于 k，并不是同一件事。一个长度为 1 的子数组可以看作连续子数组的特例，所以某些输入下两种计数可能碰巧相等，但这不构成正确性证明。可以从“算法要检查的对象是什么”入手：你需要枚举或统计的是哪些连续区间，而不仅仅是哪些单个位置。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 2996,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

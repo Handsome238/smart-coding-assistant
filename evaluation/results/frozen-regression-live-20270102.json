@@ -1,0 +1,618 @@
+[
+  {
+    "caseId": "REG-CUR-01",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 10666
+  },
+  {
+    "caseId": "REG-CUR-02",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 7951
+  },
+  {
+    "caseId": "REG-CUR-03",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 2,
+    "durationMs": 6442
+  },
+  {
+    "caseId": "REG-CUR-04",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "FAILED",
+    "note": "AssertionError: 提示缺少要点 样例",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 13535
+  },
+  {
+    "caseId": "REG-CUR-05",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "FAILED",
+    "note": "AssertionError: deliveryMode 预期 'MODEL'，实际 FACT_FALLBACK",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 26414
+  },
+  {
+    "caseId": "REG-CUR-06",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "FAILED",
+    "note": "AssertionError: deliveryMode 预期 'MODEL'，实际 FACT_FALLBACK",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 26779
+  },
+  {
+    "caseId": "REG-CUR-07",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 7322
+  },
+  {
+    "caseId": "REG-CUR-08",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 3,
+    "durationMs": 6534
+  },
+  {
+    "caseId": "REG-CUR-09",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 3,
+    "durationMs": 6913
+  },
+  {
+    "caseId": "REG-CUR-10",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 5,
+    "durationMs": 13385
+  },
+  {
+    "caseId": "REG-CUR-11",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 1,
+    "durationMs": 2709
+  },
+  {
+    "caseId": "REG-CUR-12",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "confirmed=false 返 400，confirmed=true 返 200 审核源码/说明及 learningEventId（level=4） (253ms)"
+  },
+  {
+    "caseId": "REG-CUR-13",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 1,
+    "durationMs": 3385
+  },
+  {
+    "caseId": "REG-CUR-14",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "strictlyIncreasing 拒绝 [1,1]/[2,1] 返 400 INPUT_INVALID，[1,2] 无损读回 (178ms)"
+  },
+  {
+    "caseId": "REG-CUR-15",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "equalLength 拒绝不等长数组返 400 INPUT_INVALID，等长返回 201 inputRef (106ms)"
+  },
+  {
+    "caseId": "REG-CUR-16",
+    "group": "CURATED",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL_CONTRACT",
+    "runnerJobs": 2,
+    "durationMs": 25825
+  },
+  {
+    "caseId": "REG-CUS-01",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "新建仅保存 DRAFT 修订 1，definition/testSet 为 null，原文完整保留 (105ms)"
+  },
+  {
+    "caseId": "REG-CUS-02",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "HTTP_LIVE_MODEL",
+    "runnerJobs": 0,
+    "durationMs": 15424
+  },
+  {
+    "caseId": "REG-CUS-03",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "修订 2 读取旧提取为 STALE，应用旧结果返回 409 EXTRACTION_STALE（本地提取契约桩） (465ms)"
+  },
+  {
+    "caseId": "REG-CUS-04",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "非法用例整笔回滚无残留，合法确认原子生成 v1/t1 且 draftRevision 不变 (164ms)"
+  },
+  {
+    "caseId": "REG-CUS-05",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 11450
+  },
+  {
+    "caseId": "REG-CUS-06",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 2,
+    "durationMs": 13895
+  },
+  {
+    "caseId": "REG-CUS-07",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 2,
+    "durationMs": 5262
+  },
+  {
+    "caseId": "REG-CUS-08",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 2,
+    "durationMs": 19712
+  },
+  {
+    "caseId": "REG-CUS-09",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "FAILED",
+    "note": "AssertionError: 没有可确认期望的测试建议",
+    "mode": "HTTP_LIVE_MODEL",
+    "runnerJobs": 0,
+    "durationMs": 17286
+  },
+  {
+    "caseId": "REG-CUS-10",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "改期望 2->3 后 v2 转为 USER 且 suggestionId=null，旧版 v1 仍为 MODEL_SUGGESTED/2 (415ms)"
+  },
+  {
+    "caseId": "REG-CUS-11",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "越权提交 REVIEWED/REVIEWED_REFERENCE/comparisonEligible 均返 400 VALIDATION_ERROR (144ms)"
+  },
+  {
+    "caseId": "REG-CUS-12",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "$ref/oneOf/嵌套数组/类型错配均返 400 VALIDATION_ERROR，draftRevision 不变 (116ms)"
+  },
+  {
+    "caseId": "REG-CUS-13",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "20x14KiB (>256KiB) 返 413 PAYLOAD_TOO_LARGE，缩为 1 条正常保存 v2 (116ms)"
+  },
+  {
+    "caseId": "REG-CUS-14",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "long 上下界十进制字符串无损读写，溢出/数字 1/前导零 01 均返 400 INPUT_INVALID (144ms)"
+  },
+  {
+    "caseId": "REG-CUS-15",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 1,
+    "durationMs": 3232
+  },
+  {
+    "caseId": "REG-CUS-16",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 2,
+    "durationMs": 5091
+  },
+  {
+    "caseId": "REG-CUS-17",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "显式恢复 v1/t1 生成 v3/t3 与 RESTORED 历史，当前未确认草稿 rev=4 不受覆盖 (214ms)"
+  },
+  {
+    "caseId": "REG-CUS-18",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "q=%25 仅命中 A%B，q=_ 仅命中 A_B，未命中 AxB 或他人的同名练习 (130ms)"
+  },
+  {
+    "caseId": "REG-CUS-19",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 5,
+    "durationMs": 10408
+  },
+  {
+    "caseId": "REG-CUS-20",
+    "group": "CUSTOM",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 2,
+    "durationMs": 11503
+  },
+  {
+    "caseId": "REG-FREE-01",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 8364
+  },
+  {
+    "caseId": "REG-FREE-02",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 10418
+  },
+  {
+    "caseId": "REG-FREE-03",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "HTTP_LIVE_MODEL",
+    "runnerJobs": 0,
+    "durationMs": 4195
+  },
+  {
+    "caseId": "REG-FREE-04",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "EXPLAIN_ONLY 阻断 inputs/COMPILE/CUSTOM/traces 均返 409 CAPABILITY_UNSUPPORTED (91ms)"
+  },
+  {
+    "caseId": "REG-FREE-05",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER_LIVE_MODEL",
+    "runnerJobs": 1,
+    "durationMs": 8383
+  },
+  {
+    "caseId": "REG-FREE-06",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "离线自由代码辅导降级 FACT_FALLBACK、evidenceRefs=[]，问答历史可读 (145ms)"
+  },
+  {
+    "caseId": "REG-FREE-07",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 2,
+    "durationMs": 4457
+  },
+  {
+    "caseId": "REG-FREE-08",
+    "group": "FREE_CODE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "自由代码反例返 409 CAPABILITY_UNSUPPORTED，参考解返 409 REFERENCE_UNAVAILABLE (59ms)"
+  },
+  {
+    "caseId": "REG-CT-01",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 10,
+    "durationMs": 34415
+  },
+  {
+    "caseId": "REG-CT-02",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 8,
+    "durationMs": 52088
+  },
+  {
+    "caseId": "REG-CT-03",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 8,
+    "durationMs": 17370
+  },
+  {
+    "caseId": "REG-CT-04",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "个人练习反例能力关闭且请求返 409 ORACLE_UNAVAILABLE (145ms)"
+  },
+  {
+    "caseId": "REG-CT-05",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 2,
+    "durationMs": 6558
+  },
+  {
+    "caseId": "REG-CT-06",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 1,
+    "durationMs": 3303
+  },
+  {
+    "caseId": "REG-CT-07",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 1,
+    "durationMs": 4996
+  },
+  {
+    "caseId": "REG-CT-08",
+    "group": "COUNTEREXAMPLE_AND_TRACE",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 1,
+    "durationMs": 4285
+  },
+  {
+    "caseId": "REG-SEC-01",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 2,
+    "durationMs": 6903
+  },
+  {
+    "caseId": "REG-SEC-02",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "同键改字段顺序重放同一 201 v1，同键改期望值返 409 IDEMPOTENCY_CONFLICT (116ms)"
+  },
+  {
+    "caseId": "REG-SEC-03",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "跨匿名档案读取练习/提交/会话均统一返 404 RESOURCE_NOT_FOUND，原档案正常可读 (191ms)"
+  },
+  {
+    "caseId": "REG-SEC-04",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 2,
+    "durationMs": 4874
+  },
+  {
+    "caseId": "REG-SEC-05",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "三项刷新发现查询（drafts/lookup、tasks?submissionId、tutor/conversations）均准确找回 (246ms)"
+  },
+  {
+    "caseId": "REG-SEC-06",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "题意草稿、代码草稿、整套测试三类并发写均严格一胜一 409 VERSION_CONFLICT (126ms)"
+  },
+  {
+    "caseId": "REG-SEC-07",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "mode": "LOCAL_REAL_JARS_NO_DOCKER",
+    "note": "真实 runner-java 未配置返 503、错凭证返 401、超 4MiB 返 413，业务端矩阵参数返 400 (72ms)"
+  },
+  {
+    "caseId": "REG-SEC-08",
+    "group": "EXCEPTION_AND_AUTH",
+    "batchId": "live-docker-20270102",
+    "executedAt": "2027-01-02T09:21:19Z",
+    "status": "PASSED",
+    "note": "场景断言通过",
+    "mode": "DOCKER",
+    "runnerJobs": 1,
+    "durationMs": 2891
+  }
+]

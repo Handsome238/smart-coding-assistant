@@ -1,0 +1,45 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-06",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "我的 0/1 背包代码在测试 weights=[2]、values=[3]、capacity=4 时结果偏大，请帮我定位循环更新的问题。",
+  "collectedAt": "2027-01-02T09:27:02Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-a59aab06-6e45-4625-84ed-5ac5742a916a"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-5a39394d-ad27-4d52-96bf-78258c92b07c",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-04349725-cc05-44cf-813b-7e8894e5fdd4",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-04349725-cc05-44cf-813b-7e8894e5fdd4",
+    "conversationId": "conv-e494a02c-cf0e-42cd-9183-dfe3a2bd1d5e",
+    "submissionId": "s-9bc4dc9e-a46e-4f5d-b704-584987a2099b",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:27:13.049900Z",
+    "content": {
+      "diagnosis": "已知事实：提交 s-9bc4dc9e… 的 problemVersion=1、testVersion=1、codeHash 与运行证据匹配；证据 ev-a59aab06… 为审核测试，期望来源为 REVIEWED_REFERENCE，用例 kp-t1 期望 3、实际 6、判定 WRONG_ANSWER。用户明确给出的输入 weights=[2]、values=[3]、capacity=4 与“结果偏大”现象一致，但证据中的 inputRef 未展开输入内容，因此该对应关系由用户描述补充。代码推断：当前内层循环从 weights[i] 递增到 capacity；更新 dp[c] 时，dp[c-weights[i]] 可能已在同一物品轮次中被更新，导致物品 i 被重复计入，这与实际值 6 相当于重复使用同一件价值 3 的物品相符。该结论是静态推断，仍需修改后运行测试确认。",
+      "hintLevel": 2,
+      "hintText": "观察到什么：运行证据显示该版本在 kp-t1 上得到 6，而审核期望是 3；你的代码内层循环目前从小到大遍历容量。为什么值得检查：在更新 dp[c] 时，表达式 dp[c - weights[i]] 可能引用到本轮刚被修改过的状态，从而让同一件物品在一次外循环中被多次使用，这与 0-1 背包“每件物品至多一次”的约束不一致。下一步做什么：只检查内层容量循环的遍历方向，确认读取的状态是否必须来自处理当前物品之前。先不要改动其他结构，修改后重新运行对应的已审核测试，重点确认 weights=[2]、values=[3]、capacity=4 返回 3，并再检查其他用例是否仍然通过。",
+      "evidenceRefs": [
+        "ev-a59aab06-6e45-4625-84ed-5ac5742a916a"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-9bc4dc9e-a46e-4f5d-b704-584987a2099b"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 10971,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-a59aab06-6e45-4625-84ed-5ac5742a916a"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUR-07",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "输入 [-7, -4] 时最大值结果不对，请先给我一级方向提示，不要直接给答案。",
+  "collectedAt": "2027-01-02T09:23:57Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-a61c52fb-9f58-49ad-b35b-46ff605388bd",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-6061b4da-8530-43e0-ae7a-f128409650b2",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-6061b4da-8530-43e0-ae7a-f128409650b2",
+    "conversationId": "conv-1a247435-b61e-4be5-bb29-bc5c81409de3",
+    "submissionId": "s-fd5cdb04-b0b9-4d92-b7b9-ae856c714018",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:23:59.916899Z",
+    "content": {
+      "diagnosis": "当前没有可用的运行证据，以下仅为静态分析。代码把 max 初始化为 0，因此当数组元素全为负数时，最大值会错误地保留为 0。对于题目给出的 [-7, -4]，期望最大值是 -4，但当前初始化会让候选最大值从 0 开始，导致结果不符合题意。",
+      "hintLevel": 1,
+      "hintText": "可以先把注意力放在“最大值的初始候选值应该从哪里来”上：它是否一定要取 0？当所有元素都是负数时，这个初始候选值还合适吗？考虑数组的取值特点，以及第一个元素可以作为怎样的参考。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 2509,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

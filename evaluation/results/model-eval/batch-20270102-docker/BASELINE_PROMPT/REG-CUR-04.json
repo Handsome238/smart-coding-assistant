@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUR-04",
+  "sourceType": "CURATED",
+  "hintLevel": 1,
+  "question": "我刚只跑了公开样例并核对了一组示例，这能说明我的二分查找已经正式通过吗？下一步该怎么检查？",
+  "collectedAt": "2027-01-02T09:23:44Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-1f3263e2-3a01-4a2b-9a67-b8357b402285",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-dd1f108d-3878-417d-b8ec-4ddbb2072f7d",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-dd1f108d-3878-417d-b8ec-4ddbb2072f7d",
+    "conversationId": "conv-eb849acb-d4fa-4508-9ea5-44188d19b774",
+    "submissionId": "s-82614eb6-fdec-44b6-a89d-cc3e7efe7de8",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:23:50.243677Z",
+    "content": {
+      "diagnosis": "公开样例通过 + 你自己核对的一组示例匹配，只能说明这些具体输入上输出相符（属于用户测试匹配），不能说明已经正式通过；当前证据列表为空，既没有正式测试结果，也没有运行记录，因此下面只是静态分析。静态看，循环里两个分支对搜索区间的收缩方式不一致：一个分支把 mid 排除在外，另一个分支在缩小后的新区间里仍保留 mid 的位置。这样当区间两端相邻时，可能出现区间不再缩小、反复取到同一个 mid 的情况，使循环无法终止——这是从代码结构推断的可能原因，不是已观测到的运行轨迹。",
+      "hintLevel": 1,
+      "hintText": "判断二分查找是否“可以了”，可以从两个概念层面自查：\n\n1）终止性：循环每一轮都必须让候选区间严格变小（长度减少）。想一想你两个分支各自把 mid 保留还是排除，如果某一分支不排除 mid，区间长度在某些时候会不会一直不变？会的话循环就可能停不下来，而不是返回 -1。\n\n2）覆盖性：除了命中的情况，还要覆盖“target 存在但只出现一次”、“target 不存在，且它应插入到相邻两元素之间”、“比所有元素小”、“比所有元素大”、“空数组”、“单元素数组”。前两类特别容易暴露区间推进的问题，因为它们会逼着指针走到相邻边界。\n\n下一步建议：你自己构造上面这几类输入，尤其是相邻边界且 target 不存在的情形，主动运行一次并观察是返回 -1 还是卡住；同时回想题目约束（严格递增、长度可为 0）是否都被覆盖。公开样例通常不包含导致死循环的情形，所以它们通过并不代表正式测试会通过。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 5762,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

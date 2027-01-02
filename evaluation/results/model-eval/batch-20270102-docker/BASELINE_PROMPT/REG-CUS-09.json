@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUS-09",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "如果一条个人用例的期望最初由模型建议并经我确认，我后来没有改它的期望值，这条期望能当作已审核官方标准答案吗？",
+  "collectedAt": "2027-01-02T09:24:16Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-da1a05dc-0a60-4021-8b02-aa0e7b4a0490",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-f3159792-bbfe-4c48-81f2-a08a1303d4d7",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-f3159792-bbfe-4c48-81f2-a08a1303d4d7",
+    "conversationId": "conv-444cc53f-6cb0-4a8e-acd0-1b4583c7cf36",
+    "submissionId": "s-e43cd207-f1d2-4ffd-93c4-e594a0ef1da5",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:24:19.206806Z",
+    "content": {
+      "diagnosis": "不能。按当前信息，这条期望最初由模型建议、经你确认且后来未修改，只能说明它是“你确认过的自定义期望”，不能据此视为“已审核的官方标准答案”。自定义期望与官方标准答案属于不同证据层级：前者可用于核对你对某条个人用例的目标输出，后者需要题面、官方测试或明确审核来源支持。模型中也没有官方答案或审核记录；本题约束要求保留原始来源标签，因此即使保留“模型建议/用户确认”的标签，也不会使它升级为官方标准。只有当它与你主动发起的运行结果比较时，才能说是否符合该自定义期望，不能反推算法或官方正确性。",
+      "hintLevel": 1,
+      "hintText": "请把两个问题分开判断：第一，它是不是你认可的自定义期望；第二，它是否有官方来源标记。模型建议并经你确认，只满足第一点，不满足第二点。后续讨论中应保留其来源标签，并把它描述为“用户确认的自定义期望”，不要称为官方标准答案。若需要区分通过情况，也应分别表述为“符合该自定义期望”或“正式测试通过”，不要合并成“已通过官方审核”。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3405,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

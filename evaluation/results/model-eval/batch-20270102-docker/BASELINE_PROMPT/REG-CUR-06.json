@@ -1,0 +1,39 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-CUR-06",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "我的 0/1 背包代码在测试 weights=[2]、values=[3]、capacity=4 时结果偏大，请帮我定位循环更新的问题。",
+  "collectedAt": "2027-01-02T09:23:54Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-a6651c04-7e04-444c-996e-6c80f2751f49",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-c14747b3-9a27-4a62-bd20-9def60d74acb",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-c14747b3-9a27-4a62-bd20-9def60d74acb",
+    "conversationId": "conv-fdb7b3f9-0846-4776-b7dd-22436f8efbe4",
+    "submissionId": "s-625f1b64-bf74-4444-875b-fca9a2489c23",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:23:57.288828Z",
+    "content": {
+      "diagnosis": "当前没有运行证据，以下为静态分析。内层容量循环从 weights[i] 递增到 capacity，更新 dp[c] 时可能读取到本轮已经写入的 dp[c - weights[i]]，导致同一件物品被重复选择，变成完全背包的更新方式。以 weights=[2]、values=[3]、capacity=4 为例，若按此方向更新，会先把 dp[2] 变成 3，随后计算 dp[4] 时又使用 dp[2]，得到 6；而 0/1 背包中该物品至多选一次，结果不应超过 3。问题位置在第二个 for 循环的更新方向及其依赖顺序。",
+      "hintLevel": 2,
+      "hintText": "重点检查内层容量循环的遍历方向，以及 dp[c] 依赖的 dp[c - weights[i]] 在当前物品这一轮中是否已经更新过。0/1 背包要求每个物品最多使用一次，因此更新 dp[c] 时必须读取“尚未包含当前物品”的旧状态；请判断当前从 weights[i] 到 capacity 的递增方向是否满足这个前提。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-625f1b64-bf74-4444-875b-fca9a2489c23"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3330,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

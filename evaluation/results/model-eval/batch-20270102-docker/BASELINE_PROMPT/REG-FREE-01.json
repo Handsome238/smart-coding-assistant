@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-FREE-01",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 1,
+  "question": "我在自由代码工作台输入 3 后程序输出了 9，这能证明这段算法已经满足某道题目的正确性要求吗？",
+  "collectedAt": "2027-01-02T09:24:22Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-840701f7-15bf-49a0-8863-e88d7fd58b8d",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-8bd4ce56-9591-4982-9e40-bfca2e2a776f",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-8bd4ce56-9591-4982-9e40-bfca2e2a776f",
+    "conversationId": "conv-2b7c6482-9d41-4937-84ba-b800854538da",
+    "submissionId": "s-9390120a-847a-4fa6-ba98-26c545431355",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:24:25.212841Z",
+    "content": {
+      "diagnosis": "不能证明。你描述的“输入 3 输出 9”只是一次单点观察，最多说明该输入下的结果与预期相符，不能说明程序对所有合法输入都正确，也不能排除边界、负数、大数或其他输入上的错误。更重要的是，这是自由代码工作台，当前没有绑定题目或题目版本，因此还缺少判断“正确性要求”的依据：题目究竟要求计算什么、输入范围是什么、输出格式是什么都未确定。自由代码场景下也不对算法正确性作结论。",
+      "hintLevel": 1,
+      "hintText": "先从概念上区分两件事：一个样例通过，和算法满足题目要求。前者只是某个输入上的观察；后者需要先明确题意与输入范围，再考虑各类边界和反例。可以想一想：除了 3，还可能出现哪些输入？这些输入下期望输出是什么？没有题目定义时，无法判断“满足某道题目”的含义。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3064,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

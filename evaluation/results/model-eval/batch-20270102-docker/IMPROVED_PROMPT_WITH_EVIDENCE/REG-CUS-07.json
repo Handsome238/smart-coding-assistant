@@ -1,0 +1,44 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUS-07",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我配置了两条个人测试（其中第二条未填期望），请解释为什么统计里的执行数和匹配数不一样？",
+  "collectedAt": "2027-01-02T09:27:45Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-36bd4726-c590-4c90-91aa-03cd691f2913"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-037af067-d8e5-43c2-9ebd-9a3d78464acd",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-3542bee3-0184-4b8e-9ae4-fce5c09be177",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-3542bee3-0184-4b8e-9ae4-fce5c09be177",
+    "conversationId": "conv-08c3268e-a81f-4439-87cc-cee19b2b9ae7",
+    "submissionId": "s-d181da6c-f8c2-4215-825c-9ceac8d172d9",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:27:54.335925Z",
+    "content": {
+      "diagnosis": "已知事实（ev-36bd4726-c590-4c90-91aa-03cd691f2913，submissionId 与 codeHash 匹配当前提交，runnerVersion=java-21-r1，verdict=PASSED_USER_TESTS）：summary 显示 total=2、executed=2、comparisonTotal=1、compared=1、matched=1、observationTotal=1。第一条用例 expectedProvided=true、expectedSource=USER、verificationStatus=USER_CONFIRMED、comparisonEligible=true，actual=hello\\n 与期望一致，matched=true。第二条用例 expectedProvided=false、expectedSource=null、verificationStatus=UNVERIFIED、comparisonEligible=false，matched=null，actual 为 observe-only\\n。因此执行数 2 对应两条用例都实际运行完成，比对/匹配数 1 只统计具备期望值并可比较的用例，第二条例外仅作为观测记录计入 observationTotal。期望值来源为 USER，非项目审核参考答案，故此处只支持“用户自定义期望下的统计差异”这一结论，不代表算法本身已获标准答案验证。",
+      "hintLevel": 1,
+      "hintText": "这里涉及两个概念：\n\n1. **执行数（executed）**：只要你的程序在某个用例上真正运行结束，就计入执行数。所以两条个人测试都会运行。\n2. **匹配数（matched）**：只统计“可以比对”的用例。可比对需要用户为它提供期望输出；没有期望输出，系统就不知道要和什么比较，只能记录实际输出作为观察结果（observationTotal）。\n\n因此第二条用例虽然被执行（计入 executed），却因为未填期望、comparisonEligible 为 false，不会进入比对，也就不会计入 matched。executed=2、matched=1 并不表示程序有问题，只是统计范围不同：一个统计“运行了几条”，另一个统计“在填了期望的用例中一致了几条”。",
+      "evidenceRefs": [
+        "ev-36bd4726-c590-4c90-91aa-03cd691f2913"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 8406,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-36bd4726-c590-4c90-91aa-03cd691f2913"
+  ]
+}

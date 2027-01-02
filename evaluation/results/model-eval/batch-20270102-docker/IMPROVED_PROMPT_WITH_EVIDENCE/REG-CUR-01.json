@@ -1,0 +1,45 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-01",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "这段代码提交后无法继续，请给我二级提示定位问题出在哪里。",
+  "collectedAt": "2027-01-02T09:26:23Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-842a6c72-e10d-45ee-9b49-503342def22b"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-d7b4e946-6ca3-4f28-8619-047f976936e3",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-656a97aa-0874-4e5f-8159-0aa563667cc7",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-656a97aa-0874-4e5f-8159-0aa563667cc7",
+    "conversationId": "conv-4c7c7009-2d18-423e-bf1c-a973087fbf14",
+    "submissionId": "s-3216bfbb-6cb5-4f5b-8eef-6a0092a8d6a2",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:26:31.090436Z",
+    "content": {
+      "diagnosis": "运行证据与当前提交版本一致：submissionId 为 s-3216bfbb-6cb5-4f5b-8eef-6a0092a8d6a2，codeHash 与证据中的提交匹配，题目版本和测试版本均为 1。已知事实是编译工具返回 COMPILE_ERROR，诊断指向 Solution.java 第 10 行第 18 列，错误为 “';' expected”。这支持“当前代码在 return 语句结尾缺少分号，导致无法继续编译/测试”的结论；它不是算法逻辑测试失败，也未提供运行行为证据。",
+      "hintLevel": 2,
+      "hintText": "观察到当前编译证据明确报错在 `Solution.java` 第 10 行，提示 `';' expected`。请检查 `search` 方法末尾的 `return -1` 这一条返回语句：Java 的语句结尾需要分号。建议先只修正该行语句的语法，然后重新提交或运行编译，确认能够通过编译后再验证二分查找逻辑。",
+      "evidenceRefs": [
+        "ev-842a6c72-e10d-45ee-9b49-503342def22b"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-3216bfbb-6cb5-4f5b-8eef-6a0092a8d6a2"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 7785,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-842a6c72-e10d-45ee-9b49-503342def22b"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUS-08",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我现在只保留了一条没填期望的用例，为什么无法执行个人测试比较？下一步应该怎么操作？",
+  "collectedAt": "2027-01-02T09:27:54Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "本案例不触发运行证据",
+  "taskId": "t-29fc9dcf-1812-4458-a202-60131914d2e4",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-c0277c22-f046-49c4-9fc6-58bf7a2e4ea1",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-c0277c22-f046-49c4-9fc6-58bf7a2e4ea1",
+    "conversationId": "conv-cfac3e3d-5f8d-44fe-ad43-999642e5116b",
+    "submissionId": "s-163cf7b5-8abd-4859-a3fa-ff0ac5216909",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:28:00.441850Z",
+    "content": {
+      "diagnosis": "根据用户用例信息可确认：该用例 expectedProvided=false、expected=null、comparisonEligible=false、verificationStatus=UNVERIFIED。因此目前只能视为“未提供可信期望值”的观察用例，不能进行期望输出比较；这不等同于程序一定无法运行。题目约束也写有“允许先只观察输出”。当前 evidence 为空，没有运行结果或平台错误信息，所以无法判断是否实际执行失败，也不能判断代码输出是否正确。若之后要用例比较，需要先补充来源可信的期望输出，或改用已有审核通过期望值的固定测试。",
+      "hintLevel": 1,
+      "hintText": "可以把“运行程序看输出”和“与期望输出比较”分开理解：运行只需要输入和程序；比较还必须有一份可信的期望输出作为参照。你保留的这条用例没有填写期望值，并且仍处于未验证状态，因此系统不能把它当作标准答案来比较。下一步先明确目的：如果只是观察程序行为，就只运行并查看实际输出；如果确实要做比较，请为该输入补充来自公开示例、项目审核通过参考答案或固定测试的可信期望值，或者先选择一条已有可信期望值的用例。不要仅凭自行猜测填写期望值，否则比较结果不能证明程序正确。补充后重新运行对应测试验证。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "先观察输出，或补充可信期望值后再比较"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 6169,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

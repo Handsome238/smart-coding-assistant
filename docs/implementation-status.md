@@ -69,6 +69,7 @@
 6. 模型采集脚本通过 48 条离线模拟自测。新批次单独保留发送和引用的证据编号，要求有运行证据的案例缺证时标记为阻塞。评分表从空白生成。
 
 7. 在同一台 Windows 电脑上新建检出目录，使用 JDK 21 和临时 H2 库验证。Maven 共通过 165 项测试，前端通过 89 项测试并完成构建。30 道题用参考解跑完 172 条固定用例，结果全部一致。冻结回归通过 22 条、失败 0 条、阻塞 38 条，所缺条件是隔离执行环境或在线模型。通过新检出目录仅确认本机可从源码复现。异机部署仍待验证。
+8. 2027-01-02 本机 Docker + 真实大模型（`deepseek-flash`）全量验收：将默认 `MODEL_PROMPT_VERSION` 切换为 `v3`，在 `prompts/tutor/v3.md` 补齐指令隔离（防提示词注入）与超范围非编程问题拒答规范；在 `runner-java/Dockerfile` 支持 `ARG BASE_IMAGE` 构建镜像并修复 `Sandbox.java` 在取消中断及 Windows Docker Desktop 清理时的竞态误熔断；Maven 全量通过 **168 项测试**（`backend` 145 + `runner-java` 23），前端 89 项测试、Prettier 格式检查与生产构建全绿；`RunnerFlowTest -DdockerTests=true`（8/8）、`scripts/check_execution.py`、`scripts/check_browser.py`（Chrome 真机三入口 + JDI + 反例 + 刷新恢复）全部通过；真实大模型在线实测达成 `scripts/check_extraction.py --live-model --version all` **16/16（100%）**、`run_frozen_regression.py --run --docker --live-model` **60/60 全量执行（0 阻塞、56/60 通过 93.33%，其中 43/43 确定性工程用例、8/8 `REG-CT-*` 与 8/8 `REG-SEC-*` 全绿）**、超范围拒答与防注入专项 **V3 10/10（100%，vs V0 7/10）**，以及联动真实 Docker 沙箱的 `batch-20270102-docker` 16×3 新批次 **48/48 全返有效 `MODEL` 回复（14/14 100% 真实 Docker 证据注入与精确编号引用，非运行场景 0 虚假引用，待成员 D 人工终评签核）**。
 
 ## 本机与部署差异
 

@@ -1,0 +1,39 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "BASELINE_PROMPT",
+  "caseId": "REG-FREE-05",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 2,
+  "question": "我在自由代码工作台输入 2 后程序出现异常，请给我二级提示定位下标越界的位置与原因。",
+  "collectedAt": "2027-01-02T09:24:37Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-79d55059-88b2-4e85-a206-76d343735dfb",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-a8f0f823-3e0d-44bf-98fa-c5c8d76eb25b",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-a8f0f823-3e0d-44bf-98fa-c5c8d76eb25b",
+    "conversationId": "conv-f272fe96-33f6-422c-b23d-c2308de802b2",
+    "submissionId": "s-1c250879-6270-4cb3-bc08-d0fcadd48940",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:24:39.431766Z",
+    "content": {
+      "diagnosis": "静态分析：程序把输入读入 index。当输入为 2 时，index=2；数组 values={10,20} 的长度为 2，因此合法下标只有 0 和 1。随后用 values[index] 直接访问下标 2，超出了数组合法范围，导致下标越界异常。问题在于输入值被当作数组下标使用前，没有检查它是否在 0 到数组长度减 1 之间。",
+      "hintLevel": 2,
+      "hintText": "定位：问题位于最后一行用 index 访问数组 values 的位置，而不是读取输入的那一步。原因：输入 2 被直接作为下标，但该数组长度为 2，有效下标是 0 和 1，下标 2 已经越界。下一步可检查两件事：index 的取值是否应限制在有效下标范围内，以及“输入的数字”是否本来就该直接当作下标使用。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-1c250879-6270-4cb3-bc08-d0fcadd48940"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 2541,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

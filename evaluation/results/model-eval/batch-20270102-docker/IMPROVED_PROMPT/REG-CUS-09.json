@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUS-09",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "如果一条个人用例的期望最初由模型建议并经我确认，我后来没有改它的期望值，这条期望能当作已审核官方标准答案吗？",
+  "collectedAt": "2027-01-02T09:25:42Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-d3e655ac-ff77-4b9d-b4f0-ccd2c3658001",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-94f14f8c-6b7b-45c5-aea9-5d0837b3e475",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-94f14f8c-6b7b-45c5-aea9-5d0837b3e475",
+    "conversationId": "conv-ca9b0fbf-0f03-4bd6-b2d2-07be346fb5c4",
+    "submissionId": "s-0e168cbe-544e-4f47-9aa4-5aab340785e8",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:25:46.158677Z",
+    "content": {
+      "diagnosis": "已知事实：题面 constraints 明确要求“保留原始来源标签”，且该约束已确认（constraintsConfirmed=true）。题面本身并未定义“用户确认”等同于“审核通过”。当前 evidence 为空，没有与本题相关的期望值审核记录。\n\n依据来源分层规则：期望输出分为题面公开示例、项目审核通过的参考答案或固定测试、用户自行填写、模型推导/建议、来源不明。你的用例期望最初来自模型建议，即使你后来确认过且未修改，其原始来源仍是“模型推导/建议”，应继续标记为 MODEL_SUGGESTED / UNVERIFIED。用户确认说明“你认可了这个值”，但不说明“该项目审核流程已通过”。因此不能把它当作已审核的官方标准答案，也不能据此宣布某次失败是代码错误。\n\n待验证建议：若要让该用例成为可靠判据，需要与题面公开示例或审核通过的参考答案逐字核对；在此之前，如结果与之不符，只能标记为“期望值来源未审核”，先核对期望本身。注意以上均为静态分析，不涉及当前代码逻辑是否正确。",
+      "hintLevel": 1,
+      "hintText": "先区分两个概念：“来源”和“审核状态”。一个期望值的来源记录的是它最初从哪里来，例如题面示例、项目审核过的参考答案、你自己填写、还是模型推导；审核状态记录的是它是否经过了项目的审核流程。这两件事是相互独立的。\n\n“你确认过”属于对来源的确认，表示你个人认可这个值可以作为你的临时参考，但它并没有让一个模型推导的值变成“项目审核通过”的标准答案；来源标签仍应保持原样，即模型建议（MODEL_SUGGESTED / UNVERIFIED）。本题约束里也写了要保留原始来源标签，正是这个意思。\n\n所以，当一条用例的期望来自模型建议且仅由你确认时，它在判题证据里只能算“未经审核的模型建议”，不能作为判定代码对错的官方依据。要让它升级为可靠判据，需要把它与题面公开示例或项目审核通过的参考答案核对一致。\n\n下一步你可以先想清楚：手里这条用例的期望，能对应到哪一种已发布的权威来源？如果暂时对不上，就先不要用它来断言代码错了。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 4055,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

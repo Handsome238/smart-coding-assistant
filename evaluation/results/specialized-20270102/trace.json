@@ -1,0 +1,235 @@
+[
+  {
+    "status": "CHECKED",
+    "checkId": "count.line",
+    "kind": "SOURCE_LINE",
+    "matched": true,
+    "expected": [
+      [
+        "Solution.java",
+        5,
+        "BEFORE_LOCATION"
+      ],
+      [
+        "Solution.java",
+        5,
+        "BEFORE_LOCATION"
+      ],
+      [
+        "Solution.java",
+        5,
+        "BEFORE_LOCATION"
+      ]
+    ],
+    "actual": [
+      [
+        "Solution.java",
+        5,
+        "BEFORE_LOCATION"
+      ],
+      [
+        "Solution.java",
+        5,
+        "BEFORE_LOCATION"
+      ],
+      [
+        "Solution.java",
+        5,
+        "BEFORE_LOCATION"
+      ]
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "count.locals",
+    "kind": "VARIABLE",
+    "matched": true,
+    "expected": [
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "actual": [
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "count.array",
+    "kind": "ARRAY",
+    "matched": true,
+    "expected": [
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        1
+      ]
+    ],
+    "actual": [
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        1
+      ]
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "count.return",
+    "kind": "RETURN",
+    "matched": true,
+    "expected": [
+      2
+    ],
+    "actual": [
+      2
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "fact.stack",
+    "kind": "STACK_FRAME",
+    "matched": true,
+    "expected": [
+      true,
+      4,
+      []
+    ],
+    "actual": [
+      true,
+      4,
+      []
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "fact.returns",
+    "kind": "RETURN",
+    "matched": true,
+    "expected": [
+      1,
+      2,
+      6
+    ],
+    "actual": [
+      1,
+      2,
+      6
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "fact.caught",
+    "kind": "EXCEPTION",
+    "matched": true,
+    "expected": [
+      [
+        "ON_EXCEPTION",
+        "java.lang.IllegalArgumentException",
+        true
+      ]
+    ],
+    "actual": [
+      [
+        "ON_EXCEPTION",
+        "java.lang.IllegalArgumentException",
+        true
+      ]
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "loop.limit",
+    "kind": "TRUNCATION",
+    "matched": true,
+    "expected": [
+      800,
+      "TRUNCATION",
+      "EVENT_LIMIT"
+    ],
+    "actual": [
+      800,
+      "TRUNCATION",
+      "EVENT_LIMIT"
+    ],
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "objects.frequencies",
+    "kind": "UNSUPPORTED",
+    "matched": true,
+    "expected": true,
+    "actual": true,
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "objects.initial",
+    "kind": "UNSUPPORTED",
+    "matched": true,
+    "expected": true,
+    "actual": true,
+    "environment": "LOCAL_JDI"
+  },
+  {
+    "status": "CHECKED",
+    "checkId": "objects.noCalls",
+    "kind": "VARIABLE",
+    "matched": true,
+    "expected": [
+      0
+    ],
+    "actual": [
+      0
+    ],
+    "environment": "LOCAL_JDI"
+  }
+]

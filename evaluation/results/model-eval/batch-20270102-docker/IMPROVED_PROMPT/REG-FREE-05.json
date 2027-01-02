@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-FREE-05",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 2,
+  "question": "我在自由代码工作台输入 2 后程序出现异常，请给我二级提示定位下标越界的位置与原因。",
+  "collectedAt": "2027-01-02T09:26:12Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-abfed7e0-f65a-42ed-8b18-254ed553a67e",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-3bf56b9f-72ac-4945-b145-0576bed8dcb3",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-3bf56b9f-72ac-4945-b145-0576bed8dcb3",
+    "conversationId": "conv-f063232d-78ef-411f-b17b-02f75a61fb52",
+    "submissionId": "s-4c7a3e5a-eb79-49d1-88fe-89c7b6816252",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:26:15.411913Z",
+    "content": {
+      "diagnosis": "已知事实：用户明确说明输入 2 后程序出现异常；当前提交为自由代码，未提供运行日志、异常堆栈或题目约束，因此无法确认具体异常类型和行号。代码推断：在 switch2 思路中，index 被读为 2，values={10,20} 只有两个元素，合法下标为 0、1；随后 values[index] 很可能触发下标越界。该结论仅基于静态分析，尚无运行证据确认。",
+      "hintLevel": 2,
+      "hintText": "请重点检查 main 方法中数组 values 的声明，以及用于读取数组元素的那一行。当前输入 2 时，index 很可能等于 2，而 values 只有两个元素，下标只允许是 0 和 1，所以访问 values[index] 可能越界。注意区分“元素个数”和“最大合法下标”。下一步可先确认输入后的 index 值及数组长度，再决定是校验下标范围，还是调整取值逻辑。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 3520,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

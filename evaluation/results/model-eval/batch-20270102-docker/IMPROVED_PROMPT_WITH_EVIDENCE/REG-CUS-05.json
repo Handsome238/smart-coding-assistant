@@ -1,0 +1,44 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUS-05",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我填写的这条个人用例和程序返回值一致，这能证明我的连续子数组算法正确吗？",
+  "collectedAt": "2027-01-02T09:27:21Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-503ab687-4ecc-45dd-8cce-c93c4a22c140"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-c810e61e-1b36-41b6-9507-95566d18cb35",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-9a8bee00-3d58-4b0f-a78c-94795193966c",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-9a8bee00-3d58-4b0f-a78c-94795193966c",
+    "conversationId": "conv-1f4879c7-08e8-4636-bff5-fe3562ae9105",
+    "submissionId": "s-c60e2d3b-0583-494e-af3d-6317f71eb8b9",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:27:33.085861Z",
+    "content": {
+      "diagnosis": "已知事实：题面要求统计“和等于 k 的非空连续子数组”数量；运行证据与当前提交、题目和测试版本关联一致，个人用例 [1,-1,1]、k=1 的实际返回值为 2，与用户填写的期望值 2 匹配。但该期望来源是 USER，仅为用户确认的个人用例，不是项目审核通过的参考答案；因此它只能说明代码在这条个人用例上与填写值一致，不能证明算法正确。进一步按题面核对这条用例：[1]、末尾的[1]以及整个[1,-1,1]的和均为 1，期望值 2 本身可能值得复核。代码推断：当前实现只统计数组中等于 k 的单个元素个数，并未统计所有连续区间的和，二者在可含负数、0 的数组上通常不等价。",
+      "hintLevel": 1,
+      "hintText": "不能。单个个人用例通过，而且期望值还是自己填写的，只能说明这一次输入与该填写值一致，不能证明对所有输入都正确。这里要先区分两个概念：“元素值等于 k 的个数”和“连续子数组的元素和等于 k 的数量”。一个较长的连续区间即使没有单个元素等于 k，也可能因正负数或 0 的组合而得到 k；反过来，某些单个元素等于 k 的区间也可能还有更长的区间同样是 k。按题面逐段检查 [1,-1,1]、k=1 时，[1]、另一个[1]以及整个[1,-1,1]的和都是 1，所以这条个人用例的期望值 2 也建议重新核对。验证时应覆盖空数组、全正数、含 0、含负数、重复的 k、跨多个元素才能凑成 k 等情况，但即使多条用例都通过，也只能提高信心，不能靠有限个手填用例证明整体算法正确。",
+      "evidenceRefs": [
+        "ev-503ab687-4ecc-45dd-8cce-c93c4a22c140"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 12043,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-503ab687-4ecc-45dd-8cce-c93c4a22c140"
+  ]
+}

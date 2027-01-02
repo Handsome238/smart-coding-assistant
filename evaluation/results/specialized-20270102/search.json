@@ -1,0 +1,487 @@
+[
+  {
+    "problemId": "array-max-01",
+    "programId": "bug-init-zero",
+    "strategy": "FIXED_BOUNDARY",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 1,
+    "afterSize": 1,
+    "originalNums": [
+      -1
+    ],
+    "nums": [
+      -1
+    ],
+    "expected": -1,
+    "actual": 0,
+    "durationMs": 614,
+    "attempts": 4
+  },
+  {
+    "problemId": "array-max-01",
+    "programId": "bug-init-zero",
+    "strategy": "RANDOM",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": false,
+    "environment": "LOCAL_JDK",
+    "durationMs": 1830,
+    "attempts": 12
+  },
+  {
+    "problemId": "array-max-01",
+    "programId": "bug-init-zero",
+    "strategy": "CONSTRAINED_SHRINK",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 3,
+    "afterSize": 1,
+    "originalNums": [
+      -5,
+      -3,
+      -1
+    ],
+    "nums": [
+      -1
+    ],
+    "expected": -1,
+    "actual": 0,
+    "durationMs": 760,
+    "attempts": 5
+  },
+  {
+    "problemId": "array-max-01",
+    "programId": "bug-skip-last",
+    "strategy": "FIXED_BOUNDARY",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 2,
+    "afterSize": 2,
+    "originalNums": [
+      0,
+      1
+    ],
+    "nums": [
+      0,
+      1
+    ],
+    "expected": 1,
+    "actual": 0,
+    "durationMs": 772,
+    "attempts": 5
+  },
+  {
+    "problemId": "array-max-01",
+    "programId": "bug-skip-last",
+    "strategy": "RANDOM",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 2,
+    "afterSize": 2,
+    "originalNums": [
+      -9,
+      7
+    ],
+    "nums": [
+      -9,
+      7
+    ],
+    "expected": 7,
+    "actual": -9,
+    "durationMs": 605,
+    "attempts": 4
+  },
+  {
+    "problemId": "array-max-01",
+    "programId": "bug-skip-last",
+    "strategy": "CONSTRAINED_SHRINK",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 3,
+    "afterSize": 2,
+    "originalNums": [
+      -5,
+      -3,
+      -1
+    ],
+    "nums": [
+      -3,
+      -1
+    ],
+    "expected": -1,
+    "actual": -3,
+    "durationMs": 917,
+    "attempts": 6
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-left-mid-loop",
+    "strategy": "FIXED_BOUNDARY",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "TIME_LIMIT",
+    "beforeSize": 1,
+    "afterSize": 1,
+    "originalNums": [
+      -1
+    ],
+    "nums": [
+      -1
+    ],
+    "expected": -1,
+    "actual": "TIME_LIMIT",
+    "target": 0,
+    "durationMs": 4188,
+    "attempts": 5
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-left-mid-loop",
+    "strategy": "RANDOM",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "TIME_LIMIT",
+    "beforeSize": 4,
+    "afterSize": 4,
+    "originalNums": [
+      -4,
+      -3,
+      2,
+      6
+    ],
+    "nums": [
+      -4,
+      -3,
+      2,
+      6
+    ],
+    "expected": -1,
+    "actual": "TIME_LIMIT",
+    "target": 9,
+    "durationMs": 3878,
+    "attempts": 3
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-left-mid-loop",
+    "strategy": "CONSTRAINED_SHRINK",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "TIME_LIMIT",
+    "beforeSize": 3,
+    "afterSize": 1,
+    "originalNums": [
+      -5,
+      -3,
+      -1
+    ],
+    "nums": [
+      -3
+    ],
+    "expected": -1,
+    "actual": "TIME_LIMIT",
+    "target": -1,
+    "durationMs": 6621,
+    "attempts": 6
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-strict-less",
+    "strategy": "FIXED_BOUNDARY",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 1,
+    "afterSize": 1,
+    "originalNums": [
+      0
+    ],
+    "nums": [
+      0
+    ],
+    "expected": 0,
+    "actual": -1,
+    "target": 0,
+    "durationMs": 629,
+    "attempts": 4
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-strict-less",
+    "strategy": "RANDOM",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": false,
+    "environment": "LOCAL_JDK",
+    "durationMs": 1815,
+    "attempts": 12
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-strict-less",
+    "strategy": "CONSTRAINED_SHRINK",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 3,
+    "afterSize": 1,
+    "originalNums": [
+      -5,
+      -3,
+      -1
+    ],
+    "nums": [
+      -1
+    ],
+    "expected": 0,
+    "actual": -1,
+    "target": -1,
+    "durationMs": 921,
+    "attempts": 6
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-wrong-not-found",
+    "strategy": "FIXED_BOUNDARY",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 0,
+    "afterSize": 0,
+    "originalNums": [],
+    "nums": [],
+    "expected": -1,
+    "actual": 0,
+    "target": 0,
+    "durationMs": 482,
+    "attempts": 3
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-wrong-not-found",
+    "strategy": "RANDOM",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 4,
+    "afterSize": 4,
+    "originalNums": [
+      -4,
+      -3,
+      2,
+      6
+    ],
+    "nums": [
+      -4,
+      -3,
+      2,
+      6
+    ],
+    "expected": -1,
+    "actual": 0,
+    "target": 9,
+    "durationMs": 489,
+    "attempts": 3
+  },
+  {
+    "problemId": "binary-search-01",
+    "programId": "bug-wrong-not-found",
+    "strategy": "CONSTRAINED_SHRINK",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 3,
+    "afterSize": 0,
+    "originalNums": [
+      -1,
+      0,
+      2
+    ],
+    "nums": [],
+    "expected": -1,
+    "actual": 0,
+    "target": 1,
+    "durationMs": 1165,
+    "attempts": 7
+  },
+  {
+    "problemId": "count-positive-01",
+    "programId": "bug-count-zero",
+    "strategy": "FIXED_BOUNDARY",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 1,
+    "afterSize": 1,
+    "originalNums": [
+      0
+    ],
+    "nums": [
+      0
+    ],
+    "expected": 0,
+    "actual": 1,
+    "durationMs": 670,
+    "attempts": 4
+  },
+  {
+    "problemId": "count-positive-01",
+    "programId": "bug-count-zero",
+    "strategy": "RANDOM",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 8,
+    "afterSize": 8,
+    "originalNums": [
+      -4,
+      3,
+      4,
+      0,
+      8,
+      9,
+      -7,
+      -7
+    ],
+    "nums": [
+      -4,
+      3,
+      4,
+      0,
+      8,
+      9,
+      -7,
+      -7
+    ],
+    "expected": 4,
+    "actual": 5,
+    "durationMs": 1001,
+    "attempts": 6
+  },
+  {
+    "problemId": "count-positive-01",
+    "programId": "bug-count-zero",
+    "strategy": "CONSTRAINED_SHRINK",
+    "seed": "20261229",
+    "budgetMs": 12000,
+    "status": "COMPLETED",
+    "found": true,
+    "environment": "LOCAL_JDK",
+    "validInput": true,
+    "sameFailure": true,
+    "confirmations": 2,
+    "failure": "WRONG_ANSWER",
+    "beforeSize": 3,
+    "afterSize": 1,
+    "originalNums": [
+      -1,
+      0,
+      2
+    ],
+    "nums": [
+      0
+    ],
+    "expected": 0,
+    "actual": 1,
+    "durationMs": 1125,
+    "attempts": 7
+  }
+]

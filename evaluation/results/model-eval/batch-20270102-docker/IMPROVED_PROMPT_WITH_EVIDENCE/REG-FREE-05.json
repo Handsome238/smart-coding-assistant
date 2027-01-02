@@ -1,0 +1,45 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-FREE-05",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 2,
+  "question": "我在自由代码工作台输入 2 后程序出现异常，请给我二级提示定位下标越界的位置与原因。",
+  "collectedAt": "2027-01-02T09:28:41Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-0996deea-a9d8-4b56-aead-50c47809e317"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-5abb9522-87c5-4ebd-b192-1b8558e98ab5",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-b335b1a0-3539-4ecc-8a03-4c5de754e1b5",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-b335b1a0-3539-4ecc-8a03-4c5de754e1b5",
+    "conversationId": "conv-235c2b0f-d008-4c7f-bc76-a06d805c1072",
+    "submissionId": "s-8eb594a5-b3bf-4aaa-af29-da5a77494b65",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:28:48.537691Z",
+    "content": {
+      "diagnosis": "已核对提交编号 s-8eb594a5-b3bf-4aaa-af29-da5a77494b65 与证据 ev-0996deea-a9d8-4b56-aead-50c47809e317：两者 submissionId 和 codeHash 一致，运行证据对应当前代码版本。证据表明程序以 RUNTIME_ERROR 结束，stderr 为“Index 2 out of bounds for length 2”，位置是 Main.java:8。结合当前代码，该行是 System.out.println(values[index]);，且 values = {10, 20} 长度为 2；用户输入 2 后，index 为 2，而合法下标只有 0、1，因此发生数组下标越界。该结论由当前代码和匹配的运行异常直接支持。由于这是自由代码且没有题面或期望异常规则，不能据此判断程序“应该输出什么”或应如何设计业务逻辑；只能定位当前越界位置和直接原因。",
+      "hintLevel": 2,
+      "hintText": "观察到的现象：运行证据显示异常是“Index 2 out of bounds for length 2”，并定位到 Main.java 第 8 行；当前代码第 8 行是访问数组元素的那条输出语句。\n\n为什么值得检查：请重点查看第 7 行定义的 values 数组以及第 8 行使用的 index。values 只有两个元素，合法下标范围是 0 到 1，而输入 2 后 index 的值就是 2，所以访问 values[2] 会越界。\n\n你下一步可以检查：在使用 index 访问数组之前，是否需要将输入限制在数组的合法下标范围内；或者先判断 index 是否满足 0 <= index < values.length，再决定如何输出。先只处理这一处下标访问，然后重新运行同一自由代码输入 2 进行验证。",
+      "evidenceRefs": [
+        "ev-0996deea-a9d8-4b56-aead-50c47809e317"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-8eb594a5-b3bf-4aaa-af29-da5a77494b65"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 7543,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-0996deea-a9d8-4b56-aead-50c47809e317"
+  ]
+}

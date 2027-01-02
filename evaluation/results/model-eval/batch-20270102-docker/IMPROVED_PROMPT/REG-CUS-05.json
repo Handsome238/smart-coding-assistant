@@ -1,0 +1,38 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT",
+  "caseId": "REG-CUS-05",
+  "sourceType": "CUSTOM",
+  "hintLevel": 1,
+  "question": "我填写的这条个人用例和程序返回值一致，这能证明我的连续子数组算法正确吗？",
+  "collectedAt": "2027-01-02T09:25:19Z",
+  "status": "COLLECTED",
+  "evidenceIds": [],
+  "evidenceNote": "无证据对照配置不附加运行证据",
+  "taskId": "t-f1d3e7ba-fc33-4210-885f-730e656e0829",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-544becf3-9253-4696-90df-f6d3f1e9066f",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-544becf3-9253-4696-90df-f6d3f1e9066f",
+    "conversationId": "conv-53484237-dd6a-41c7-a89c-cb025879343b",
+    "submissionId": "s-8d72eb18-e88e-4161-bd1f-1aa7359b64b1",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:25:26.818867Z",
+    "content": {
+      "diagnosis": "不能证明。已知事实是：题面要求统计“和等于 k 的非空连续子数组”数量，数组可含负数与 0；用户称个人用例与程序返回值一致，但未提供该用例的输入、输出、期望值来源或运行证据，且个人填写的期望值未经审核，不能当作标准答案。当前提交代码静态可见地只统计 nums 中元素值等于 k 的次数，而不是统计连续子数组的和等于 k；这是基于当前代码的静态分析，尚未由运行证据确认。即使该个人用例确实一致，单条样例一致也可能只是巧合，无法证明算法对所有合法输入正确。",
+      "hintLevel": 1,
+      "hintText": "单条个人用例一致还不能证明算法正确。算法正确性要求它在题面允许的所有输入上都给出正确结果；一个样例通过只是必要条件，不是充分条件。这里尤其要区分两个概念：“连续子数组”是原数组中一段连续位置组成的子数组，“和”是这一段所有元素相加的结果，而不是检查单个元素是否等于 k。建议你下一步先围绕“连续子数组的和”这一概念设计反例：例如构造一个数组，其中某些连续多个元素相加才等于 k，但单个元素不等于 k，手动列出所有连续非空子数组并核对程序输出。这样能判断当前算法是否真的在统计题目要求的对象。",
+      "evidenceRefs": [],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "构造反例验证"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 7694,
+  "evidenceRequired": false,
+  "citedEvidenceIds": []
+}

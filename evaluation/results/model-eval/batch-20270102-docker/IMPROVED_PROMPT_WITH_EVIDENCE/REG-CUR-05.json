@@ -1,0 +1,45 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-CUR-05",
+  "sourceType": "CURATED",
+  "hintLevel": 2,
+  "question": "输入 nums=[1,3]、target=3 时程序一直没结束，请给我二级提示定位边界更新的问题。",
+  "collectedAt": "2027-01-02T09:26:49Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-2e7da1b9-00a5-4a20-a31e-105a9d4dd552"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-1977a36a-f631-41e5-85d4-b2178935e4fd",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-a92fd91e-307e-4352-8099-e18e32510f32",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-a92fd91e-307e-4352-8099-e18e32510f32",
+    "conversationId": "conv-782bc14b-fcc5-497f-8e03-519d84b5ecb6",
+    "submissionId": "s-12547503-aaf3-4ea1-9510-ecb0edf98f1f",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:27:02.019584Z",
+    "content": {
+      "diagnosis": "已知事实：当前提交 s-12547503-aaf3-4ea1-9510-ecb0edf98f1f 与运行证据 ev-2e7da1b9-00a5-4a20-a31e-105a9d4dd552 的题目标识、版本和代码摘要一致，证据状态为 SUCCESS、判定为 TIME_LIMIT，实际输出为 null。该证据支持“当前版本在该次自定义用例中未结束”，但未提供并审核期望输出，因此不能据此完成输出比对。用户说明该用例为 nums=[1,3]、target=3，这属于用户提供信息。\n代码推断：初始 left=0、right=1、mid=0，nums[mid]<target 时执行 left=mid，区间仍为 [0,1]，下一轮会重复相同状态；关键疑点在 left 的边界更新是否真正排除了已经比较过的 mid。这个逐步轨迹是静态推断，尚未由带轨迹的运行证据确认。",
+      "hintLevel": 2,
+      "hintText": "观察到：运行证据显示程序未结束；同时，在 nums[mid] < target 这个分支中，当前只是把 left 更新到 mid。\n\n为什么值得检查：二分查找每一轮都应缩小候选区间。mid 已经与 target 比较过；如果 nums[mid] 小于 target，说明 mid 及其左侧不可能是答案。若边界没有真正越过 mid，某些区间下 left、right 会保持不变，下一次仍算出同一个 mid，形成循环。这里属于代码推断，建议用 nums=[1,3]、target=3 手工走一轮来验证。\n\n下一步：只检查 while 循环中 nums[mid] < target 对应的 left 更新，确认它是否应排除当前 mid；暂时不要改动其他分支。修改后用同一个输入重新验证程序是否结束，并检查是否能返回目标下标。",
+      "evidenceRefs": [
+        "ev-2e7da1b9-00a5-4a20-a31e-105a9d4dd552"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "EDIT_CODE",
+        "label": "修改代码",
+        "targetId": "s-12547503-aaf3-4ea1-9510-ecb0edf98f1f"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 12679,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-2e7da1b9-00a5-4a20-a31e-105a9d4dd552"
+  ]
+}

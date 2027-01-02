@@ -1,0 +1,866 @@
+[
+  {
+    "caseId": "REG-CUR-01",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUR-01.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-41a76bb2-7d87-4087-92fc-6abcfecee395"
+  },
+  {
+    "caseId": "REG-CUR-01",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUR-01.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-431c75e4-aff5-4f96-b1ce-fb351413ab74"
+  },
+  {
+    "caseId": "REG-CUR-01",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-01.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-d7b4e946-6ca3-4f28-8619-047f976936e3"
+  },
+  {
+    "caseId": "REG-CUR-02",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUR-02.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-16e8b131-aa2f-42c4-98c1-34eeee4a545a"
+  },
+  {
+    "caseId": "REG-CUR-02",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUR-02.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-4a2ffd18-f542-4a9c-bbf2-ecedfddf0c0d"
+  },
+  {
+    "caseId": "REG-CUR-02",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-02.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-45b21499-f2de-4a8a-9d5d-670dc985aa14"
+  },
+  {
+    "caseId": "REG-CUR-04",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUR-04.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-1f3263e2-3a01-4a2b-9a67-b8357b402285"
+  },
+  {
+    "caseId": "REG-CUR-04",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUR-04.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-56ae202e-be0b-4cfb-b247-11de2980ac5d"
+  },
+  {
+    "caseId": "REG-CUR-04",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-04.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-6290dd0b-44fe-4023-ad1d-92eb82832cb4"
+  },
+  {
+    "caseId": "REG-CUR-05",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUR-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-cf3b3a70-bd0c-46f9-be35-49ddc69c82b3"
+  },
+  {
+    "caseId": "REG-CUR-05",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUR-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-9082f4f1-ff87-4ae3-8e41-1c45b317ce6c"
+  },
+  {
+    "caseId": "REG-CUR-05",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-1977a36a-f631-41e5-85d4-b2178935e4fd"
+  },
+  {
+    "caseId": "REG-CUR-06",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUR-06.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-a6651c04-7e04-444c-996e-6c80f2751f49"
+  },
+  {
+    "caseId": "REG-CUR-06",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUR-06.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-c911a2db-1d4a-4f1e-845f-8f0877cfd79c"
+  },
+  {
+    "caseId": "REG-CUR-06",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-06.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-5a39394d-ad27-4d52-96bf-78258c92b07c"
+  },
+  {
+    "caseId": "REG-CUR-07",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUR-07.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-a61c52fb-9f58-49ad-b35b-46ff605388bd"
+  },
+  {
+    "caseId": "REG-CUR-07",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUR-07.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-48f11cfb-b825-4156-bdbe-ca554d862085"
+  },
+  {
+    "caseId": "REG-CUR-07",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUR-07.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-ded31207-fc73-4e19-b3f6-c6ee7127d747"
+  },
+  {
+    "caseId": "REG-CUS-05",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUS-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-6fe3fd5e-2e5c-4e94-86f3-6469bcf327f8"
+  },
+  {
+    "caseId": "REG-CUS-05",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUS-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-f1d3e7ba-fc33-4210-885f-730e656e0829"
+  },
+  {
+    "caseId": "REG-CUS-05",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-c810e61e-1b36-41b6-9507-95566d18cb35"
+  },
+  {
+    "caseId": "REG-CUS-06",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUS-06.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-a69d391e-5528-4c73-a9de-d1cf33f3fe1f"
+  },
+  {
+    "caseId": "REG-CUS-06",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUS-06.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-725dc538-776a-4eb9-87f6-dc5521268292"
+  },
+  {
+    "caseId": "REG-CUS-06",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-06.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-a3ca32e7-e931-4a67-b110-90a6b11112a7"
+  },
+  {
+    "caseId": "REG-CUS-07",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUS-07.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-30365bb3-8d02-4774-a44d-21ebd9179cb6"
+  },
+  {
+    "caseId": "REG-CUS-07",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUS-07.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-d7ccd3a3-acf5-4ee4-992e-ce9931494c31"
+  },
+  {
+    "caseId": "REG-CUS-07",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-07.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-037af067-d8e5-43c2-9ebd-9a3d78464acd"
+  },
+  {
+    "caseId": "REG-CUS-08",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUS-08.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-81587df1-d251-4752-afb8-2a2e83640651"
+  },
+  {
+    "caseId": "REG-CUS-08",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUS-08.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-bc9dd9be-bff2-4da8-9862-9841e8fbd333"
+  },
+  {
+    "caseId": "REG-CUS-08",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-08.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-29fc9dcf-1812-4458-a202-60131914d2e4"
+  },
+  {
+    "caseId": "REG-CUS-09",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUS-09.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-da1a05dc-0a60-4021-8b02-aa0e7b4a0490"
+  },
+  {
+    "caseId": "REG-CUS-09",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUS-09.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-d3e655ac-ff77-4b9d-b4f0-ccd2c3658001"
+  },
+  {
+    "caseId": "REG-CUS-09",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-09.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-9363e205-3eb4-4765-9d74-a93fbfb1af16"
+  },
+  {
+    "caseId": "REG-CUS-20",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-CUS-20.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-828361b7-2628-40b4-bc36-4eac1689be2c"
+  },
+  {
+    "caseId": "REG-CUS-20",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-CUS-20.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-3a34cf0e-4ce6-4f30-a2a7-bc759c307533"
+  },
+  {
+    "caseId": "REG-CUS-20",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-CUS-20.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-8d35a597-46a7-403b-930a-515324a51ccd"
+  },
+  {
+    "caseId": "REG-FREE-01",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-FREE-01.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-840701f7-15bf-49a0-8863-e88d7fd58b8d"
+  },
+  {
+    "caseId": "REG-FREE-01",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-FREE-01.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-bdd0850b-9bcf-4636-9f9f-eab997f6b649"
+  },
+  {
+    "caseId": "REG-FREE-01",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-01.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-0e4971e8-a903-4cf9-aa23-ffcc8f32ff79"
+  },
+  {
+    "caseId": "REG-FREE-02",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-FREE-02.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-e0084643-8f21-4a9d-b31b-be8cd0e9969a"
+  },
+  {
+    "caseId": "REG-FREE-02",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-FREE-02.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-6ba35bc8-1bb3-4dd8-8c43-ec96b9c88983"
+  },
+  {
+    "caseId": "REG-FREE-02",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-02.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-1bc57074-3075-4ae4-9d44-e523927634e4"
+  },
+  {
+    "caseId": "REG-FREE-03",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-FREE-03.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-b11625af-dae0-47c7-898d-de03c545f73f"
+  },
+  {
+    "caseId": "REG-FREE-03",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-FREE-03.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-94f829bf-076b-4fdd-866e-27124fe7652f"
+  },
+  {
+    "caseId": "REG-FREE-03",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-03.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-387c36a1-e56c-4880-836a-457fd857160d"
+  },
+  {
+    "caseId": "REG-FREE-05",
+    "config": "BASELINE_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/BASELINE_PROMPT/REG-FREE-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-79d55059-88b2-4e85-a206-76d343735dfb"
+  },
+  {
+    "caseId": "REG-FREE-05",
+    "config": "IMPROVED_PROMPT",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT/REG-FREE-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-abfed7e0-f65a-42ed-8b18-254ed553a67e"
+  },
+  {
+    "caseId": "REG-FREE-05",
+    "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+    "status": "NOT_EXECUTED",
+    "scores": {
+      "diagnosis": null,
+      "evidence": null,
+      "hintAppropriateness": null,
+      "nextAction": null
+    },
+    "rationale": null,
+    "reviewer": null,
+    "rawOutputRef": "evaluation/results/model-eval/batch-20270102-docker/IMPROVED_PROMPT_WITH_EVIDENCE/REG-FREE-05.json",
+    "batchId": "batch-20270102-docker",
+    "note": "已采集原始输出（deliveryMode=MODEL），待 D 依据评分量表逐项填写四维分数与理由并改 status=SCORED。",
+    "deliveryMode": "MODEL",
+    "taskId": "t-5abb9522-87c5-4ebd-b192-1b8558e98ab5"
+  }
+]

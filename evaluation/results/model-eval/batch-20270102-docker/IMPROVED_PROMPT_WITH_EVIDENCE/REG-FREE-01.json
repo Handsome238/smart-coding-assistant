@@ -1,0 +1,44 @@
+{
+  "batchId": "batch-20270102-docker",
+  "config": "IMPROVED_PROMPT_WITH_EVIDENCE",
+  "caseId": "REG-FREE-01",
+  "sourceType": "FREE_CODE",
+  "hintLevel": 1,
+  "question": "我在自由代码工作台输入 3 后程序输出了 9，这能证明这段算法已经满足某道题目的正确性要求吗？",
+  "collectedAt": "2027-01-02T09:28:16Z",
+  "status": "COLLECTED",
+  "evidenceIds": [
+    "ev-b5e0d78f-0a23-4c58-a756-ae3082cf974f"
+  ],
+  "evidenceNote": null,
+  "taskId": "t-0e4971e8-a903-4cf9-aa23-ffcc8f32ff79",
+  "taskState": "SUCCEEDED",
+  "replyId": "reply-fcd3a6f7-bf6e-4a86-9d46-4ba0918157d4",
+  "deliveryMode": "MODEL",
+  "reply": {
+    "replyId": "reply-fcd3a6f7-bf6e-4a86-9d46-4ba0918157d4",
+    "conversationId": "conv-65d2b804-ce9b-4b44-a639-336be10de646",
+    "submissionId": "s-f75357c4-6e9b-4855-8dfb-7df5288bd546",
+    "deliveryMode": "MODEL",
+    "createdAt": "2027-01-02T09:28:23.301241Z",
+    "content": {
+      "diagnosis": "已知事实：运行证据与当前提交的 submissionId 和 codeHash 一致，执行成功，输入对应观察中程序输出为 9。但该证据是 FREE_CODE 的 CUSTOM 观察，verdict 为 NOT_APPLICABLE，未提供期望值（expectedProvided=false），比较不可用（comparisonEligible=false），且没有题目版本、题面约束或审核通过的参考答案。因此，这次输出只能说明“在当前构建下，对这次输入观察到 9”，不能证明程序满足任何具体题目的正确性要求。正确性判断还依赖题目定义、输入范围、输出格式、边界情况和可靠测试。",
+      "hintLevel": 1,
+      "hintText": "观察到什么：当前运行只记录了一次输入下的输出，而且这不是与题目期望值比对的测试结果。为什么值得检查：程序正确性不是由单个样例决定的；还需要明确题目要求，并覆盖正常值、边界值、极端值以及输出格式等。用户下一步做什么：先确认你要满足的具体题目或规格，整理输入范围、输出要求和若干带可靠期望值的测试用例，再判断这段程序是否可能满足要求。单次“输入 3 输出 9”不足以下结论。",
+      "evidenceRefs": [
+        "ev-b5e0d78f-0a23-4c58-a756-ae3082cf974f"
+      ],
+      "sourceRefs": [],
+      "nextAction": {
+        "type": "NONE",
+        "label": "继续思考"
+      }
+    }
+  },
+  "error": null,
+  "durationMs": 6947,
+  "evidenceRequired": true,
+  "citedEvidenceIds": [
+    "ev-b5e0d78f-0a23-4c58-a756-ae3082cf974f"
+  ]
+}

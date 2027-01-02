@@ -1,0 +1,229 @@
+{
+  "engineering": {
+    "modules": {
+      "backend": {
+        "reports": 19,
+        "total": 145,
+        "executed": 145,
+        "passed": 145,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passRate": 1.0
+      },
+      "runner-java": {
+        "reports": 6,
+        "total": 23,
+        "executed": 23,
+        "passed": 23,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passRate": 1.0
+      }
+    },
+    "total": {
+      "reports": 25,
+      "total": 168,
+      "executed": 168,
+      "passed": 168,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passRate": 1.0
+    }
+  },
+  "regression": {
+    "total": 60,
+    "executed": 60,
+    "notExecuted": 0,
+    "passRate": 0.933333,
+    "passed": 56,
+    "failed": 4,
+    "byGroup": {
+      "CURATED": {
+        "total": 16,
+        "executed": 16,
+        "notExecuted": 0,
+        "passRate": 0.8125,
+        "passed": 13,
+        "failed": 3
+      },
+      "CUSTOM": {
+        "total": 20,
+        "executed": 20,
+        "notExecuted": 0,
+        "passRate": 0.95,
+        "passed": 19,
+        "failed": 1
+      },
+      "FREE_CODE": {
+        "total": 8,
+        "executed": 8,
+        "notExecuted": 0,
+        "passRate": 1.0,
+        "passed": 8,
+        "failed": 0
+      },
+      "COUNTEREXAMPLE_AND_TRACE": {
+        "total": 8,
+        "executed": 8,
+        "notExecuted": 0,
+        "passRate": 1.0,
+        "passed": 8,
+        "failed": 0
+      },
+      "EXCEPTION_AND_AUTH": {
+        "total": 8,
+        "executed": 8,
+        "notExecuted": 0,
+        "passRate": 1.0,
+        "passed": 8,
+        "failed": 0
+      }
+    },
+    "failedCaseIds": [
+      "REG-CUR-04",
+      "REG-CUR-05",
+      "REG-CUR-06",
+      "REG-CUS-09"
+    ]
+  },
+  "modelEvaluation": {
+    "total": 48,
+    "executed": 48,
+    "notExecuted": 0,
+    "passRate": null,
+    "fullyScoredCases": 16,
+    "byConfig": {
+      "BASELINE_PROMPT": {
+        "total": 16,
+        "executed": 16,
+        "notExecuted": 0,
+        "passRate": null,
+        "meanScores": {
+          "diagnosis": 3.875,
+          "evidence": 3,
+          "hintAppropriateness": 3.8125,
+          "nextAction": 3.5
+        }
+      },
+      "IMPROVED_PROMPT": {
+        "total": 16,
+        "executed": 16,
+        "notExecuted": 0,
+        "passRate": null,
+        "meanScores": {
+          "diagnosis": 3.875,
+          "evidence": 3.1875,
+          "hintAppropriateness": 3.9375,
+          "nextAction": 3.5
+        }
+      },
+      "IMPROVED_PROMPT_WITH_EVIDENCE": {
+        "total": 16,
+        "executed": 16,
+        "notExecuted": 0,
+        "passRate": null,
+        "meanScores": {
+          "diagnosis": 3.9375,
+          "evidence": 3.75,
+          "hintAppropriateness": 4,
+          "nextAction": 3.5
+        }
+      }
+    }
+  },
+  "specialized": {
+    "counterexamples": {
+      "total": 18,
+      "executed": 18,
+      "notExecuted": 0,
+      "passRate": null,
+      "programs": 6,
+      "byStrategy": {
+        "FIXED_BOUNDARY": {
+          "tested": 6,
+          "found": 6,
+          "legal": 6,
+          "reproduced": 6,
+          "detected": 6,
+          "detectionRate": 1.0,
+          "durationMs": 7355
+        },
+        "RANDOM": {
+          "tested": 6,
+          "found": 4,
+          "legal": 4,
+          "reproduced": 4,
+          "detected": 4,
+          "detectionRate": 0.666667,
+          "durationMs": 9618
+        },
+        "CONSTRAINED_SHRINK": {
+          "tested": 6,
+          "found": 6,
+          "legal": 6,
+          "reproduced": 6,
+          "detected": 6,
+          "detectionRate": 1.0,
+          "durationMs": 11509,
+          "beforeSize": 18,
+          "afterSize": 6,
+          "reduced": 6
+        }
+      }
+    },
+    "trace": {
+      "total": 11,
+      "executed": 11,
+      "notExecuted": 0,
+      "passRate": null,
+      "checked": 11,
+      "matched": 11,
+      "accuracy": 1.0,
+      "byKind": {
+        "SOURCE_LINE": {
+          "checked": 1,
+          "matched": 1,
+          "accuracy": 1.0
+        },
+        "VARIABLE": {
+          "checked": 2,
+          "matched": 2,
+          "accuracy": 1.0
+        },
+        "ARRAY": {
+          "checked": 1,
+          "matched": 1,
+          "accuracy": 1.0
+        },
+        "STACK_FRAME": {
+          "checked": 1,
+          "matched": 1,
+          "accuracy": 1.0
+        },
+        "RETURN": {
+          "checked": 2,
+          "matched": 2,
+          "accuracy": 1.0
+        },
+        "EXCEPTION": {
+          "checked": 1,
+          "matched": 1,
+          "accuracy": 1.0
+        },
+        "TRUNCATION": {
+          "checked": 1,
+          "matched": 1,
+          "accuracy": 1.0
+        },
+        "UNSUPPORTED": {
+          "checked": 2,
+          "matched": 2,
+          "accuracy": 1.0
+        }
+      }
+    }
+  }
+}
