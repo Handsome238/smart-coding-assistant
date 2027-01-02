@@ -188,7 +188,7 @@ async function save() {
       </div>
     </section>
     <div class="row">
-      <h2>测试用例 · {{ rows.length }} / {{ max }}</h2>
+      <h2>测试用例 · {{ ready ? rows.length + ' / ' + max : busy ? '加载中…' : '未加载' }}</h2>
       <span class="hint" role="status">{{
         busy ? '正在同步…' : dirty ? '本机编辑 · 尚未提交' : '测试 v' + base.testVersion
       }}</span>
